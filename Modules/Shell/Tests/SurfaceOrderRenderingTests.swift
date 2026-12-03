@@ -161,6 +161,34 @@ import simd
         await reference.finish()
     }
 
+    func testTwoOverlappingBlendFacesMatchDirectEntryAfterCrossingTheirOrderBoundary() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MetalRenderer(device: device, materials: library(), openedAt: 0)
+        let target = try target(device)
+        let quads: [TerrainQuad] = [(UInt32(6), UInt32(7), UInt32(0)), (7, 8, 1)].map { x, z, layer in
+            TerrainQuad(
+                position: RenderPackPosition(x, 4, z),
+                surface: layer | 4 << RenderTerrainFaceShift | BlockSurface.translucent.rawValue << RenderTerrainKindShift,
+                tint: 0xffff_ffff, shape: RenderPackMergedShape(4, 1, 0))
+        }
+        let source = packet(opaque: [], blend: quads, minimumY: 4, maximumY: 5)
+        let terrain = try await renderer.prepareIsolation([source])
+        func scene(_ x: Double, terrain: IsolatedTerrain) -> DrawableFrame {
+            var value = frame(target, terrain: terrain, eye: .init(x, 4.5, 4), center: .init(9.2, 4.5, 7.5))
+            value.isolation = .init(.init(x: 0, y: 0, z: 0), .init(x: 15, y: 8, z: 15))
+            return value
+        }
+        let first = await pixels(renderer, scene(11.75, terrain: terrain))
+        let moved = await pixels(renderer, scene(12.25, terrain: terrain))
+        let fresh = try await renderer.prepareIsolation([source])
+        let direct = await pixels(renderer, scene(12.25, terrain: fresh))
+        XCTAssertEqual(changed(moved, direct), 0)
+        let i = (target.width / 2 + target.height / 2 * target.width) * 4
+        XCTAssertGreaterThan(first[i + 2], first[i])
+        XCTAssertGreaterThan(direct[i], direct[i + 2])
+        await renderer.finish()
+    }
+
     func testReplacementMaskExcludesCoveredTerrainFromTheSubmittedBlendWork() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = library()

@@ -288,7 +288,10 @@ func previewAuditEnergyDifference(_ before: UInt64?) -> Double? {
 func previewAuditDistribution(_ values: [Double]) -> [String: Double] {
     guard !values.isEmpty else { return [:] }
     let ordered = values.sorted()
-    return ["p50": ordered[(ordered.count - 1) / 2], "p95": ordered[Int(Double(ordered.count - 1) * 0.95)], "maximum": ordered.last!]
+    return [
+        "p50": ordered[(ordered.count - 1) / 2], "p95": ordered[Int(Double(ordered.count - 1) * 0.95)],
+        "p99": ordered[Int(Double(ordered.count - 1) * 0.99)], "maximum": ordered.last!,
+    ]
 }
 
 @MainActor private final class PreviewAuditResourceReference {

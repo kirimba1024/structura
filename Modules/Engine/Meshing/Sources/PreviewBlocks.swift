@@ -5,6 +5,8 @@ import WorldModel
 import simd
 
 package enum PreviewBlocks {
+    static let repairRadius = 1
+
     package static func build(
         changed: [BlockPosition], columns: [ColumnAddress: ChunkColumn], origin: BlockPosition, materials: MaterialLibrary,
         surfaceContext: [ColumnAddress: ChunkColumn]? = nil, repairNeighbors: Bool = true, relit: Set<BlockPosition> = [], removing: Bool = false,
@@ -36,11 +38,12 @@ package enum PreviewBlocks {
                     motionBlockingIssue: column.motionBlockingIssue, minimumY: column.minimumY
                 )
             }
+            let offsets = -repairRadius...repairRadius
             for point in changed {
                 try check()
-                for y in -1...1 {
-                    for z in -1...1 {
-                        for x in -1...1 {
+                for y in offsets {
+                    for z in offsets {
+                        for x in offsets {
                             let neighbor = point + SIMD3(x, y, z)
                             if !cells.contains(neighbor), (-2048..<2048).contains(neighbor.y), let column = columns[neighbor.column],
                                 column.sections[neighbor.section]?.state(neighbor.x & 15, neighbor.y & 15, neighbor.z & 15).isAir == false

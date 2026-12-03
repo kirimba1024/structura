@@ -334,7 +334,9 @@ package struct DocumentView: Sendable {
 
     package func key(_ original: Data, at address: ColumnAddress) -> Data {
         let points = [address] + address.neighbors
-        guard points.contains(where: { digests[$0] != nil || baselineDigests[$0] != nil || lightingDigests[$0] != nil }) else { return original }
+        guard points.contains(where: { digests[$0] != nil || baselineDigests[$0] != nil || lightingDigests[$0] != nil || created[$0] != nil }) else {
+            return original
+        }
         var hash = SHA256()
         hash.update(data: original)
         hash.update(data: Data("document-terrain-3-local-light\0".utf8))
@@ -343,6 +345,7 @@ package struct DocumentView: Sendable {
             hash.update(data: baselineDigests[point] ?? Data())
             hash.update(data: digests[point] ?? Data())
             hash.update(data: lightingDigests[point] ?? Data())
+            if let column = created[point] { hash.update(data: DocumentSource.vacant(point, version: column.dataVersion).digest) }
         }
         return Data(hash.finalize())
     }

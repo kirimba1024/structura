@@ -146,7 +146,10 @@ import XCTest
         let first = try indices(order.ordered(slot: 0, origin: origin, camera: camera(.init(0, 0, 1, 0)), reuse: .terrain))
         XCTAssertEqual(try indices(reference.ordered(slot: 0, origin: origin, camera: camera(.init(1, 0, 0, 0)))), first)
         XCTAssertEqual(try indices(order.ordered(slot: 1, origin: origin, camera: camera(.init(1, 0, 0, 0)), reuse: .terrain)), first)
-        XCTAssertEqual(try indices(order.ordered(slot: 2, origin: origin + .init(0.5, 0, 0), camera: camera(.init(0, -1, 0, 0)), reuse: .terrain)), first)
+        let close = origin + SIMD3(0.5, 0, 0)
+        XCTAssertEqual(
+            try indices(order.ordered(slot: 2, origin: close, camera: camera(.init(0, -1, 0, 0)), reuse: .terrain)),
+            try indices(reference.ordered(slot: 1, origin: close, camera: camera(.init(0, -1, 0, 0)))))
         let moved = origin + SIMD3(3, 0, -2)
         XCTAssertEqual(
             try indices(order.ordered(slot: 0, origin: moved, camera: camera(.init(0, 0, 1, 0)), reuse: .terrain)),
@@ -154,6 +157,56 @@ import XCTest
         XCTAssertEqual(
             try indices(order.ordered(slot: 1, origin: moved, camera: camera(.init(0, -1, 0, 0), parallel: true), reuse: .terrain)),
             try indices(reference.ordered(slot: 2, origin: moved, camera: camera(.init(0, -1, 0, 0), parallel: true))))
+    }
+
+    func testTerrainReuseKeepsCertifiedMovesAndReordersAcrossTheBisector() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let geometry = try XCTUnwrap(device.makeBuffer(length: 8, options: .storageModeShared))
+        let words = geometry.contents().assumingMemoryBound(to: UInt32.self)
+        words[0] = 0
+        words[1] = 1
+        let centers: [SIMD4<Float>] = [.init(7.5, 4.5, 7.6, 0), .init(7.75, 4.5, 7.5, 0)]
+        let order = try XCTUnwrap(BlendOrder.prepare(centers: centers, sources: [0, 1], geometry: geometry, stride: 4, slots: 3, device: device))
+        let camera = CameraFrame(right: .init(1, 0, 0, 0), up: .init(0, 1, 0, 0), forward: .init(0, 0, 1, 0), projection: .init(1, 1, 0.05, 0))
+        func check(_ x: Float, slot: Int, expected: [UInt32]) throws {
+            let draw = try XCTUnwrap(order.ordered(slot: slot, origin: SIMD3(-x, -4.5, -4), camera: camera, reuse: .terrain))
+            XCTAssertEqual(Array(UnsafeBufferPointer(start: draw.buffer.contents().assumingMemoryBound(to: UInt32.self), count: 2)), expected)
+        }
+        try check(6.45, slot: 0, expected: [0, 1])
+        let version = order.cache.version
+        XCTAssertGreaterThan(order.cache.movementRadius, 0.002)
+        try check(6.451, slot: 1, expected: [0, 1])
+        XCTAssertEqual(order.cache.version, version)
+        try check(5.95, slot: 2, expected: [1, 0])
+        XCTAssertNotEqual(order.cache.version, version)
+    }
+
+    func testTerrainOrderMatchesFreshSortAcrossLocalAndReversedMovesWithDepthTies() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let count = 384
+        let geometry = try XCTUnwrap(device.makeBuffer(length: count * 4, options: .storageModeShared))
+        let words = geometry.contents().assumingMemoryBound(to: UInt32.self)
+        let centers = (0..<count).map { index -> SIMD4<Float> in
+            words[index] = UInt32(count - index)
+            return SIMD4(Float(index / 3 % 16), Float(index / 48), Float(index / 12 % 4), 0)
+        }
+        let sources = centers.indices.map(UInt32.init)
+        func prepare() throws -> BlendOrder {
+            try XCTUnwrap(BlendOrder.prepare(centers: centers, sources: sources, geometry: geometry, stride: 4, slots: 3, device: device))
+        }
+        let reused = try prepare()
+        let fresh = try prepare()
+        let camera = CameraFrame(right: .init(1, 0, 0, 0), up: .init(0, 1, 0, 0), forward: .init(0, 0, 1, 0), projection: .init(1, 1, 0.05, 0))
+        let origins: [SIMD3<Float>] = [.init(-16, 0, 34), .init(-16, 0.125, 33.75), .init(16, 0, -34), .init(-8, -2, 2), .init(-510, 128, 256)]
+        func indices(_ draw: BlendDraw?) throws -> [UInt32] {
+            let draw = try XCTUnwrap(draw)
+            return Array(UnsafeBufferPointer(start: draw.buffer.contents().assumingMemoryBound(to: UInt32.self), count: draw.count))
+        }
+        for (i, origin) in origins.enumerated() {
+            XCTAssertEqual(
+                try indices(reused.ordered(slot: i % 3, origin: origin, camera: camera, reuse: .terrain)),
+                try indices(fresh.ordered(slot: i % 3, origin: origin, camera: camera)))
+        }
     }
 
     func testStationaryTerrainReuseKeepsExactDepthsAcrossSlotsSmallMovesMasksAndProjectionChanges() throws {

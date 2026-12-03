@@ -20,7 +20,7 @@ package struct SavedLightSection: Equatable, Codable, Sendable {
     }
 }
 
-package enum SavedLightSampler: Sendable {
+package enum SavedLightSampler: Equatable, Sendable {
     case section(SavedLightSection)
     case inherited(SavedLightSection)
     case sky

@@ -2,9 +2,16 @@ import Foundation
 import RenderStyle
 import simd
 
-package struct ObjectQuad: Sendable {
+package struct ObjectQuad: Equatable, Sendable {
     package let geometry: ModelQuad
     package let material: SIMD4<UInt32>
+
+    package static func == (lhs: Self, rhs: Self) -> Bool {
+        let a = lhs.geometry
+        let b = rhs.geometry
+        return lhs.material == rhs.material && a.p0 == b.p0 && a.p1 == b.p1 && a.p2 == b.p2 && a.p3 == b.p3
+            && a.uv0 == b.uv0 && a.uv1 == b.uv1 && a.uv2 == b.uv2 && a.uv3 == b.uv3
+    }
 
     package init(
         points: [SIMD3<Float>], uv: [SIMD2<Float>], tint: UInt32 = 0xffff_ffff, singleSided: Bool = false, lowAlphaCutoff: Bool = false,

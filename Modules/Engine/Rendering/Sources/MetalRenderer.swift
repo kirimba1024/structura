@@ -197,6 +197,7 @@ package actor MetalRenderer: TerrainDestination {
     private let quadIndices: any MTLBuffer
     private var sceneObjects: (buffer: any MTLBuffer, count: Int, origin: BlockPosition, order: BlendOrder?, opaque: [Range<Int>], bytes: Int)?
     fileprivate struct Geometry: @unchecked Sendable {
+        let identity: UUID?
         let opaque: (buffer: any MTLBuffer, count: Int)?
         let translucent: (buffer: any MTLBuffer, count: Int)?
         let overlays: (buffer: any MTLBuffer, count: Int)?
@@ -504,17 +505,23 @@ package actor MetalRenderer: TerrainDestination {
         guard
             changed.allSatisfy({ documentRevision >= requiredRevision[$0, default: 0] && documentRevision >= installedRevision[$0, default: 0] })
         else { return nil }
-        let added = visible.reduce(0) { $0 + geometryBytes($1) }
-        let replaced = changed.reduce(0) { $0 + (geometry[$1]?.bytes ?? 0) }
+        var unchanged: [ColumnAddress: UUID] = [:]
+        let uploads = visible.filter { packet in
+            guard let identity = packet.renderIdentity, geometry[packet.address]?.identity == identity else { return true }
+            unchanged[packet.address] = identity
+            return false
+        }
+        let added = uploads.reduce(0) { $0 + geometryBytes($1) }
+        let replaced = changed.reduce(0) { $0 + (unchanged[$1] == nil ? geometry[$1]?.bytes ?? 0 : 0) }
         guard bytes - replaced + added + (sceneObjects?.bytes ?? 0) <= byteLimit else {
             throw WorldError.invalid("Terrain replacement exceeds the rendering memory budget")
         }
         guard !changed.isEmpty else { return demandRevision }
         var replacements: [ColumnAddress: Geometry] = [:]
-        if !visible.isEmpty {
+        if !uploads.isEmpty {
             replacements = try await prepareResources { [self] check in
                 var result: [ColumnAddress: Geometry] = [:]
-                for packet in visible {
+                for packet in uploads {
                     try check()
                     result[packet.address] = try upload(packet, check: check)
                 }
@@ -525,7 +532,9 @@ package actor MetalRenderer: TerrainDestination {
         try Task.checkCancellation()
         replacements = replacements.filter { retained.contains($0.key) }
         let removals = removed.intersection(retained)
-        let installed = Set(replacements.keys).union(removals)
+        unchanged = unchanged.filter { retained.contains($0.key) }
+        guard unchanged.allSatisfy({ geometry[$0.key]?.identity == $0.value }) else { return nil }
+        let installed = Set(replacements.keys).union(removals).union(unchanged.keys)
         guard installed.allSatisfy({ documentRevision >= requiredRevision[$0, default: 0] && documentRevision >= installedRevision[$0, default: 0] })
         else { return nil }
         let replacementBytes = replacements.reduce(0) { $0 + $1.value.bytes - (geometry[$1.key]?.bytes ?? 0) }
@@ -548,6 +557,7 @@ package actor MetalRenderer: TerrainDestination {
             }
             installedRevision[address] = documentRevision
         }
+        for address in unchanged.keys { installedRevision[address] = documentRevision }
         retireCommittedPreview()
         return demandRevision
     }
@@ -692,7 +702,7 @@ package actor MetalRenderer: TerrainDestination {
             packet.byteCount + (terrainOrder?.byteCount ?? 0) + (objectSort?.order?.byteCount ?? 0) + opaqueRanges.capacity * MemoryLayout<Range<Int>>.stride
             + (billboards?.gpuBytes ?? 0)
         return try Geometry(
-            opaque: geometryBuffer(packet.opaque), translucent: translucent, overlays: geometryBuffer(packet.overlays),
+            identity: packet.renderIdentity, opaque: geometryBuffer(packet.opaque), translucent: translucent, overlays: geometryBuffer(packet.overlays),
             objects: objects, terrainOrder: terrainOrder, objectOrder: objectSort?.order, opaqueObjectRanges: opaqueRanges,
             billboards: billboards, entityRanges: packet.entityRanges, previewObjectRanges: nil,
             margin: max(margin, packet.effects.isEmpty ? 0 : 16), missingSavedLight: packet.missingSavedLight, bytes: size, minimumY: packet.minimumY,

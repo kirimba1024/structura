@@ -94,7 +94,9 @@ struct FullRouteMapReport: Codable, Sendable {
         }
     }
 
-    @discardableResult func draw(action: String?, record: Bool = true, delta: Double? = nil, tickSession: Bool = true) async throws -> FullRouteFrameRecord {
+    @discardableResult func draw(
+        action: String?, record: Bool = true, delta: Double? = nil, tickSession: Bool = true, target: (any MTLTexture)? = nil
+    ) async throws -> FullRouteFrameRecord {
         guard frameCount < 90_000 else { throw WorldError.invalid("The route frame trace exceeded its bound") }
         guard let slot = availableSlots.min() else { throw WorldError.invalid("The route exceeded the renderer frame admission bound") }
         let index = frameCount
@@ -126,7 +128,7 @@ struct FullRouteMapReport: Codable, Sendable {
             let camera = CameraSnapshot(
                 position: session.camera.position, forward: session.camera.forward,
                 aspect: Float(size.width / size.height), inputAt: session.camera.inputAt)
-            var frame = viewport.sceneFrame(texture: textures[slot], camera: camera)
+            var frame = viewport.sceneFrame(texture: target ?? textures[slot], camera: camera)
             frame.presentationState = "Offscreen"
             frame.presentationID = presentationID
             frame.callbackAt = requested

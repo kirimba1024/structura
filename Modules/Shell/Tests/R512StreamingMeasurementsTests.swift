@@ -113,11 +113,13 @@ import XCTest
                 XCTAssertEqual(status.revision, 0)
                 XCTAssertFalse(status.isDirty)
                 XCTAssertFalse(scene.hasWindow)
-                let device = scene.texture.device.name
+                let device = scene.texture.device
+                let resolutionProbe = travel ? try await compareResolution(in: scene) : []
                 await scene.close()
                 return try JSONSerialization.data(withJSONObject: [
-                    "device": device, "document_and_offscreen_setup_ms": documentMilliseconds, "stages": stages,
-                    "superseded_teleport_active_jobs": cancelledActive,
+                    "device": device.name, "document_and_offscreen_setup_ms": documentMilliseconds, "stages": stages,
+                    "superseded_teleport_active_jobs": cancelledActive, "resolution_probe": resolutionProbe,
+                    "counter_sets": device.counterSets?.map(\.name) ?? [],
                 ])
             } catch {
                 await scene.close()
@@ -171,8 +173,10 @@ import XCTest
                     "exact": try JSONSerialization.jsonObject(with: encoder.encode(completed)),
                     "exact_pixel_sha256": digest(scene.texture), "frames": frames.count,
                     "request_to_completion_ms": previewAuditDistribution(frames.map(\.requestMilliseconds)),
+                    "frame_prepare_ms": previewAuditDistribution(frames.map(\.prepareMilliseconds)),
                     "gpu_ms": previewAuditDistribution(frames.map(\.gpuMilliseconds)),
                     "encode_cpu_ms": previewAuditDistribution(frames.map(\.encodeMilliseconds)),
+                    "blend_sort_cpu_ms": previewAuditDistribution(frames.map(\.sortMilliseconds)),
                 ]
             }
             try await Task.sleep(for: .milliseconds(6))
@@ -180,14 +184,47 @@ import XCTest
         throw WorldError.invalid("The R512 demand for \(name) did not finish within 90 seconds")
     }
 
-    private func frame(in scene: FullRouteMeasurementDriver, since start: Clock, delta: Double? = nil) async throws -> Frame {
-        let completion = try await scene.draw(action: nil, record: false, delta: delta)
+    private func compareResolution(in scene: FullRouteMeasurementDriver) async throws -> [[String: Any]] {
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: scene.texture.pixelFormat, width: 640, height: 360, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        let small = try XCTUnwrap(scene.texture.device.makeTexture(descriptor: descriptor))
+        var results: [[String: Any]] = []
+        var previous: Frame?
+        for target in [scene.texture, small, small, scene.texture] {
+            let start = Clock()
+            var frames: [Frame] = []
+            for index in 0..<15 {
+                let completed = try await frame(in: scene, since: start, target: target)
+                if let previous {
+                    XCTAssertEqual(completed.quads, previous.quads)
+                    XCTAssertEqual(completed.drawCalls, previous.drawCalls)
+                    XCTAssertEqual(completed.visibleColumns, previous.visibleColumns)
+                }
+                previous = completed
+                if index >= 3 { frames.append(completed) }
+            }
+            let exact = try XCTUnwrap(frames.last)
+            results.append([
+                "width": target.width, "height": target.height, "samples": frames.count,
+                "quads": exact.quads, "draw_calls": exact.drawCalls, "visible_columns": exact.visibleColumns,
+                "gpu_ms": previewAuditDistribution(frames.map(\.gpuMilliseconds)),
+                "frame_prepare_ms": previewAuditDistribution(frames.map(\.prepareMilliseconds)),
+                "encode_cpu_ms": previewAuditDistribution(frames.map(\.encodeMilliseconds)),
+            ])
+        }
+        return results
+    }
+
+    private func frame(in scene: FullRouteMeasurementDriver, since start: Clock, delta: Double? = nil, target: (any MTLTexture)? = nil) async throws -> Frame {
+        let completion = try await scene.draw(action: nil, record: false, delta: delta, tickSession: target == nil, target: target)
         let samples = await scene.renderer.recordedFrames(since: completion.requestedAt)
         let sample = try XCTUnwrap(samples.last)
         return Frame(
             elapsedMilliseconds: (completion.completedAt - start.wall) * 1000,
             requestMilliseconds: (completion.completedAt - completion.requestedAt) * 1000,
             gpuMilliseconds: try XCTUnwrap(completion.gpuMilliseconds), encodeMilliseconds: try XCTUnwrap(sample.encodingCPU),
+            prepareMilliseconds: sample[.prepare], sortMilliseconds: sample.transparencySortCPU ?? 0,
             quads: sample.quads, drawCalls: sample.drawCalls, visibleColumns: sample.visibleColumns)
     }
 
@@ -216,6 +253,8 @@ import XCTest
         let requestMilliseconds: Double
         let gpuMilliseconds: Double
         let encodeMilliseconds: Double
+        let prepareMilliseconds: Double
+        let sortMilliseconds: Double
         let quads: Int
         let drawCalls: Int
         let visibleColumns: Int

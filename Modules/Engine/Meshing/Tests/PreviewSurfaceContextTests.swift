@@ -1,5 +1,6 @@
 import Assets
 import Formats
+import Foundation
 import Meshing
 import RenderStyle
 import TestSupport
@@ -8,6 +9,29 @@ import WorldModel
 import XCTest
 
 final class PreviewSurfaceContextTests: XCTestCase {
+    func testSurfaceContextFollowsDerivedChangesAndBiomeSamplesAtSignedCorners() throws {
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        for point in [BlockPosition(x: 13, y: 15, z: 13), BlockPosition(x: -14, y: -1, z: -14)] {
+            let x = point.x < 0 ? -1 : 1
+            let column = point.column
+            let inputs = MeshColumnsFixture.columns([point: stone], around: point) { _ in 0 }
+            let original = try XCTUnwrap(inputs[column])
+            let erased = try XCTUnwrap(MeshColumnsFixture.replacingBlocks([:], in: [column: original])[column])
+            let expected: Set<ColumnAddress> = [column.offset(x, 0), column.offset(0, x), column.offset(x, x)]
+            XCTAssertTrue(
+                try EditPreview.additionalSurfaceColumns(before: [column: original], after: [column: erased], inspected: [column], blendsBiomes: false)
+                    .isEmpty)
+            XCTAssertEqual(
+                try EditPreview.additionalSurfaceColumns(before: [column: original], after: [column: erased], inspected: [column], blendsBiomes: true),
+                expected)
+            var relit = original
+            relit.light?[point.section] = SavedLightSection(sky: nil, block: Data(repeating: 0x11, count: 2048))
+            XCTAssertEqual(
+                try EditPreview.additionalSurfaceColumns(before: [column: original], after: [column: relit], inspected: [column], blendsBiomes: false),
+                Set(column.neighbors))
+        }
+    }
+
     func testCutoutKeepsExposedFrontsButUsesFinalBackCoverageAcrossAChunkSeam() throws {
         let materials = try TestResources.java1211Materials()
         let leaf = try BlockCatalog.resolve("minecraft:birch_leaves")

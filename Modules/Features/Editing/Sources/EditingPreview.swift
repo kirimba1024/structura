@@ -251,14 +251,24 @@ extension EditingSession {
                     return
                 }
                 let keepsBrushOutline = proposal.brush && strokeOutline != nil
+                let surfacePreparation: DocumentEditPreparation
                 let geometry: PreviewGeometry
                 do {
                     if keepsBrushOutline, let changeCount = prepared.edit.blockChangeCount, changeCount > EditPreview.changedCellLimit {
                         throw PreviewGeometryLimit.changedCells
                     }
+                    let additional = try await previewPool.runCancellable { check in
+                        try EditPreview.additionalSurfaceColumns(
+                            before: prepared.before, after: prepared.after, inspected: surroundings, blendsBiomes: materials.biomes != nil, check: check)
+                    }
+                    guard previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                    surfacePreparation = try await document.extendPreviewContext(
+                        prepared, with: additional, fullyGeneratedOnly: edits.contains { $0.clipboardWriteColumns != nil })
+                    guard previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                     geometry = try await previewPool.runCancellable { check in
                         let geometry = try EditPreview.geometry(
-                            groups, before: prepared.before, after: prepared.after, materials: materials, showsRemovals: proposal.showsRemovals, check: check)
+                            groups, before: surfacePreparation.before, after: surfacePreparation.after, materials: materials,
+                            showsRemovals: proposal.showsRemovals, check: check)
                         if proposal.showsRemovals { return geometry }
                         return try geometry.destinationOnly(check: check)
                     }
@@ -276,9 +286,9 @@ extension EditingSession {
                 guard previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                 let inspection = try await previewPool.runCancellable { check -> BlockClipboard? in
                     guard proposal.displayedEntity == nil, proposal.extent.volume <= SelectionModel.cellLimit,
-                        proposal.extent.columns.allSatisfy({ prepared.after[$0] != nil })
+                        proposal.extent.columns.allSatisfy({ surfacePreparation.after[$0] != nil })
                     else { return nil }
-                    var value = try ClipboardCapture.read(proposal.extent, columns: prepared.after, check: check)
+                    var value = try ClipboardCapture.read(proposal.extent, columns: surfacePreparation.after, check: check)
                     if case .edit(let edit, _, _) = proposal {
                         value = try value.filtered(in: edit.selection, shape: edit.shape, cells: edit.cells, thickness: edit.thickness, check: check)
                     }
@@ -288,7 +298,7 @@ extension EditingSession {
                 let shape = if let entity = proposal.displayedEntity { try await entityShapes?.shape(entity) } else { nil as EntityShape? }
                 guard previewWork.accepts(request), previewGeneration == generation else { return }
                 do {
-                    try await refreshPlacementBody(prepared, generation: generation)
+                    try await refreshPlacementBody(surfacePreparation, generation: generation)
                 } catch is CancellationError {
                     throw CancellationError()
                 } catch {

@@ -4,9 +4,11 @@ import Voxel
 import WorldModel
 
 package enum BiomeBlend {
+    package static let radius = 2
+
     package static func tint(
         _ state: BlockState, at point: BlockPosition, column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn], colors: BiomeColors?, otherwise: UInt32,
-        radius: Int = 2
+        radius: Int = BiomeBlend.radius
     ) -> UInt32 {
         guard let kind = BiomeColors.kind(state) else { return otherwise }
         return tint(kind: kind, at: point, column: column, neighbors: neighbors, colors: colors, otherwise: otherwise, radius: radius)
@@ -14,7 +16,7 @@ package enum BiomeBlend {
 
     package static func tint(
         kind: Int, at point: BlockPosition, column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn], colors: BiomeColors?, otherwise: UInt32,
-        radius: Int = 2
+        radius: Int = BiomeBlend.radius
     ) -> UInt32 {
         guard let colors else { return otherwise }
         let name = column.biomes?[point.section]?.name(point.x, point.y, point.z) ?? "minecraft:plains"

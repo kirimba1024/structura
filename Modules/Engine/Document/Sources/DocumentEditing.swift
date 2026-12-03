@@ -315,11 +315,6 @@ extension WorldDocument {
         let pages = ordered.flatMap(\.pages)
         let entityChanges = ordered.compactMap(\.entities)
         let count = ordered.reduce(0) { $0 + $1.count }
-        let sparseClipboard = edits.contains { $0.clipboardWriteColumns != nil }
-        for address in (context ?? []).subtracting(captured.keys).sorted() {
-            try checkPreparation(id, revision: snapshot.revision)
-            captured[address] = try await source(address, fullyGeneratedOnly: sparseClipboard)?.column
-        }
         try checkPreparation(id, revision: snapshot.revision)
         let extents = inputs.bounds.compactMap { $0 }
         let commandSelection =
@@ -339,6 +334,14 @@ extension WorldDocument {
             sources[address] = value.digest
             if context != nil { captured[address] = value.column }
         }
+        if let context {
+            let sparseClipboard = edits.contains { $0.clipboardWriteColumns != nil }
+            for address in context.subtracting(captured.keys).sorted() {
+                try checkPreparation(id, revision: snapshot.revision)
+                captured[address] = try await source(address, fullyGeneratedOnly: sparseClipboard)?.column
+            }
+            try checkPreparation(id, revision: snapshot.revision)
+        }
         if !capturedSources.isEmpty, let backing = persistence {
             let expected = capturedSources
             try await files.run { try backing.checkSources(expected) }
@@ -348,24 +351,51 @@ extension WorldDocument {
             document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources, capturedSources: capturedSources,
             placedEntityID: placements.first(where: { !$0.isEmpty })?.first.flatMap(EntityIdentity.init))
         guard context != nil else { return DocumentEditPreparation(edit: prepared, before: [:], after: [:]) }
-        let originals = captured
-        let previewCommand = command
-        let result = try await compute.runCancellable { check in
+        let result = try await previewColumns(for: prepared, originals: captured, snapshot: snapshot)
+        try checkPreparation(id, revision: snapshot.revision)
+        return result
+    }
+
+    package func extendPreviewContext(
+        _ preparation: DocumentEditPreparation, with columns: Set<ColumnAddress>, fullyGeneratedOnly: Bool
+    ) async throws -> DocumentEditPreparation {
+        let addresses = columns.subtracting(preparation.before.keys)
+        guard !addresses.isEmpty else { return preparation }
+        guard matches(preparation.edit) else { throw CancellationError() }
+        let snapshot = view
+        var originals: [ColumnAddress: ChunkColumn] = [:]
+        for address in addresses.sorted() {
+            try checkPreparation(nil, revision: snapshot.revision)
+            originals[address] = try await source(address, fullyGeneratedOnly: fullyGeneratedOnly)?.column
+        }
+        try checkPreparation(nil, revision: snapshot.revision)
+        guard !originals.isEmpty else { return preparation }
+        let additional = try await previewColumns(for: preparation.edit, originals: originals, snapshot: snapshot)
+        try checkPreparation(nil, revision: snapshot.revision)
+        return DocumentEditPreparation(
+            edit: preparation.edit, before: preparation.before.merging(additional.before) { _, new in new },
+            after: preparation.after.merging(additional.after) { _, new in new })
+    }
+
+    private func previewColumns(
+        for prepared: PreparedDocumentEdit, originals: [ColumnAddress: ChunkColumn], snapshot: DocumentView
+    ) async throws -> DocumentEditPreparation {
+        let previewCommand = prepared.command
+        return try await compute.runCancellable { check in
             var preview = snapshot
-            preview.created.merge(previewCommand.created ?? [:]) { _, new in new }
-            preview.extent = previewCommand.extent?.after ?? snapshot.extent
-            let lightContext = Set(originals.keys.flatMap { [$0] + $0.neighbors })
-            preview.pages = lightContext.reduce(into: [:]) { $0[$1] = snapshot.pages[$1] }
+            preview.pages = originals.keys.reduce(into: [:]) { $0[$1] = snapshot.pages[$1] }
             preview.entities = originals.keys.reduce(into: [:]) { $0[$1] = snapshot.entities[$1] }
-            for change in previewCommand.pages {
+            for change in previewCommand.pages where originals[change.address.column] != nil {
                 try check()
                 preview.pages[change.address.column, default: [:]][change.address.y] = change.after
             }
-            for change in previewCommand.entities ?? [] {
+            for change in previewCommand.entities ?? [] where originals[change.column] != nil {
                 try check()
                 preview.entities[change.column] = change.after
             }
-            for change in previewCommand.lighting ?? [] { preview.lighting[change.column] = change.after }
+            for change in previewCommand.lighting ?? [] where originals[change.column] != nil {
+                preview.lighting[change.column] = change.after
+            }
             let before = try originals.mapValues {
                 try check()
                 return snapshot.column($0)
@@ -376,8 +406,6 @@ extension WorldDocument {
             }
             return DocumentEditPreparation(edit: prepared, before: before, after: after)
         }
-        try checkPreparation(id, revision: snapshot.revision)
-        return result
     }
 
     func checkPreparation(_ id: UUID?, revision: UInt64) throws {

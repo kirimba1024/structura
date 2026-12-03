@@ -10,6 +10,30 @@ import XCTest
 final class LocalLightingTests: XCTestCase {
     private let stone = BlockState(name: "minecraft:stone", properties: [:])
 
+    private actor SourceReads {
+        var addresses: [ColumnAddress] = []
+
+        func record(_ address: ColumnAddress) { addresses.append(address) }
+    }
+
+    func testEqualLightPaintReadsOnlyTheEditedColumn() async throws {
+        let point = BlockPosition(x: 8, y: 3, z: 8)
+        let columns = terrain(around: point)
+        let reads = SourceReads()
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/equal-light-paint")) { address in
+            await reads.record(address)
+            return columns[address].map { DocumentSource(column: $0, digest: Data([1])) }
+        }
+        let andesite = BlockState(name: "minecraft:andesite", properties: [:])
+        let preparation = try await document.prepareEdit([RegionEdit(selection: .init(point, point), state: andesite)], label: "Paint", context: [point.column])
+        let addresses = await reads.addresses
+        XCTAssertEqual(addresses, [point.column])
+        XCTAssertEqual(Set(preparation.after.keys), [point.column])
+        XCTAssertEqual(preparation.after[point.column]?.light, preparation.before[point.column]?.light)
+        let applied = try await document.apply(preparation.edit, id: UUID())
+        XCTAssertTrue(try XCTUnwrap(applied).view.lighting.isEmpty)
+    }
+
     private func terrain(
         around point: BlockPosition, additions: [BlockPosition: BlockState] = [:], emitters: [BlockPosition] = []
     ) -> [ColumnAddress: ChunkColumn] {

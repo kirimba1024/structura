@@ -5,7 +5,7 @@ import RenderStyle
 import Voxel
 import WorldModel
 
-package struct TerrainQuad: Sendable {
+package struct TerrainQuad: Equatable, Sendable {
     package let position: UInt32
     package let surface: UInt32
     package let tint: UInt32
@@ -19,6 +19,15 @@ package struct TerrainQuad: Sendable {
         self.tint = tint
         self.shape = shape
         self.light = light ?? 0
+    }
+}
+
+package struct TerrainSectionDiagnostics: Codable, Sendable {
+    var approximations = Set<String>()
+    var issues = Set<String>()
+
+    var residentByteCount: Int {
+        (approximations.count + issues.count) * 48 + (approximations.reduce(0) { $0 + $1.utf8.count } + issues.reduce(0) { $0 + $1.utf8.count })
     }
 }
 
@@ -54,7 +63,15 @@ package struct TerrainPacket: Sendable {
     package var billboards: [EntityBillboard] = []
     package var weather: [WeatherColumn] = []
     package var meshedSections = 0
+    package var sectionDiagnostics: [Int: TerrainSectionDiagnostics]?
+    package var renderIdentity: UUID?
     package var effects: [EntityEffect] = []
+    package func hasSameRenderGeometry(as other: Self) -> Bool {
+        minimumY == other.minimumY && maximumY == other.maximumY && missingSavedLight == other.missingSavedLight
+            && opaque == other.opaque && translucent == other.translucent && overlays == other.overlays && objects == other.objects
+            && entityRanges == other.entityRanges && billboards == other.billboards && weather == other.weather && effects == other.effects
+    }
+
     package var byteCount: Int {
         (opaque.count + translucent.count + overlays.count) * MemoryLayout<TerrainQuad>.stride + objects.count * MemoryLayout<ObjectQuad>.stride
             + entityRanges.reduce(0) { $0 + MemoryLayout<EntityMeshRange>.stride + $1.key.count }
@@ -71,7 +88,8 @@ package struct TerrainPacket: Sendable {
             billboards.capacity * MemoryLayout<EntityBillboard>.stride
             + weather.capacity * MemoryLayout<WeatherColumn>.stride + effects.capacity * (MemoryLayout<EntityEffect>.stride + 32)
         let names = approximateStates.reduce(0) { $0 + $1.utf8.count + 32 } + issues.reduce(0) { $0 + $1.utf8.count + 32 }
-        return quads + objectBytes + auxiliary + names + 256
+        let sections = sectionDiagnostics?.reduce(0) { $0 + 64 + $1.value.residentByteCount } ?? 0
+        return quads + objectBytes + auxiliary + names + sections + 256
     }
     package init(
         address: ColumnAddress, opaque: [TerrainQuad], translucent: [TerrainQuad], minimumY: Int, maximumY: Int, sourceFingerprint: UInt32,
@@ -110,6 +128,34 @@ package enum TerrainMesher {
         cells selectedCells: Set<BlockPosition>? = nil, merge: Bool = true, surfaceContext: [ColumnAddress: ChunkColumn]? = nil,
         check: @Sendable () throws -> Void
     ) rethrows -> TerrainPacket {
+        try build(
+            column, neighbors: neighbors, materials: materials, blocks: cachedBlocks, cells: selectedCells, merge: merge, surfaceContext: surfaceContext,
+            replacing: nil, sections: nil, weather: nil, check: check)
+    }
+
+    package static func remesh(
+        _ column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn], materials: MaterialLibrary, blocks: RenderBlockCache,
+        previous: ChunkColumn, previousNeighbors: [ColumnAddress: ChunkColumn], reusing packet: TerrainPacket,
+        check: @Sendable () throws -> Void
+    ) rethrows -> TerrainPacket {
+        guard packet.sectionDiagnostics != nil,
+            let sections = try TerrainSectionChanges.affected(
+                column, neighbors: neighbors, previous: previous, previousNeighbors: previousNeighbors, check: check)
+        else { return try build(column, neighbors: neighbors, materials: materials, blocks: blocks, check: check) }
+        let weather =
+            column.sections == previous.sections && column.motionBlocking == previous.motionBlocking && column.minimumY == previous.minimumY
+            ? packet.weather : nil
+        return try build(
+            column, neighbors: neighbors, materials: materials, blocks: blocks, cells: nil, merge: true, surfaceContext: nil,
+            replacing: packet, sections: sections, weather: weather, check: check)
+    }
+
+    private static func build(
+        _ column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn], materials: MaterialLibrary, blocks cachedBlocks: RenderBlockCache?,
+        cells selectedCells: Set<BlockPosition>?, merge: Bool, surfaceContext: [ColumnAddress: ChunkColumn]?,
+        replacing previous: TerrainPacket?, sections selectedSections: Set<Int>?, weather: [WeatherColumn]?,
+        check: @Sendable () throws -> Void
+    ) rethrows -> TerrainPacket {
         try check()
         let selectedRanges = selectedCells.map { points -> [Int: Range<Int>] in
             var ranges: [Int: Range<Int>] = [:]
@@ -120,17 +166,14 @@ package enum TerrainMesher {
             }
             return ranges
         }
-        let sections = column.sections.keys.filter { selectedRanges == nil || selectedRanges?[$0] != nil }.sorted()
-        let requiredSections = selectedRanges.map { _ in Set(sections.flatMap { [$0 - 1, $0, $0 + 1] }) }
+        let sections = column.sections.keys.filter { selectedRanges?[$0] != nil || selectedRanges == nil && selectedSections?.contains($0) != false }.sorted()
+        let requiredSections = selectedRanges != nil || selectedSections != nil ? Set(sections.flatMap { [$0 - 1, $0, $0 + 1] }) : nil
         var opaque: [TerrainQuad] = []
         var translucent: [TerrainQuad] = []
         var overlays: [TerrainQuad] = []
-        var approximations = Set<String>()
-        var usesApproximateFluidSolidity = false
-        var usesUnverifiedLightProperties = false
-        var approximateLightingStates = Set<Int>()
-        var ambiguousModels = Set<String>()
-        opaque.reserveCapacity(16384)
+        var diagnostics = previous?.sectionDiagnostics ?? [:]
+        for section in selectedSections ?? [] { diagnostics[section] = nil }
+        if !sections.isEmpty { opaque.reserveCapacity(selectedSections == nil ? 16_384 : min(16_384, sections.count * 1024)) }
         var joins: [UInt32] = [0]
         var fluids: [String: UInt32] = [:]
         let grassLayer = materials.layers["grass_block_top"]
@@ -164,8 +207,13 @@ package enum TerrainMesher {
                             joins.append(0)
                         }
                     }
-                    if input.address == column.address && blocks[Int(id)].approximate { approximations.insert(state.name) }
-                    if input.address == column.address && blocks[Int(id)].ambiguousModel { ambiguousModels.insert(state.identifier) }
+                    if input.address == column.address, selectedSections?.contains(y) != false {
+                        if blocks[Int(id)].approximate { diagnostics[y, default: .init()].approximations.insert(state.name) }
+                        if blocks[Int(id)].ambiguousModel {
+                            diagnostics[y, default: .init()].issues.insert(
+                                "Ambiguous block model for \(state.identifier). Showing approximate geometry; the original data and resources are preserved.")
+                        }
+                    }
                     return id
                 }
             }
@@ -232,6 +280,9 @@ package enum TerrainMesher {
                 if covered { continue }
             }
             var tints: [TintKey: UInt32] = [:]
+            var usesApproximateFluidSolidity = false
+            var usesUnverifiedLightProperties = false
+            var approximateLightingStates = Set<Int>()
             let savedLight = TerrainLighting.halo(column: column, neighbors: neighbors, section: sy)
             let range = selectedRanges?[sy] ?? 0..<ChunkLayout.cells
             for start in stride(from: range.lowerBound, to: range.upperBound, by: 256) {
@@ -412,13 +463,29 @@ package enum TerrainMesher {
                     }
                 }
             }
+            if usesApproximateFluidSolidity { diagnostics[sy, default: .init()].issues.insert(TerrainPacket.unverifiedFluidSolidityIssue) }
+            if usesUnverifiedLightProperties { diagnostics[sy, default: .init()].issues.insert(TerrainPacket.unverifiedLightingIssue) }
+            for id in approximateLightingStates {
+                diagnostics[sy, default: .init()].issues.insert(TerrainPacket.approximateModelLightingIssue(for: blockStates[id].name))
+            }
         }
-        let mergedOpaque = try merge ? QuadMerge.merge(opaque, check: check) : opaque
-        let mergedTranslucent = translucent
-        let mergedOverlays = try merge ? QuadMerge.merge(overlays, check: check) : overlays
+        if merge {
+            opaque = try QuadMerge.merge(opaque, check: check)
+            overlays = try QuadMerge.merge(overlays, check: check)
+        }
+        if let previous, let selectedSections {
+            opaque = try replacingSections(in: previous.opaque, with: opaque, at: selectedSections, by: QuadMerge.precedes, check: check)
+            translucent = try replacingSections(
+                in: previous.translucent, with: translucent, at: selectedSections,
+                by: {
+                    RenderPositionY($0.position) < RenderPositionY($1.position)
+                }, check: check)
+            overlays = try replacingSections(in: previous.overlays, with: overlays, at: selectedSections, by: QuadMerge.precedes, check: check)
+        }
         var minimumY = Int.max
         var maximumY = Int.min
-        for quads in [mergedOpaque, mergedTranslucent, mergedOverlays] {
+        var missingSavedLight = column.light == nil
+        for quads in [opaque, translucent, overlays] {
             for (index, quad) in quads.enumerated() {
                 if index & 4095 == 0 { try check() }
                 let y = Int(RenderPositionY(quad.position))
@@ -427,6 +494,7 @@ package enum TerrainMesher {
                     quad.shape & RenderMergedShape != 0 && (face < 2 || face > 3) ? Int(quad.shape >> RenderMergedExtentBits & RenderMergedExtentMask) + 1 : 1
                 minimumY = min(minimumY, y)
                 maximumY = max(maximumY, y + height)
+                if quad.savedLight == nil { missingSavedLight = true }
             }
         }
         if minimumY == Int.max {
@@ -434,23 +502,20 @@ package enum TerrainMesher {
             maximumY = 1
         }
         var packet = TerrainPacket(
-            address: column.address, opaque: mergedOpaque, translucent: mergedTranslucent,
-            minimumY: minimumY, maximumY: maximumY, sourceFingerprint: column.fingerprint, approximateStates: approximations)
+            address: column.address, opaque: opaque, translucent: translucent,
+            minimumY: minimumY, maximumY: maximumY, sourceFingerprint: column.fingerprint, approximateStates: [])
+        if selectedCells == nil, merge, surfaceContext == nil { packet.sectionDiagnostics = diagnostics }
         packet.meshedSections = meshedSections
-        packet.overlays = mergedOverlays
-        packet.weather = try WeatherColumns.build(column, materials: materials, check: check)
+        packet.overlays = overlays
+        packet.weather = try weather ?? WeatherColumns.build(column, materials: materials, check: check)
         packet.issues.formUnion(column.lightIssues ?? [])
         packet.issues.formUnion(column.localLightIssues ?? [])
         if let issue = column.motionBlockingIssue { packet.issues.insert(issue) }
-        if usesApproximateFluidSolidity { packet.issues.insert(TerrainPacket.unverifiedFluidSolidityIssue) }
-        if usesUnverifiedLightProperties { packet.issues.insert(TerrainPacket.unverifiedLightingIssue) }
-        for id in approximateLightingStates { packet.issues.insert(TerrainPacket.approximateModelLightingIssue(for: blockStates[id].name)) }
-        for state in ambiguousModels {
-            packet.issues.insert("Ambiguous block model for \(state). Showing approximate geometry; the original data and resources are preserved.")
+        for section in diagnostics.values {
+            packet.approximateStates.formUnion(section.approximations)
+            packet.issues.formUnion(section.issues)
         }
-        if column.sourceBytes > 0
-            && (column.light == nil || [mergedOpaque, mergedTranslucent, mergedOverlays].contains(where: { $0.contains { $0.savedLight == nil } }))
-        {
+        if column.sourceBytes > 0 && missingSavedLight {
             packet.issues.insert(TerrainPacket.missingSavedLightIssue)
         }
         if let records = column.quarantined, !records.isEmpty {
@@ -459,6 +524,30 @@ package enum TerrainMesher {
             )
         }
         return packet
+    }
+
+    private static func replacingSections(
+        in previous: [TerrainQuad], with replacement: [TerrainQuad], at sections: Set<Int>, by precedes: (TerrainQuad, TerrainQuad) -> Bool,
+        check: @Sendable () throws -> Void
+    ) rethrows -> [TerrainQuad] {
+        if sections.isEmpty { return previous }
+        if previous.isEmpty { return replacement }
+        var result: [TerrainQuad] = []
+        result.reserveCapacity(previous.count)
+        var next = 0
+        for (index, quad) in previous.enumerated() {
+            if index & 4095 == 0 { try check() }
+            let section = floorDiv(Int(RenderPositionY(quad.position)), ChunkLayout.side)
+            if sections.contains(section) { continue }
+            while next < replacement.count, precedes(replacement[next], quad) {
+                if next & 4095 == 0 { try check() }
+                result.append(replacement[next])
+                next += 1
+            }
+            result.append(quad)
+        }
+        result.append(contentsOf: replacement[next...])
+        return result
     }
 
     private static func buildHalo(
@@ -470,14 +559,14 @@ package enum TerrainMesher {
             try check()
             let dx = (input.address.x - address.x) * ChunkLayout.side
             let dz = (input.address.z - address.z) * ChunkLayout.side
-            let xRange = max(0, -1 - dx)..<min(ChunkLayout.side, ChunkLayout.side + SectionHalo.border - dx)
-            let zRange = max(0, -1 - dz)..<min(ChunkLayout.side, ChunkLayout.side + SectionHalo.border - dz)
+            let xRange = SectionHalo.sourceRange(input.address.x - address.x)
+            let zRange = SectionHalo.sourceRange(input.address.z - address.z)
             for sourceY in (sy - 1)...(sy + 1) {
                 guard let source = input.sections[sourceY] else { continue }
                 let dy = (sourceY - sy) * ChunkLayout.side
                 let lookup = palettes[input.address]![sourceY]!
                 let centerCells = input.address == address ? center?[sourceY] : nil
-                for y in max(0, -1 - dy)..<min(ChunkLayout.side, ChunkLayout.side + SectionHalo.border - dy) {
+                for y in SectionHalo.sourceRange(sourceY - sy) {
                     for z in zRange {
                         for x in xRange {
                             let index = x + z * ChunkLayout.side + y * ChunkLayout.layer

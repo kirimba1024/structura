@@ -47,6 +47,12 @@ package struct StreamingStatus: Sendable {
 }
 
 package actor TerrainCoordinator {
+    private struct Rebuild {
+        let task: Task<Void, Never>
+        let addresses: Set<ColumnAddress>
+        let revision: UInt64
+        let previous: DocumentView?
+    }
     private let products: TerrainProducts
     private let entityIndex = EntityColumnIndex()
     private let renderer: any TerrainDestination
@@ -57,6 +63,7 @@ package actor TerrainCoordinator {
     private var desired = Set<ColumnAddress>()
     private var retained = Set<ColumnAddress>()
     private var documentView: DocumentView
+    private var previousView: DocumentView?
     private var editRevision: UInt64
     private(set) var requested: [ColumnAddress] = []
     private var pending: [ColumnAddress] = []
@@ -73,7 +80,7 @@ package actor TerrainCoordinator {
     private var suspended = false
     private var dirty: [ColumnAddress: UInt64] = [:]
     private var required: [ColumnAddress: UInt64] = [:]
-    private var rebuilding: Task<Void, Never>?
+    private var rebuilding: Rebuild?
     private var rebuildFailed = false
     private var meshMilliseconds = 0.0
     private var lastStatus = 0.0
@@ -146,7 +153,7 @@ package actor TerrainCoordinator {
         failures = failures.filter { retained.contains($0.key) }
         sourceIssues = sourceIssues.filter { retained.contains($0.key) }
         for (address, task) in active where !desired.contains(address) { task.cancel() }
-        if rebuilding != nil, dirty.keys.allSatisfy({ !retained.contains($0) }) { rebuilding?.cancel() }
+        if let rebuilding, rebuilding.addresses.isDisjoint(with: retained) { rebuilding.task.cancel() }
         let resident = await renderer.retain(retained, revision: request)
         guard request == revision, !stopped else { return }
         complete.formUnion(resident.subtracting(dirty.keys))
@@ -159,7 +166,7 @@ package actor TerrainCoordinator {
         stopped = true
         entityIndex.stop()
         for task in active.values { task.cancel() }
-        rebuilding?.cancel()
+        rebuilding?.task.cancel()
     }
 
     package func setSuspended(_ value: Bool) async {
@@ -167,7 +174,7 @@ package actor TerrainCoordinator {
         suspended = value
         if value {
             for task in active.values { task.cancel() }
-            rebuilding?.cancel()
+            rebuilding?.task.cancel()
         } else {
             pending = requested.reversed()
             pump()
@@ -178,12 +185,16 @@ package actor TerrainCoordinator {
     package func finish(flushCache: Bool = true) async {
         stop()
         for task in Array(active.values) { await task.value }
-        await rebuilding?.value
+        await rebuilding?.task.value
         if flushCache { await products.finish() }
     }
 
     package func invalidate(_ change: DocumentChange) async {
         guard !stopped, !change.affected.isEmpty else { return }
+        let superseded = rebuilding.flatMap { work in
+            change.revision > work.revision && !work.addresses.isDisjoint(with: change.affected) ? work : nil
+        }
+        superseded?.task.cancel()
         entityIndex.invalidate(change.affected)
         editRevision = max(editRevision, change.revision)
         for address in change.affected {
@@ -196,7 +207,10 @@ package actor TerrainCoordinator {
         missing.subtract(change.affected)
         rebuildFailed = false
         await renderer.invalidate(change.affected, documentRevision: change.revision)
-        if change.revision > documentView.revision { documentView = change.view }
+        if change.revision > documentView.revision {
+            previousView = superseded?.previous ?? documentView
+            documentView = change.view
+        }
         pump()
         await report(force: true)
     }
@@ -214,16 +228,16 @@ package actor TerrainCoordinator {
         entityIndex.columns(for: ray, limit: limit)
     }
 
-    private func rebuild(_ addresses: Set<ColumnAddress>) async {
-        await rebuildProducts(addresses)
+    private func rebuild(_ addresses: Set<ColumnAddress>, view: DocumentView, previous: DocumentView?) async {
+        await rebuildProducts(addresses, view: view, previous: previous)
         rebuilding = nil
         pump()
         await report(force: true)
     }
 
-    private func rebuildProducts(_ addresses: Set<ColumnAddress>) async {
+    private func rebuildProducts(_ addresses: Set<ColumnAddress>, view: DocumentView, previous: DocumentView?) async {
         do {
-            let view = documentView
+            try Task.checkCancellation()
             let products = products
             let ordered = addresses.sorted()
             let packets = try await withThrowingTaskGroup(of: PreparedTerrain?.self) { group in
@@ -233,10 +247,11 @@ package actor TerrainCoordinator {
                     guard next < ordered.count else { return }
                     let address = ordered[next]
                     next += 1
-                    group.addTask { try await products.prepare(address, using: view) }
+                    group.addTask { try await products.prepare(address, using: view, previous: previous) }
                 }
                 for _ in 0..<min(4, ordered.count) { enqueue() }
                 while let packet = try await group.next() {
+                    try Task.checkCancellation()
                     if let packet { result.append(packet) }
                     enqueue()
                 }
@@ -247,7 +262,9 @@ package actor TerrainCoordinator {
             let present = Set(packets.map(\.packet.address))
             let accepted = try await renderer.install(packets.map(\.packet), removing: addresses.subtracting(present), documentRevision: view.revision)
             guard !stopped, accepted != nil else { return }
-            for prepared in packets { sourceIssues[prepared.packet.address] = prepared.packet.issues.isEmpty ? nil : prepared.packet.issues }
+            for prepared in packets where required[prepared.packet.address, default: 0] <= view.revision {
+                sourceIssues[prepared.packet.address] = prepared.packet.issues.isEmpty ? nil : prepared.packet.issues
+            }
             for address in addresses where required[address, default: 0] <= view.revision {
                 dirty[address] = nil
                 if desired.contains(address) {
@@ -281,7 +298,13 @@ package actor TerrainCoordinator {
         guard !stopped, !suspended, settledRevision == revision, documentView.revision == editRevision else { return }
         if rebuilding == nil, !rebuildFailed {
             let group = Set(dirty.keys).intersection(retained)
-            if !group.isEmpty { rebuilding = Task { await rebuild(group) } }
+            if !group.isEmpty {
+                let view = documentView
+                let previous = previousView
+                previousView = nil
+                let task = Task { await rebuild(group, view: view, previous: previous) }
+                rebuilding = Rebuild(task: task, addresses: group, revision: view.revision, previous: previous)
+            }
         }
         guard rebuilding == nil else { return }
         while active.count < 4, let address = pending.popLast() {

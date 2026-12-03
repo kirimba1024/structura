@@ -10,6 +10,36 @@ import WorldModel
 import XCTest
 
 final class GeometryPreparationTests: XCTestCase {
+    func testUnchangedColumnAdvancesWithTheReplacementAndRemovalWithoutUploading() async throws {
+        let (renderer, allocator, _) = try fixture()
+        let a = ColumnAddress(x: 0, z: 0)
+        let b = a.offset(1, 0)
+        let c = a.offset(2, 0)
+        var same = packet(a, count: 8192)
+        same.renderIdentity = UUID()
+        let replacement = packet(b, count: 8192)
+        let initial = [same, packet(b, count: 4096), packet(c, count: 4096)]
+        _ = await renderer.retain([a, b, c], revision: 1)
+        _ = try await renderer.install(initial, documentRevision: 0)
+        let before = allocator.copiedBytes
+        await renderer.invalidate([a, b, c], documentRevision: 1)
+        let revision = try await renderer.install([same, replacement], removing: [c], documentRevision: 1)
+        XCTAssertEqual(revision, 1)
+        XCTAssertEqual(allocator.copiedBytes - before, replacement.byteCount)
+        let retained = await renderer.retain([a, b, c], revision: 2)
+        XCTAssertEqual(retained, [a, b])
+        if let output = ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"] {
+            let root = URL(fileURLWithPath: output)
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            let report = [
+                "pid": Int(getpid()), "full_upload_bytes": same.byteCount + replacement.byteCount,
+                "actual_upload_bytes": allocator.copiedBytes - before, "reused_columns": 1, "removed_columns": 1,
+            ]
+            try JSONEncoder().encode(report).write(to: root.appendingPathComponent("local-replacement-upload.json"))
+        }
+        await renderer.finish()
+    }
+
     func testFramesContinueDuringTerrainPreviewAndIsolationPreparation() async throws {
         for kind in 0..<3 {
             let (renderer, allocator, texture) = try fixture()
@@ -324,6 +354,8 @@ final class GeometryPreparationTests: XCTestCase {
 private final class GeometryAllocationGate: Sendable {
     private let device: any MTLDevice
     private let action = Mutex<(@Sendable () -> Bool)?>(nil)
+    private let copied = Mutex(0)
+    var copiedBytes: Int { copied.withLock { $0 } }
 
     init(_ device: any MTLDevice) { self.device = device }
 
@@ -346,6 +378,7 @@ private final class GeometryAllocationGate: Sendable {
             return result
         }
         guard pending?() != false else { return nil }
+        copied.withLock { $0 += data.count }
         return device.makeBuffer(bytes: data.baseAddress!, length: data.count, options: .storageModeShared)
     }
 }

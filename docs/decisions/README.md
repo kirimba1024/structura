@@ -826,4 +826,5 @@
 | 0847 | [Ввод и показ текущего кадра](0847-current-frame-and-input-continuity.md) | — |
 | 0848 | [Готовность кадра изометрии и проекций](0848-projection-presentation-continuity.md) | — |
 | 0849 | [Общие контракты сохранения, копирования и кадра](0849-shared-operation-contracts.md) | — |
+| 0850 | [Контекст Preview, свет и локальная пересборка](0850-exact-preview-light-and-local-remeshing.md) | выполнено, внеэкранный Release проверен. |
 | 0852 | [Подготовка размещения, щелчки карты и поиск файлов](0852-prepared-placement-and-map-clicks.md) | — |

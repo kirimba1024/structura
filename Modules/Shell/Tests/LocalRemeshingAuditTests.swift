@@ -113,10 +113,10 @@ import XCTest
     func testSingleEditCountsSectionsAtTwoWorldHeights() async throws {
         try ScenarioBenchmark.requireReleaseProfile()
         var records: [[String: Any]] = []
-        let cases: [(String, BlockPosition)] = [
-            ("center", BlockPosition(x: -8, y: 8, z: -8)),
-            ("face", BlockPosition(x: -1, y: 8, z: -8)),
-            ("corner", BlockPosition(x: -1, y: 15, z: -1)),
+        let cases: [(String, BlockPosition, Int)] = [
+            ("center", BlockPosition(x: -8, y: 8, z: -8), 1),
+            ("face", BlockPosition(x: -1, y: 8, z: -8), 2),
+            ("corner", BlockPosition(x: -1, y: 15, z: -1), 8),
         ]
         for height in [24, 64] {
             let world = try makeTestWorld()
@@ -126,15 +126,16 @@ import XCTest
             let document = WorldDocument(world: world) { try await store.documentSource($0) }
             let scene = RecordingTerrainDestination()
             let (updates, publication) = AsyncStream<StreamingStatus>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            let cache = TerrainCache(directory: world.appendingPathComponent("terrain-cache"), diskLimit: 2 << 20)
             let coordinator = TerrainCoordinator(
                 world: world, materials: MaterialLibrary(textures: [], layers: ["stone": 1]), renderer: scene,
-                radius: 32, store: store, publish: { publication.yield($0) })
+                radius: 32, cache: cache, store: store, publish: { publication.yield($0) })
             do {
                 await coordinator.update(position: SIMD3(-8, 24, -8))
                 var baseline = try await ScenePerformanceTests.waitForTerrain(coordinator, updates: updates)
                 XCTAssertEqual(baseline.loaded, 9)
                 XCTAssertEqual(baseline.products.meshSections, 9 * height)
-                for (location, point) in cases {
+                for (location, point, sections) in cases {
                     let began = ProcessInfo.processInfo.systemUptime
                     let cpu = ScenarioBenchmark.cpuTime()
                     let erase = try await document.fill(BlockSelection(point, point), with: .air, id: UUID())
@@ -149,7 +150,7 @@ import XCTest
                     let decodes = ready.products.decodes - baseline.products.decodes
                     XCTAssertEqual(erase.affected.count, 9)
                     XCTAssertEqual(rebuiltColumns, 9)
-                    XCTAssertEqual(evaluatedSections, 9 * height)
+                    XCTAssertEqual(evaluatedSections, sections)
                     XCTAssertEqual(reads, 0)
                     XCTAssertEqual(decodes, 0)
                     for address in erase.affected {
@@ -163,7 +164,7 @@ import XCTest
                     await coordinator.invalidate(undo)
                     let restored = try await ScenePerformanceTests.waitForTerrain(coordinator, updates: updates)
                     let undoSections = restored.products.meshSections - ready.products.meshSections
-                    XCTAssertEqual(undoSections, 9 * height)
+                    XCTAssertEqual(undoSections, 0)
                     XCTAssertEqual(restored.loaded, baseline.loaded)
                     XCTAssertTrue(restored.errors.isEmpty)
                     let restoredColumn = try await document.column(point.column)
@@ -187,12 +188,49 @@ import XCTest
             let output = URL(fileURLWithPath: path)
             try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
             let report: [String: Any] = [
-                "scope": "Release; temporary Anvil fixture with nine solid columns; CPU terrain meshing with a recording destination",
+                "scope": "Release; temporary Anvil fixture with nine solid columns; CPU terrain meshing with a retained cache and recording destination",
                 "counter": "Non-air sections evaluated by the terrain mesher, including sections rejected after the halo occlusion check",
                 "pid": ProcessInfo.processInfo.processIdentifier, "cases": records,
             ]
             try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
                 .write(to: output.appendingPathComponent("remeshing-sections.json"), options: .atomic)
+        }
+    }
+
+    func testOverlappingEditCancelsItsDelayedReplacement() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let scene = DelayedEditReplacement(
+            entered: expectation(description: "First edit ready to install"), cancelled: expectation(description: "Superseded installation cancelled"))
+        let (updates, publication) = AsyncStream<StreamingStatus>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        defer { publication.finish() }
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
+        let coordinator = TerrainCoordinator(
+            world: world, materials: MaterialLibrary(textures: [], layers: ["stone": 1]), renderer: scene,
+            radius: 16, store: store, publish: { publication.yield($0) })
+        do {
+            await coordinator.update(position: SIMD3(8, 24, 8))
+            _ = try await ScenePerformanceTests.waitForTerrain(coordinator, updates: updates)
+            let point = BlockPosition(x: 0, y: 0, z: 0)
+            let erase = try await document.fill(BlockSelection(point, point), with: .air, id: UUID())
+            await coordinator.invalidate(erase)
+            await fulfillment(of: [scene.entered], timeout: 5)
+            let undo = try await document.undo(id: UUID())
+            await coordinator.invalidate(undo)
+            await fulfillment(of: [scene.cancelled], timeout: 5)
+            await scene.release.open()
+            let ready = try await ScenePerformanceTests.waitForTerrain(coordinator, updates: updates)
+            let attempts = await scene.attempts
+            let installed = await scene.installed
+            XCTAssertEqual(attempts, [0, erase.revision, undo.revision])
+            XCTAssertEqual(installed, [0, undo.revision])
+            XCTAssertTrue(ready.errors.isEmpty)
+            await coordinator.finish()
+        } catch {
+            await scene.release.open()
+            await coordinator.finish()
+            throw error
         }
     }
 
@@ -219,5 +257,36 @@ import XCTest
             }
         }
         try AnvilWriter.write(changes, to: world.appendingPathComponent("region"))
+    }
+}
+
+private actor DelayedEditReplacement: TerrainDestination {
+    let entered: XCTestExpectation
+    let cancelled: XCTestExpectation
+    let release = TestGate()
+    private(set) var attempts: [UInt64] = []
+    private(set) var installed: [UInt64] = []
+
+    init(entered: XCTestExpectation, cancelled: XCTestExpectation) {
+        self.entered = entered
+        self.cancelled = cancelled
+    }
+
+    func retain(_ addresses: Set<ColumnAddress>, revision: UInt64) -> Set<ColumnAddress> { [] }
+    func invalidate(_ addresses: Set<ColumnAddress>, documentRevision: UInt64) {}
+
+    func install(_ packets: [TerrainPacket], removing: Set<ColumnAddress>, documentRevision: UInt64) async throws -> UInt64? {
+        attempts.append(documentRevision)
+        if documentRevision == 1 {
+            entered.fulfill()
+            await withTaskCancellationHandler {
+                await release.wait()
+            } onCancel: { [cancelled] in
+                cancelled.fulfill()
+            }
+        }
+        try Task.checkCancellation()
+        installed.append(documentRevision)
+        return 1
     }
 }

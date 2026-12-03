@@ -59,21 +59,28 @@ package actor TerrainProducts {
         worldIdentity = Data((world.standardizedFileURL.path + "\0").utf8)
     }
 
-    package func prepare(_ address: ColumnAddress, using view: DocumentView = DocumentView()) async throws -> PreparedTerrain? {
+    package func prepare(_ address: ColumnAddress, using view: DocumentView = DocumentView(), previous: DocumentView? = nil) async throws -> PreparedTerrain? {
         let started = CACurrentMediaTime()
         let cache = cache
         return try await store.withTerrainRead(address, includeAbsent: view.created[address] != nil) { store, read -> PreparedTerrain? in
             let base: ChunkColumn
             var halo: [ColumnAddress: ChunkColumn] = [:]
             let key: Data?
+            var predecessor: (DocumentView, TerrainPacket)?
             if let inputs = read.inputs {
-                let (inputKey, cached) = try await self.lookup(inputs, view: view)
-                key = inputKey
+                let rawKey = inputs.key(world: self.worldIdentity, materials: self.materials.fingerprint)
+                let editedKey = view.key(rawKey, at: address)
+                key = editedKey
+                let cached = try await cache?.read(
+                    editedKey, address: address, layerCount: self.materials.textures.count, modelCount: self.materials.models?.quads.count ?? 0)
                 if let packet = cached {
                     try await store.prepareCachedCartography(read)
                     return PreparedTerrain(
                         packet: packet, readMilliseconds: (CACurrentMediaTime() - started) * 1000,
                         meshMilliseconds: 0, reused: true, documentRevision: view.revision)
+                }
+                if let previous, let packet = await cache?.resident(previous.key(rawKey, at: address)), packet.sectionDiagnostics != nil {
+                    predecessor = (previous, packet)
                 }
                 do {
                     let (source, neighbors) = try await store.neighborhood(read)
@@ -91,36 +98,46 @@ package actor TerrainProducts {
                 }
             }
             try read.check(in: store)
-            let prepared = try await self.build(base, halo: halo, view: view, started: started, measureRead: key != nil)
+            let prepared = try await self.build(base, halo: halo, view: view, predecessor: predecessor, started: started, measureRead: key != nil)
             try read.check(in: store)
             if let key { await cache?.offer(prepared.packet, key: key) }
             return prepared
         }
     }
 
-    private func lookup(_ inputs: TerrainInputs, view: DocumentView) async throws -> (Data, TerrainPacket?) {
-        let key = view.key(inputs.key(world: worldIdentity, materials: materials.fingerprint), at: inputs.address)
-        let packet = try await cache?.read(key, address: inputs.address, layerCount: materials.textures.count, modelCount: materials.models?.quads.count ?? 0)
-        return (key, packet)
-    }
-
     private func build(
-        _ base: ChunkColumn, halo: [ColumnAddress: ChunkColumn], view: DocumentView, started: Double, measureRead: Bool
+        _ base: ChunkColumn, halo: [ColumnAddress: ChunkColumn], view: DocumentView, predecessor: (DocumentView, TerrainPacket)?,
+        started: Double, measureRead: Bool
     ) async throws -> PreparedTerrain {
-        let column = view.column(base)
-        var neighbors = halo.mapValues { view.column($0) }
-        for address in base.address.neighbors where neighbors[address] == nil {
-            if let created = view.created[address] { neighbors[address] = view.column(created) }
-        }
         try Task.checkCancellation()
         let meshStart = measureRead ? CACurrentMediaTime() : started
         let materials = materials
         let blocks = blocks
-        let meshNeighbors = neighbors
         let packet = try await cpu.runCancellable { check in
-            let terrain = try TerrainMesher.build(column, neighbors: meshNeighbors, materials: materials, blocks: blocks, check: check)
-            guard let objects = materials.objects else { return terrain }
-            return try ObjectMesher(library: objects, materials: materials).attach(to: terrain, column: column, neighbors: meshNeighbors, check: check)
+            func neighbors(in view: DocumentView) -> [ColumnAddress: ChunkColumn] {
+                var neighbors = halo.mapValues { view.column($0) }
+                for address in base.address.neighbors where neighbors[address] == nil {
+                    if let created = view.created[address] { neighbors[address] = view.column(created) }
+                }
+                return neighbors
+            }
+            let column = view.column(base)
+            let meshNeighbors = neighbors(in: view)
+            var terrain: TerrainPacket
+            if let (previous, packet) = predecessor {
+                terrain = try TerrainMesher.remesh(
+                    column, neighbors: meshNeighbors, materials: materials, blocks: blocks,
+                    previous: previous.column(base), previousNeighbors: neighbors(in: previous), reusing: packet, check: check)
+            } else {
+                terrain = try TerrainMesher.build(column, neighbors: meshNeighbors, materials: materials, blocks: blocks, check: check)
+            }
+            if let objects = materials.objects {
+                terrain = try ObjectMesher(library: objects, materials: materials).attach(to: terrain, column: column, neighbors: meshNeighbors, check: check)
+            }
+            try check()
+            if let (_, packet) = predecessor, terrain.hasSameRenderGeometry(as: packet) { terrain.renderIdentity = packet.renderIdentity }
+            if terrain.renderIdentity == nil { terrain.renderIdentity = UUID() }
+            return terrain
         }
         try Task.checkCancellation()
         let meshTime = (CACurrentMediaTime() - meshStart) * 1000

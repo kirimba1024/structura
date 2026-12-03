@@ -13,6 +13,67 @@ import XCTest
 import simd
 
 @MainActor final class SurfaceContextRenderingTests: XCTestCase {
+    func testExactEraseKeepsUnchangedBoundaryFaceLitThroughHandoff() async throws {
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        let texture = TexturePixels(name: "stone", rgba: Array(repeating: 255, count: TexturePixels.byteCount))
+        let materials = MaterialLibrary(textures: [texture], layers: ["stone": 0])
+        for (edited, direction) in [(BlockPosition(x: 14, y: 5, z: 8), 1), (BlockPosition(x: -15, y: 15, z: -1), -1)] {
+            let remaining = edited + SIMD3(direction, 0, 0)
+            let above = remaining + SIMD3(direction, 1, 0)
+            var columns = MeshColumnsFixture.columns([edited: stone, remaining: stone, above: stone], around: edited)
+            columns[above.column]?.light = [remaining.section: SavedLightSection(sky: nil, block: nil)]
+            let originals = columns
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/erase-beside-dark-column")) { address in
+                originals[address].map { DocumentSource(column: $0, digest: Data([1])) }
+            }
+            let capture = EntityPreviewCapture()
+            let editing = EditingSession(
+                document: document,
+                showPreview: { geometry in
+                    await capture.accept(geometry)
+                    return nil
+                }, changed: { _ in })
+            editing.exportMaterials = materials
+            await editing.previewWork.wait()
+            let edit = RegionEdit(selection: BlockSelection(edited, edited), state: .air)
+            editing.replacePreview(.edit(edit, label: "Erase"), accepting: nil)
+            await editing.previewWork.wait()
+            XCTAssertNil(editing.previewFailure)
+            let captured = await capture.geometry
+            let geometry = try XCTUnwrap(captured).destinationOnly()
+            XCTAssertTrue(geometry.replacedBlocks.contains(remaining))
+            let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
+            let applied = try await document.apply(prepared, id: UUID())
+            let change = try XCTUnwrap(applied)
+            editing.retire()
+            let visible = [remaining.column, above.column]
+            let before = visible.map { TerrainMesher.build(originals[$0]!, neighbors: originals, materials: materials) }
+            let final = originals.mapValues { change.view.column($0) }
+            let after = visible.map { TerrainMesher.build(final[$0]!, neighbors: final, materials: materials) }
+            let gpu = try SurfaceRenderFixture(materials: materials)
+            let renderer = gpu.renderer
+            _ = await renderer.retain(Set(visible), revision: 1)
+            _ = try await renderer.install(before, documentRevision: 0)
+            let ready = try await renderer.preparePreview(geometry)
+            let preview = try XCTUnwrap(ready)
+            let focus = remaining.vector + SIMD3(repeating: 0.5)
+            let camera = CameraSnapshot(
+                position: focus + SIMD3(Double(direction) * 5, 0, 0), forward: SIMD3(-Float(direction), 0, 0), aspect: 1,
+                inputAt: nil, orthographicSpan: 2)
+            let original = await gpu.pixels(camera: camera, reference: false)
+            let shown = await gpu.pixels(camera: camera, reference: false, preview: preview)
+            await renderer.invalidate(change.affected, documentRevision: change.revision)
+            await renderer.commitPreview(preview, revision: change.revision, addresses: change.affected)
+            let waiting = await gpu.pixels(camera: camera, reference: false)
+            _ = try await renderer.install(after, documentRevision: change.revision)
+            let installed = await gpu.pixels(camera: camera, reference: false)
+            await renderer.finish()
+            XCTAssertTrue(shown == installed, "Preview \(edited)")
+            XCTAssertTrue(waiting == installed, "Waiting for terrain \(edited)")
+            XCTAssertTrue(original == installed, "Before and after \(edited)")
+        }
+    }
+
     func testGradientNeighborsMatchFinalTerrainAcrossAcceptancePartialInstallationAndHistory() async throws {
         let materials = try TestResources.java1211Materials()
         let stone = BlockState(name: "minecraft:stone", properties: [:])
@@ -29,7 +90,10 @@ import simd
                 }
                 let edit = RegionEdit(selection: BlockSelection(diagonal, diagonal), state: erasing ? .air : log)
                 let prepared = try await document.prepareEdit([edit], label: erasing ? "Erase" : "Paint", context: Set(originals.keys))
-                for address in originals.keys { XCTAssertEqual(prepared.after[address]?.light, originals[address]?.light) }
+                let source = try XCTUnwrap(prepared.before[diagonal.column])
+                let result = try XCTUnwrap(prepared.after[diagonal.column])
+                XCTAssertEqual(source.savedLight(x: diagonal.x, y: diagonal.y, z: diagonal.z), 0)
+                XCTAssertEqual(result.savedLight(x: diagonal.x, y: diagonal.y, z: diagonal.z), erasing ? 0xf0 : 0)
                 let after = prepared.after
                 let packets = try await Task.detached {
                     let beforePackets = try originals.keys.sorted().map {
@@ -277,18 +341,20 @@ import simd
         let materials = try TestResources.java1211Materials()
         for x in [16.25, -0.25] {
             let fixture = try EntityLightFixture(passengerX: x, ownerLight: 0x20, neighborLight: 0xd0)
-            let column = try XCTUnwrap(fixture.columns[fixture.owner])
-            let root = try XCTUnwrap(fixture.entities.first)
+            var column = try XCTUnwrap(fixture.columns[fixture.owner])
+            column.entities = try WorldEntity.read(.list(type: 10, [fixture.root]), dataVersion: column.dataVersion)
+            let root = try XCTUnwrap(column.entities.first)
+            let columns = fixture.columns.merging([fixture.owner: column]) { _, new in new }
             let models = try XCTUnwrap(materials.objects)
             let empty = TerrainPacket(
                 address: fixture.owner, opaque: [], translucent: [], minimumY: 14, maximumY: 18, sourceFingerprint: 0, approximateStates: [])
-            let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, neighbors: fixture.columns)
+            let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, neighbors: columns)
             var expected = packet
             for (index, range) in packet.entityRanges.enumerated() {
                 for quad in range.quads { expected.objects[quad] = packet.objects[quad].lit(index == 0 ? 0x20 : 0xd0) }
             }
             let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/entity-light-" + UUID().uuidString)) {
-                fixture.columns[$0].map { DocumentSource(column: $0, digest: Data([1])) }
+                columns[$0].map { DocumentSource(column: $0, digest: Data([1])) }
             }
             let capture = EntityPreviewCapture()
             let editing = EditingSession(
@@ -314,7 +380,7 @@ import simd
             let preview = try await gpu.renderer.preparePreview(geometry)
             let bounds = BlockSelection(.init(x: -1, y: 14, z: 7), .init(x: 17, y: 19, z: 9))
             let isolation = try IsolationMesher.prepare(
-                in: bounds, entity: root, changes: Set(fixture.columns.keys), columns: fixture.columns, previous: fixture.columns,
+                in: bounds, entity: root, changes: Set(columns.keys), columns: columns, previous: columns,
                 materials: materials, faceLimit: 20000)
             let isolated = try await gpu.renderer.prepareIsolation(isolation.packets)
             let focus = SIMD3(x, 16.25, 8.25)

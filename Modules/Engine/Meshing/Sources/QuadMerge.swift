@@ -18,7 +18,7 @@ package enum QuadMerge {
         let location: UInt32
     }
 
-    private static func precedes(_ a: TerrainQuad, _ b: TerrainQuad) -> Bool {
+    static func precedes(_ a: TerrainQuad, _ b: TerrainQuad) -> Bool {
         if a.position != b.position { return a.position < b.position }
         if a.surface != b.surface { return a.surface < b.surface }
         if a.shape != b.shape { return a.shape < b.shape }

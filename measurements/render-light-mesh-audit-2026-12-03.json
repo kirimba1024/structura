@@ -1,0 +1,2277 @@
+{
+  "date": "2026-12-03",
+  "scope": "Аудит terrain, локального света, переходов Preview/Apply и прозрачности. Синтетические колонки в памяти, внеэкранный Metal 96×96, готовые Debug-объекты и шейдеры. Настоящий показ окна и производительность текущей Release-сборки требуют отдельного замера.",
+  "status": "Проверки завершены, расхождение света Preview и установленного меша воспроизведено.",
+  "findings": [
+    {
+      "title": "Свет соседней грани скачет при установке terrain после Apply",
+      "evidence": "Erase в (14,5,8), остающийся камень в (15,5,8). Сохранённый свет редактируемой колонки недоступен, у восточного соседа известный уровень 0. Подготовка получает одну колонку, но перестраивает и маскирует пограничный камень. У его восточной грани шесть preview-вершин получают неизвестный свет.",
+      "pixels": {
+        "width": 96,
+        "height": 96,
+        "before_to_installed": 0,
+        "preview_to_installed": 2304,
+        "accepted_to_installed": 2304,
+        "control_to_installed": 0,
+        "blue_channel_center": {
+          "before": 13,
+          "preview": 221,
+          "accepted": 221,
+          "control": 13,
+          "installed": 13
+        }
+      },
+      "control": "Та же команда и камера, контекст подготовки включает восточную колонку. Все шесть вершин получают известный 0. Скриншот Preview совпадает с установленным кадром.",
+      "sources": [
+        "Modules/Features/Editing/Sources/EditingPreview.swift:212",
+        "Modules/Engine/Meshing/Sources/PreviewBlocks.swift:39",
+        "Modules/Engine/Meshing/Sources/TerrainLighting.swift:55"
+      ]
+    },
+    {
+      "title": "Замена материала с равными свойствами света запрашивает соседей",
+      "evidence": "Paint в (8,5,8), stone → andesite, DataVersion 3955. JavaBlockLight.Properties совпадают. С готовым светом подготовка запрашивает девять уникальных исходных колонок и передаёт их в Preview. При неизвестном свете запрашивается одна колонка. В обоих случаях местных световых патчей 0.",
+      "measured": {
+        "known_light_unique_source_requests": 9,
+        "unknown_light_unique_source_requests": 1,
+        "light_patches": 0
+      },
+      "limit": "Запросы источника синтетические. Время чтения реальных регионов этим сценарием не измерялось.",
+      "sources": [
+        "Modules/Engine/Document/Sources/DocumentLighting.swift:9",
+        "Modules/Engine/Document/Sources/DocumentLighting.swift:22",
+        "Modules/Engine/Voxel/Sources/LightPropagation.swift:37"
+      ]
+    },
+    {
+      "title": "Переиспользование порядка BLEND зависит от предыдущей позиции камеры",
+      "evidence": "Две синтетические грани в одной колонке. Сдвиг камеры на 0.5 блока оставляет старые индексы [0,1]. Свежий расчёт для той же камеры возвращает [1,0].",
+      "measured": {
+        "camera_movement_blocks": 0.5,
+        "initial_order": [
+          0,
+          1
+        ],
+        "reused_order": [
+          0,
+          1
+        ],
+        "fresh_order": [
+          1,
+          0
+        ]
+      },
+      "limit": "Проверены индексы Metal-буфера порядка. Скачок пикселя для конкретного материала или пользовательского ракурса отдельно не измерялся.",
+      "sources": [
+        "Modules/Engine/Rendering/Sources/BlendOrder.swift:115",
+        "Modules/Engine/Rendering/Sources/BlendOrder.swift:163",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1620"
+      ]
+    },
+    {
+      "title": "Точное освещение ограничивает объединение непрозрачных граней",
+      "evidence": "Одинаковая плита из камня 16×16 и две синтетические раскладки BlockLight. Свойства блоков, текстура и AO одинаковы.",
+      "measured": {
+        "uniform": {
+          "top_quads": 1,
+          "total_quads": 6
+        },
+        "gradient": {
+          "top_quads": 241,
+          "total_quads": 516
+        }
+      },
+      "limit": "Искусственный градиент показывает зависимость количества граней от света. Цена в миллисекундах и распространённость в мире A этой проверкой не измерялись.",
+      "sources": [
+        "Modules/Engine/Meshing/Sources/QuadMerge.swift:38",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift:416"
+      ]
+    }
+  ],
+  "code_review": [
+    {
+      "title": "Полная пересборка колонки и ожидание всей связанной группы",
+      "evidence": "WorldDocument расширяет набор изменённых страниц, сущностей и света до колонок и их соседей. На промахе кэша TerrainProducts строит весь TerrainPacket. Учитывать реальные секции геометрии и изменения света отдельно, сохраняя согласованную установку соседних участков.",
+      "sources": [
+        "Modules/Engine/Document/Sources/WorldDocument.swift:314",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainProducts.swift:120"
+      ]
+    },
+    {
+      "title": "Более новая правка может сделать целую пересборку устаревшей",
+      "evidence": "TerrainCoordinator.invalidate отменяет обычные задачи затронутых колонок. Работа rebuildProducts продолжает собирать весь набор с прежним DocumentView. При пересечении с более новой требуемой ревизией MetalRenderer отклоняет установку. Цена такой гонки отдельным прогоном не измерялась.",
+      "sources": [
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift:185",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift:224",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:493"
+      ]
+    },
+    {
+      "title": "Вертикальная гранулярность отсечения",
+      "evidence": "Видимость проверяется по AABB полной высоты колонки. Прошедшая проверку колонка передаёт весь буфер соответствующего прохода. Деление по секциям уменьшит отправку лишних граней в высоких колонках ценой большего числа записей и потенциально большего числа draw calls.",
+      "sources": [
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1263",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1565"
+      ]
+    },
+    {
+      "title": "Настройки погоды и облаков могут удерживать частоту кадров в Editor",
+      "evidence": "MetalViewport выбирает animation по сохранённым опциям погоды и облаков. AtmosphereRenderer рисует их при активном World и готовых источниках. Следует проверить частоту отправок в видимом неподвижном Editor с выключенной анимацией текстур и эффектов.",
+      "sources": [
+        "Modules/Shell/Sources/App/MetalViewport.swift:406",
+        "Modules/Engine/Rendering/Sources/AtmosphereRenderer.swift:149",
+        "Modules/UI/PixelUI/Sources/MetalSurface.swift:12"
+      ]
+    }
+  ],
+  "historical_release": {
+    "source": "measurements/r512-offscreen-2026-11-29.json",
+    "head": "730f9de06dfb70573e1def278b34cad484d3d7db",
+    "world": "A",
+    "offscreen_pixels": [
+      1280,
+      720
+    ],
+    "open": {
+      "cold": {
+        "first_terrain_ms": 330.20124999166,
+        "exact_terrain_ms": 5285.261916666059,
+        "exact_quads": 6600179,
+        "exact_draw_calls": 3596,
+        "visible_columns": 1216,
+        "p95_encode_cpu_ms": 2.80525,
+        "p95_gpu_ms": 8.67737500811927,
+        "geometry_bytes": 391267284,
+        "peak_sampled_footprint_bytes": 1923024840
+      },
+      "warm": {
+        "first_terrain_ms": 35.17508333607111,
+        "exact_terrain_ms": 3448.6565833358327,
+        "exact_quads": 6600179,
+        "exact_draw_calls": 3596,
+        "visible_columns": 1216,
+        "p95_encode_cpu_ms": 2.746625,
+        "p95_gpu_ms": 8.036666666157544,
+        "geometry_bytes": 391267284,
+        "peak_sampled_footprint_bytes": 1865140408
+      }
+    },
+    "remeshing_cases": [
+      {
+        "accepted_ms": 4.506583325564861,
+        "decodes": 0,
+        "edit_location": "center",
+        "meshed_sections": 216,
+        "process_cpu_ms": 78.40199999999999,
+        "reads": 0,
+        "ready_ms": 24.18312500230968,
+        "rebuilt_columns": 9,
+        "sections_per_column": 24,
+        "undo_meshed_sections": 216
+      },
+      {
+        "accepted_ms": 0.17312500858679414,
+        "decodes": 0,
+        "edit_location": "face",
+        "meshed_sections": 216,
+        "process_cpu_ms": 73.517,
+        "reads": 0,
+        "ready_ms": 19.608000002335757,
+        "rebuilt_columns": 9,
+        "sections_per_column": 24,
+        "undo_meshed_sections": 216
+      },
+      {
+        "accepted_ms": 0.15587499365210533,
+        "decodes": 0,
+        "edit_location": "corner",
+        "meshed_sections": 216,
+        "process_cpu_ms": 74.053,
+        "reads": 0,
+        "ready_ms": 19.776166664087214,
+        "rebuilt_columns": 9,
+        "sections_per_column": 24,
+        "undo_meshed_sections": 216
+      },
+      {
+        "accepted_ms": 0.1723750028759241,
+        "decodes": 0,
+        "edit_location": "center",
+        "meshed_sections": 576,
+        "process_cpu_ms": 191.27800000000002,
+        "reads": 0,
+        "ready_ms": 51.133666667738,
+        "rebuilt_columns": 9,
+        "sections_per_column": 64,
+        "undo_meshed_sections": 576
+      },
+      {
+        "accepted_ms": 0.17349999689031392,
+        "decodes": 0,
+        "edit_location": "face",
+        "meshed_sections": 576,
+        "process_cpu_ms": 191.61799999999994,
+        "reads": 0,
+        "ready_ms": 51.15333333378658,
+        "rebuilt_columns": 9,
+        "sections_per_column": 64,
+        "undo_meshed_sections": 576
+      },
+      {
+        "accepted_ms": 0.16616667562630028,
+        "decodes": 0,
+        "edit_location": "corner",
+        "meshed_sections": 576,
+        "process_cpu_ms": 189.0820000000001,
+        "reads": 0,
+        "ready_ms": 50.48558334237896,
+        "rebuilt_columns": 9,
+        "sections_per_column": 64,
+        "undo_meshed_sections": 576
+      }
+    ],
+    "note": "Cold/warm относится к кэшу Structura. Время открытия отсчитывается от готовности стенда. Контроль локальной пересборки использует временный мир и получателя CPU-пакетов."
+  },
+  "verification": {
+    "head": "3382208d7c0c34889588429fa0335d35dbb8bd38",
+    "pid": 9963,
+    "command": [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+      "-module-cache-path",
+      "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+      "-target",
+      "arm64-apple-macosx15.0",
+      "-package-name",
+      "modules",
+      "-parse-as-library",
+      "-I",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug",
+      "-I",
+      "<PROJECT>/Modules/Engine/RenderStyle/include",
+      "/private/tmp/structura-light-mesh-audit.YBXITP/Audit.swift",
+      "<PROJECT>/Modules/TestSupport/MeshColumnsFixture.swift",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Assets.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Concurrency.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Diagnostics.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Document.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/FileIO.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Formats.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Meshing.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Minecraft.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/RenderStyle.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Rendering.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Voxel.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/WorldFiles.o",
+      "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/WorldModel.o",
+      "-lsqlite3",
+      "-lz",
+      "-o",
+      "/private/tmp/structura-light-mesh-audit.YBXITP/render-audit"
+    ],
+    "log": "/private/tmp/structura-light-mesh-audit.YBXITP/audit.log",
+    "exit": 0,
+    "inputs_unchanged": true,
+    "sha256": {
+      "/private/tmp/structura-light-mesh-audit.YBXITP/Audit.swift": "22719da2f329846108e549192c9d420b5cee2742adbb45db4a599397d6cb2627",
+      "/private/tmp/structura-light-mesh-audit.YBXITP/run_cached_probe.py": "81527f35bb3ed1c9c30a7417a88c1ebc29edf6b0d06f298709212f0f4af17c33",
+      "Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363",
+      "build/dev/derived/debug/Build/Products/Debug/Assets.o": "f6b2afe2f7c9b200ff52cca2c644897f1c9f464a87c68fd2ba989830defc10c4",
+      "build/dev/derived/debug/Build/Products/Debug/Concurrency.o": "97ebf377072c6b7561f573894c3bb7be4891301ecf59ded939470d20b15b8421",
+      "build/dev/derived/debug/Build/Products/Debug/Diagnostics.o": "8c0ee4cb57f43fa6149e9e13927e27e879a3e5b8dbfe0b9eb7a1fc6a364d4c60",
+      "build/dev/derived/debug/Build/Products/Debug/Document.o": "1d5231d3f93120881e70052cae491ca8498b97bd076fab32596cf2f8b75b4fb7",
+      "build/dev/derived/debug/Build/Products/Debug/FileIO.o": "8c164cb37f1a294b8d99fadc026299855d5eb213f56c4e0d4ebc94d3631f9d02",
+      "build/dev/derived/debug/Build/Products/Debug/Formats.o": "f02d6e788f778558838230fbded83a65b12a70ec6ee81678da43506c39141171",
+      "build/dev/derived/debug/Build/Products/Debug/Meshing.o": "6f2fcea5e09455d5ed8019fbf5eedfba9e9fcefe994b7eb343606ccf6846038f",
+      "build/dev/derived/debug/Build/Products/Debug/Minecraft.o": "dc239655f5b050bedbe041bb6c427bddff1d1d363d6dab9099dc11f11f282ff4",
+      "build/dev/derived/debug/Build/Products/Debug/RenderStyle.o": "e3c828afbb03109974e4853493bd2579a555ecb60d16772272fdf4e4a77a5e92",
+      "build/dev/derived/debug/Build/Products/Debug/Rendering.o": "620b28905eddd101196b0c1e9b800ec05862ca088920d32486f4a642ea7d973e",
+      "build/dev/derived/debug/Build/Products/Debug/Voxel.o": "429e1d4463936e76033fe8227ae075db3385ddca989628855954fc5522435e8c",
+      "build/dev/derived/debug/Build/Products/Debug/WorldFiles.o": "202a05e051521f49e2948b684e46a7fa8b15e3f7836a1fb19da1378eda0c0c94",
+      "build/dev/derived/debug/Build/Products/Debug/WorldModel.o": "5abfc162f76f7e05847f9abbf91a28398aeb5851de966796c6a24e253501fd95",
+      "build/dev/derived/debug/Build/Products/Debug/Structura_Rendering.bundle/Contents/Resources/default.metallib": "f48fc13303de3f689006f9bcf0caa8c7d64e31ce628ec43c1385e853f965ea32",
+      "Modules/Engine/Meshing/Sources/AmbientOcclusion.swift": "4359777c41d9084c255a1043137c03b4e9f859f11d8883ecc3403dbad6ebce9f",
+      "Modules/Engine/Meshing/Sources/ArmadilloPose.swift": "cf592e8a8872d573de6ea89c86b161f7b4a12927aa12d68e254a7bafcb0c8357",
+      "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "1be8b8e49b380842ea30140f459636e3825f18248a06834f32fc439f79607115",
+      "Modules/Engine/Meshing/Sources/BiomeBlend.swift": "1ff4a2b31103903605d2b5ba625cc80a0d3c2880260b2f611483a3427a3630c0",
+      "Modules/Engine/Meshing/Sources/BlockObjectDetails.swift": "82bfee3133b0c5a7ff6b33482b2d7906a59edb37bce9fc93c1cf8bad0fb290ec",
+      "Modules/Engine/Meshing/Sources/BlockRay.swift": "1f1e18715359bc925340ff56006dbf6542783494034fb055acd9487adcf56df1",
+      "Modules/Engine/Meshing/Sources/BlockRayCollision.swift": "3305bf31772edd5f1b612af1343640e3c9a8a8ccb109aadf4dc028d3dc1adac9",
+      "Modules/Engine/Meshing/Sources/BlockRayPlacement.swift": "a7ef1f0f5c3df320b5ed77734fb5b3d22bea2446e71799efccfbdf0c6ff95037",
+      "Modules/Engine/Meshing/Sources/BlockRayProjection.swift": "d6fc7c8cc50ddb14b603aa60e014cbc4babaeff2b4435c9c7e2ae144ce124c17",
+      "Modules/Engine/Meshing/Sources/BreezePose.swift": "c29740373f7e160dcaef281a9e5eb5ab81d922d93bf310d31763277b5dc79868",
+      "Modules/Engine/Meshing/Sources/CamelPose.swift": "c191b4916de575df10f2af146acc5a8f40cbc6caff0076d462a9a0291865f84b",
+      "Modules/Engine/Meshing/Sources/CameraSnapshot.swift": "d446ae1ec05af3c1de74199a22fcb45fcb0613fce66a5e37ae6fb6d1a9229789",
+      "Modules/Engine/Meshing/Sources/DeathPose.swift": "e4369209067fca87d071892642ef0aa52623cce4c95e3c5f149b5f5a773fdd5c",
+      "Modules/Engine/Meshing/Sources/DisplayText.swift": "03013feb2271ce28f59deefd4ba725b297904486a92f5652e581a998ba90f309",
+      "Modules/Engine/Meshing/Sources/DragonModel.swift": "b11815ca11b7ed06d419a104a45891c4de2870e7876a3fca70e55413d656f8f1",
+      "Modules/Engine/Meshing/Sources/DragonPose.swift": "d463005e1edeede6126e7dbbb55c201255ec65575311d5b05cc7dd18e746d18f",
+      "Modules/Engine/Meshing/Sources/EditPreview.swift": "56bc78781e912d24ea29420422db4670aaedb00fceb32ce8c0af9439ffb5f36e",
+      "Modules/Engine/Meshing/Sources/EffectThumbnail.swift": "b5cdc0ccaeecf2c90f40ad2e0b7fdad328b80cf419f942dc85cffd1b686c723b",
+      "Modules/Engine/Meshing/Sources/EndCrystalModel.swift": "17985108b12f31dfc357e68e49928272bb1f278301367a53370d193b84e07480",
+      "Modules/Engine/Meshing/Sources/EndermanPose.swift": "f57c2e645d5fa34a91dad18f78d89ea00eafc9b9680a1f54a7e489299e450564",
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "eff9c58d352432cb9bde78aaea20babbf975cf9210a1b942c23b4d441c1e1e59",
+      "Modules/Engine/Meshing/Sources/EntityBlockGeometry.swift": "d2cdb1b1a358f3347863992e5ad5526e0707ad5fd34613444870aeaca304680b",
+      "Modules/Engine/Meshing/Sources/EntityDisplay.swift": "8cbce008ce899686127ca29ed0f550a99ed7368059196a5e4f1a094be79c9dd2",
+      "Modules/Engine/Meshing/Sources/EntityEffect.swift": "0c3c6d528f54455cec675e4f8fa19eb15214329500752b1f10a94a392887b543",
+      "Modules/Engine/Meshing/Sources/EntityHeadAim.swift": "9c1e6cd1618c2b879907b0c04bcadeeb004cb1a0721096567329eda2d2b1e657",
+      "Modules/Engine/Meshing/Sources/EntityHeadPose.swift": "e093df8da8efe509ed9eace6e9b3822f7a15044d54776e4979dd50afe0dedba7",
+      "Modules/Engine/Meshing/Sources/EntityIcons.swift": "b21984b5e31e260a092fc7dd6656e59bb5b65bdfba70fb8c6bb7f7f4e40d51f4",
+      "Modules/Engine/Meshing/Sources/EntityItems.swift": "979af0c22ce4b2ab4111cf38b2bc3be0000b29c83192ef42dc6075bdbe10ea75",
+      "Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift": "4f72f50c06211df1f5720d970a62abdd6b09e71a86c1278bd5f77d5dd76ab184",
+      "Modules/Engine/Meshing/Sources/EntityMeshRange.swift": "e9d3e176ff00f34ebf47021e603a3e26f35ae14e0d4a3c8463499d7389674d62",
+      "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "2dfe5cc0adb3f4fc9b0ac887b0c947b3330d31d44d7be0c7a953dbe67527f616",
+      "Modules/Engine/Meshing/Sources/EntityPreview.swift": "9eb4e7687a7c677009a485085d98ccf1b7eb1de730f6d5f0b1477a700a89263b",
+      "Modules/Engine/Meshing/Sources/EntityPreviewColumns.swift": "75fce004d5635570f8ea380f2c7666b58a7ae13253793dfc3dbb085967036f02",
+      "Modules/Engine/Meshing/Sources/EntityPreviewReuse.swift": "e8473fe1050c0d985aaec5c8192f06716a0bd69bc6293296a049347db35b9b01",
+      "Modules/Engine/Meshing/Sources/EntityRaycast.swift": "7615d5aa8a01bb1895bd9cae73f6dd28a80821013df616b4d01bb3b4cf43d17c",
+      "Modules/Engine/Meshing/Sources/EntityShape.swift": "930f956cd597cd0269ff1a695661b009bd305e9b7c4baa2a71fe1c047f416b4b",
+      "Modules/Engine/Meshing/Sources/EntitySpecialGeometry.swift": "e0e41ebe91124b2c10b8c280d3a4147dac8daab057f6856b951dd0e11ae980a2",
+      "Modules/Engine/Meshing/Sources/EntityStrokePreview.swift": "b6c731aefeba8f39747df3fd98f783ee3bdae48b171f040ada4140b1d820bc55",
+      "Modules/Engine/Meshing/Sources/ExperienceOrbModel.swift": "3ac248fed450263cfe917bdfd62b33041f6e2124e3b861eae298fbd23651aa2f",
+      "Modules/Engine/Meshing/Sources/FluidImmersion.swift": "77491ada73268ea9a7dea505e17fb0849e23080a0c1997a91f16032dee5fd938",
+      "Modules/Engine/Meshing/Sources/FluidSurface.swift": "a38da69a748042a3edfee2e14b0b3a0cac415fe158ce66ea22b72a374c617294",
+      "Modules/Engine/Meshing/Sources/HumanoidPose.swift": "a2c306536ca3efe05836ef3053fe2c62702dc377b95c8f965cbcead7b0c05902",
+      "Modules/Engine/Meshing/Sources/IsolationMask.swift": "8b3cef32f7d8409093d185a5f676f719dfaf71ff104472922b325545325d7b21",
+      "Modules/Engine/Meshing/Sources/IsolationMesher.swift": "52202702cea54bea82d574da605aa778deb12e82636f9ed42ab2a8170900ae33",
+      "Modules/Engine/Meshing/Sources/ItemGUIRaster.swift": "6b977d43597ccb9d3a373b8e709627b752f66b80eb89f0568c062fd45c23afcd",
+      "Modules/Engine/Meshing/Sources/LivingRootPose.swift": "b94c8085756f45cbe30abe82e2c1bd8cebfc5eb64a8e93fd0e62dfee00d5afda",
+      "Modules/Engine/Meshing/Sources/MeshApproximation.swift": "9e7ce299a5928ae657814bceb0382d0127538e70a0c049ccd4ffd9c9b8d965fc",
+      "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": "36bdd27d9caeeb7a8261979910c01601e9912264d72b9fcf70c2cfc9a5b1a214",
+      "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "395b81684563de2399d8e43af6660837e493b2fcee01cbfcc7c14bc41e588915",
+      "Modules/Engine/Meshing/Sources/OrthographicProjection.swift": "9be95d9080091dd5ddb860354f4955b1c01cab8496fcad06f58c967fc17b0b71",
+      "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "4e32206211e7ad0f0fbfb9870840d0defb93c7d1949ee14707933a13c0927114",
+      "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "5c67b590622f64771b89ef9b39dedc3160ef872e5656f0bfc26a65fb2f5cbff6",
+      "Modules/Engine/Meshing/Sources/PreparedPreview.swift": "e51300b727d37b24873a9d674fabacb6863225ad979becb36fe8694a6a262855",
+      "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "b23f81cdf13c15b31ed5d8516cff4b75f3db0b9b09dab153fa9f3e62475eea92",
+      "Modules/Engine/Meshing/Sources/PreviewCellMask.swift": "dc9a6141a936b61e16da0d3c98098a754650e4093eb9b862fa7dcac7288728fe",
+      "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "c275fb13d6c6f80167101d886260812485453472f190eadeab149416a9299f8a",
+      "Modules/Engine/Meshing/Sources/QuadMerge.swift": "64fbac35b7246612606dce1eb6480736f24929daf762e6b8f87a028766c1c024",
+      "Modules/Engine/Meshing/Sources/ResourceTextureNames.swift": "032f4a9dd6ed7e0190dc2791939a3d79f116d6a70143fa917a983f008bf87b6f",
+      "Modules/Engine/Meshing/Sources/RidingPose.swift": "f0baa3dbffb65bf8138ca3b11ab0f83b7f7884c08176a0b6e9857d34a91841e7",
+      "Modules/Engine/Meshing/Sources/SavedAnimalPose.swift": "72ddf50686f225edebe3d456b30abccf463edddb0858f3537e1749d3b9ca2190",
+      "Modules/Engine/Meshing/Sources/SceneObjects.swift": "1fec01d9208e0e167002649f2bbd113087a5d1482d826cf810dc050f7078ec3c",
+      "Modules/Engine/Meshing/Sources/SectionHalo.swift": "f362e99bfc309fbd50f80f0593891eba6305b20b66d602c074b6b33908f3082d",
+      "Modules/Engine/Meshing/Sources/SelectionFraming.swift": "af07d8fb38b7610879b015554d58a03d6d5aadd8c740a02b16f408af6dc8d146",
+      "Modules/Engine/Meshing/Sources/SelectionModel.swift": "1c2583ebc2cd85f2f3346d488a517da8f4eb17355c3117ea16815cc2daaa19b2",
+      "Modules/Engine/Meshing/Sources/SelectionOverlay.swift": "2f01f87b10e443efc5030afce840ca0165b739444b0cc3efe107697c6159210e",
+      "Modules/Engine/Meshing/Sources/ShulkerPose.swift": "8c76b2d55e15b630a508c5ea8b65ddeae7addc8f937ada19dfd9b6dc95664034",
+      "Modules/Engine/Meshing/Sources/SignText.swift": "2abf34bb351ae03a2d89fdb5aa2775f5454a79e25430a7656dc0eb0bc70caf21",
+      "Modules/Engine/Meshing/Sources/SkyGeometry.swift": "7aa3a3e50289d3b2834e6028f2f0ec5032de1c48a27a31a80a63a4fcbf1f49e7",
+      "Modules/Engine/Meshing/Sources/SpawnerGeometry.swift": "61af8435463e1415d9884b9997a4d84353fd0e3e3d80aa1deb4f8f0753cfc433",
+      "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "e8b9f3d7ec81d05e94f6bc9532f2df2670104bcc06dc03df30c61e8b8671cd54",
+      "Modules/Engine/Meshing/Sources/TerrainDestination.swift": "02d6c0359b15ace95d8a08acffe5c900f5fd282a9a6be89bf0ee5decca73f13e",
+      "Modules/Engine/Meshing/Sources/TerrainFaceClip.swift": "783a588a7b1b130e0b5298dc14beddc9800891c2fdb323ea1486ebd8c354f0ad",
+      "Modules/Engine/Meshing/Sources/TerrainLighting.swift": "b3b9f8f8002a59197382ec0efb688b6e3bc3fc1ffad450c11928baec94132dd8",
+      "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "5f881668ec3d8f514931d67ab51c6590de37bc6b448d8aeff84903e6385fc4de",
+      "Modules/Engine/Meshing/Sources/VillagerClothing.swift": "6b6a801c3fd1a2e85930364a5244cdb91d4e789c85ffd26a7ae294bac4cd8c56",
+      "Modules/Engine/Meshing/Sources/VolumeOverlay.swift": "11ae4e1b5cfb6bb14668ba5ceb780fe3a63a92f2c309e331ff5755327c3120ce",
+      "Modules/Engine/Meshing/Sources/WeatherColumns.swift": "f30653613f0de105b95e478a1927a728648bcdc6fd542aaf86c164bc62c1dae2",
+      "Modules/Engine/Meshing/Sources/WitherPose.swift": "ebc67b4c298593d75732476385c78b36190683af177f10109bf5e87c9a8f0419",
+      "Modules/Engine/Meshing/Sources/WolfPose.swift": "695a41afbd54bebcd1de7978c513d711781dca7194a213af2664b45d9314eae2",
+      "Modules/Engine/Document/Sources/BlockNBTEdit.swift": "655d723f6de0b0b2a6f0852dfa79c511149d8edb816c654ce5c9a3551f239bc5",
+      "Modules/Engine/Document/Sources/DocumentBacking.swift": "6daeffba4acbaaf06b628af9e5f38c24b4f54e2263bdbad0177ed68eac988aba",
+      "Modules/Engine/Document/Sources/DocumentDependencies.swift": "f437ce489962c897a87d3a569b9fb345096a07db8be68690df0d51ea3caa04e3",
+      "Modules/Engine/Document/Sources/DocumentEditing.swift": "628c9dbc9eb8fac7a03bf89055848e11b014b553e2dc12e19005bb5ebe33ee2d",
+      "Modules/Engine/Document/Sources/DocumentHistory.swift": "906023a3dd060ad873910d1933c47fd1e2fa7834bdeb6f8030c5c61b997641fd",
+      "Modules/Engine/Document/Sources/DocumentHistoryActions.swift": "4e126033aa26bc0b3d9a1f9d5276990173dbd6e97dfc6ecbcfd3b4f3cc21d0b3",
+      "Modules/Engine/Document/Sources/DocumentLighting.swift": "99aa378638c46c9463654f9786c1762f8519b956e72c4aeee894be4a8f522ffe",
+      "Modules/Engine/Document/Sources/DocumentPresentation.swift": "67d930545beb14fcdf0f0420f80e44b24d924f5cb63f21d84d8a760d9716df10",
+      "Modules/Engine/Document/Sources/DocumentQuarantine.swift": "089462c89e9b7690a5581d14172760b3d661694625a352c9b6b5ff8811941a98",
+      "Modules/Engine/Document/Sources/DocumentSave.swift": "758430a2cbbeb2fcbbea8ce4eae43f14c4da1c1db530411d85e59e893620b35c",
+      "Modules/Engine/Document/Sources/DocumentState.swift": "1795d900864b952206f1db27cf6935fc531c4c771f9b3110173ff5fa948bf685",
+      "Modules/Engine/Document/Sources/EditPreparation.swift": "d95e51ff84f73e49d59b263e6008a1b493f51f7cf009414fe7e3536f0b9c5de9",
+      "Modules/Engine/Document/Sources/EditProposal.swift": "37f656be2f717613aa5becc534246b06f564b3f9452ac27064b9d859400dbfca",
+      "Modules/Engine/Document/Sources/EntityCreation.swift": "6a88d8bda194d5a72eb918bf73a34f6767d9450d9245dbd0c2a19aa40e222702",
+      "Modules/Engine/Document/Sources/EntityEquipmentEditing.swift": "e1f3af8d1fd946062521750f0c970ca2b3fde848e5bd209bfeb5ccda72cddb4a",
+      "Modules/Engine/Document/Sources/EntityNBTEdit.swift": "083a2ee57c41c1b9b5308d151aefbbf7b2fca415438abe4bd9a0f501e75b0a68",
+      "Modules/Engine/Document/Sources/EntitySelection.swift": "3022d4d6609d5be0beeeaa8e5d2b438b101817fd8fc92f59a70cc45413b91305",
+      "Modules/Engine/Document/Sources/EntityTransformPlan.swift": "2004ede643ec004107eb980ce9a8c365beb3e1ee9c0b2fe9c85a8ef2d5ddd1b1",
+      "Modules/Engine/Document/Sources/IndividualEntityGroup.swift": "05e64c93b0df50a0f94b51139efac9f1e19e27d0951ad05908df084dc9d9755e",
+      "Modules/Engine/Document/Sources/IndividualTemplate.swift": "2fe396b63a4e2f91de8acc37816f47d7651cccf85a954dd562bedc6189acf32f",
+      "Modules/Engine/Document/Sources/InventoryEditing.swift": "c8cc1808864027d754d446b5d4590dc3596956919d85d5cd3aa7a8265426f380",
+      "Modules/Engine/Document/Sources/InventoryItemCopy.swift": "b62d263389bb14cf4d4090ede874951f25cc6722b075b972f3e8c7ce3672c644",
+      "Modules/Engine/Document/Sources/InventoryTargets.swift": "893760523de3eb4ba2fd4f1e63c5d635ec3d8a446fe4514d72ee1466d8f0f54f",
+      "Modules/Engine/Document/Sources/NBTEditing.swift": "f7d3dc6646b557e880e750de49feedde1b456648898ec864ff012a05b086fc03",
+      "Modules/Engine/Document/Sources/NBTFieldRule.swift": "0557338e35e42f2cafe48ff1687610556c31cfe64485c2a383d8b0b3219f3f6f",
+      "Modules/Engine/Document/Sources/NBTOutline.swift": "0d2b7ad5f84d6777014b9f3fe3970dd7aa0abe5d93633a0f679f7c6a4df277a4",
+      "Modules/Engine/Document/Sources/NBTProperties.swift": "2350839ab48ec8ad941df2229346a4f41d284c6401891840683c86bc0913c48a",
+      "Modules/Engine/Document/Sources/NBTSections.swift": "f53b74219535559ed365af75af20ddf79409fb143c19c8bef0b31c658ccd20dd",
+      "Modules/Engine/Document/Sources/ObjectDataCopy.swift": "60088162c14c003d3866f9d3dc5a234b792417abb1c6cb2b6fbde4d867032e52",
+      "Modules/Engine/Document/Sources/ObjectNames.swift": "0fcbe1870d25bf9f23fb0c3b68f4a31390b747e5fcd75df0ebd52291e0835530",
+      "Modules/Engine/Document/Sources/PlacementPlan.swift": "cf2b8012ad94f5972cb6e99050d0b840333cc115ba924c677d7f86cb7ab88089",
+      "Modules/Engine/Document/Sources/PlayerSupport.swift": "62401d6c380a8ec2c8bde164331ab794fd0de837d114339e5c7f5957f23de1b6",
+      "Modules/Engine/Document/Sources/PreparedDocumentEdit.swift": "db3c80eb5900d8044838075b085e82104f6957d248449cfd0f4607625c048c5b",
+      "Modules/Engine/Document/Sources/QuarantinePatch.swift": "4422acda7be0b8fbd42a0209ab45511379fb54b616bc83737ad9b080228ce9d1",
+      "Modules/Engine/Document/Sources/SelectionRequest.swift": "7b0a1c7bea35a37d0527340b3841bf27953b0af639eb20778631808c4c53635a",
+      "Modules/Engine/Document/Sources/StampStrokePlan.swift": "cabf44b41f3f29907d3578d29b4922f11581d3d80dc511127a4f012b437ea592",
+      "Modules/Engine/Document/Sources/StructureBounds.swift": "59178ad72f08d8ea092c404f703d3b8e58859bdf0d8bcf8f22e9628abd294edd",
+      "Modules/Engine/Document/Sources/WorldDocument.swift": "8fcf9940873ad9c75abd73ef5561b6f7f39b64c3ad131f95221fd116137302d7",
+      "Modules/Engine/Document/Sources/WorldGrowth.swift": "dc7c247fd1adf174da5d42b271d14727877aa3e86e8897dd69635d9c4cf6b7e2",
+      "Modules/Engine/Voxel/Sources/AestheticAnalysis.swift": "ee46804ae25bf25c7df1dbb7c2aa943c5b589f804add497041c5116a75a52ee1",
+      "Modules/Engine/Voxel/Sources/BlockConditionSet.swift": "0364e48c716f04db577a07711764225961596e11dc4c0ed574ac8383adc5b41b",
+      "Modules/Engine/Voxel/Sources/BlockExpression.swift": "f05079ce7ba64dc2cec3e4fad09ee6cd4ca38d0a9a686a58166c081debc7e3d9",
+      "Modules/Engine/Voxel/Sources/BlockFill.swift": "947bbb202cdd6d65cb60ad6fdbf08fa2c390cb96c46d7b0a194879fbf3fdba04",
+      "Modules/Engine/Voxel/Sources/BlockOrientation.swift": "744f1edf61b28a620fe170a003e1208b6644407bcc3422427f1fe33685033d2e",
+      "Modules/Engine/Voxel/Sources/BlockPattern.swift": "f2b0d95a70ead9fac92121fd6a6245ddcee218f736f50f0f81fd4e51131d58f9",
+      "Modules/Engine/Voxel/Sources/BlockPredicate.swift": "1f755b36a64ce69e695f4df0ef9566c017ad959759037a928a9fb4c046127c47",
+      "Modules/Engine/Voxel/Sources/BlockStateTransform.swift": "bdaa784c99ee4f85500118f2303349108dc735f342b1c275d112ea3ff6d3ffbc",
+      "Modules/Engine/Voxel/Sources/BlockTransform.swift": "e623a5087df89d101b0812d5aa8d7a7b55e461a6dff58aad202edee3860c34f8",
+      "Modules/Engine/Voxel/Sources/BrushFootprint.swift": "3ff79b596b9fc41e1d16ad30b874fb90c611d75f138786f28e36c9e844930a29",
+      "Modules/Engine/Voxel/Sources/BrushStroke.swift": "4ecd15c4fb80d307586ea639ff4685fdbdded03974710e9614a650a2e45ff76b",
+      "Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift": "afcc06d548e5ff623fe96a81e6ea5ffefff5ae9c16dac0b041ccc03966e133f3",
+      "Modules/Engine/Voxel/Sources/ChestConnections.swift": "df3ab925f42681541f1de4fb6929dc4986f860341b019131a58a3a504b949855",
+      "Modules/Engine/Voxel/Sources/ChorusSupport.swift": "221a3147e9b2c33c9c70572193ab4f710a62406199e5ab4c0e8c992455b99276",
+      "Modules/Engine/Voxel/Sources/ClipboardCapture.swift": "4f3d66cc6cfdfdecfa6370436f1aee7564087c6eb5e10d0be8570d7b4bcc2297",
+      "Modules/Engine/Voxel/Sources/ClipboardColumns.swift": "c208a00a7862dac033111583862c876e897d4aba85603357bc04105bb06c158a",
+      "Modules/Engine/Voxel/Sources/ComponentFilter.swift": "4b543704371a89cf67fb47028ee0666e53ae75d8d0ad318a48fdfbd9efa6559d",
+      "Modules/Engine/Voxel/Sources/ConstraintDrag.swift": "36698e8e5226fa20d92841ab0d401712f1631919adf9f82800e38c69745fb66f",
+      "Modules/Engine/Voxel/Sources/DoorwayScan.swift": "bcda67542dbb7c7270979d5d6677bb9f3deed0500160e9023dcca74e6fced627",
+      "Modules/Engine/Voxel/Sources/EditLimits.swift": "d28abb9aa651c11c47ed1ab8b662c1e5d2b08244d54a7f7048e0ea5058fb9c59",
+      "Modules/Engine/Voxel/Sources/EntityBounds.swift": "789e276b71200bbadf06a067894894deafeb4735ee8a507110160b58425b6803",
+      "Modules/Engine/Voxel/Sources/EntityCapture.swift": "55f0a6b676db8b31c4f98aa063d1967a8bd6970d5f5ae5a25c6f08a9a82fce50",
+      "Modules/Engine/Voxel/Sources/EntityLook.swift": "58f92b322aabbdd58b222e5838d2a8e62cba7115ebbacb0ad137ead7b8c633dd",
+      "Modules/Engine/Voxel/Sources/FoliageCleanup.swift": "a9b6796d4eeed73d8b560add9842413b17d1f0a69ec63d7ce9c54648b94b4c20",
+      "Modules/Engine/Voxel/Sources/GeneratedDome.swift": "133262b2aec18de6b4543a0879369b589c86500bd94b0135b11fb82399d99322",
+      "Modules/Engine/Voxel/Sources/GeneratedGround.swift": "1ea2421fd67c998f60f3c39d07d99c8a1903548c6c77101497db627f93297d2c",
+      "Modules/Engine/Voxel/Sources/GenerationProfile.swift": "3b50c0c1f122377a52d03e3b4327b62ebdbe98d588f875927a4d98c304f4463b",
+      "Modules/Engine/Voxel/Sources/GridOrientation.swift": "c654f463dc022119cd7a8db7dd2c065f796b83b85f31935a2229aa41aaac5699",
+      "Modules/Engine/Voxel/Sources/GridTransform.swift": "59f025bb882bae0e016612c5b2adb007c3a6eb53d05142045417c6644018a14d",
+      "Modules/Engine/Voxel/Sources/GroundLayer.swift": "62bd7888dc95fcbc5d90af7b146af6aaa99b146dd9690c5ef4bed1bd8dff7c22",
+      "Modules/Engine/Voxel/Sources/GroundSeparation.swift": "c737303c8a915d2ab828c1548424dcb1c3cf47d0621ce4f7b587c074e577357d",
+      "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "36aa8b7aff5079b1643ce7219857e46a0d5b04e057eb305e7d9ae37611148247",
+      "Modules/Engine/Voxel/Sources/LightCoverage.swift": "df61eeec7f86ef375677ed7dcadedc29545f8e2c1601ab273471e3ce05d70b63",
+      "Modules/Engine/Voxel/Sources/LightPropagation.swift": "2db2d546d9e32fb2cbd771724a22b1e0f2ae52f3d871543f1a3e2270050f4d12",
+      "Modules/Engine/Voxel/Sources/MaterialCategories.swift": "f2488228fa94d740bc7577e1a86d2f2e3ba34b5ca8a45961f2b15ceec139d1fb",
+      "Modules/Engine/Voxel/Sources/ObjectTransform.swift": "1cd82608f1ce0e4e5a3c7b75ecb0b656e4feeaf4f44b6cb5cda3c234ac8232cd",
+      "Modules/Engine/Voxel/Sources/PlacementAnalysis.swift": "dcfb9b5587b294f1d53d3cf7dff4db3d0971ddd572b494b397fa8515dd7bbd65",
+      "Modules/Engine/Voxel/Sources/PlacementCleanup.swift": "29c83f4693b2430ae56a6739c899008c4f85fdc347f4e2b2f0b0f65a3fc1a1b2",
+      "Modules/Engine/Voxel/Sources/PlacementSpace.swift": "71cc2e2a34158c4e32125eb5e89cab81851634ae2f801ebc63a10cce61b30d41",
+      "Modules/Engine/Voxel/Sources/PlantSupportRule.swift": "678be58cd4f39c3e2084d495708469ad493d45edc1e24c4cf67c1ac2391b156b",
+      "Modules/Engine/Voxel/Sources/PlantSupports.swift": "17e187af81c658b08ad25ed2a373f9f148059d283baad6ae2dcd6dacd6f881c5",
+      "Modules/Engine/Voxel/Sources/PointedDripstone.swift": "e3d484fd3ac3ec322928f5b7480176846b74cbd00f99851879a5867ac0c0563f",
+      "Modules/Engine/Voxel/Sources/RegionEdit.swift": "90f512d57d399c77a5c4622d6d2b828617806f7bf9918dc46203eef883bd79d9",
+      "Modules/Engine/Voxel/Sources/RotationSense.swift": "69f436de7824c72ca5192dc3387eb82c6ec6ae5b1798c097d3faccc1e7d3224c",
+      "Modules/Engine/Voxel/Sources/SelectionComposition.swift": "56493383c1913b6d25badffb8f0cb3f95e633d6d01a08ab69585227b257dcb0d",
+      "Modules/Engine/Voxel/Sources/SelectionResize.swift": "90a983f4558abcde5295b80f3a3156be74910798f2925d93cb35ce5ee6daa342",
+      "Modules/Engine/Voxel/Sources/SelectionShape.swift": "04b8e20d8c7fdfb24babb188bd4966455d0ca21ac44a1d67b60a8938caccc4aa",
+      "Modules/Engine/Voxel/Sources/SelectionTools.swift": "73af00423681265cea2ca12cdcfe01f81c52885369a0643238f8cbd9cf8d43dc",
+      "Modules/Engine/Voxel/Sources/SelectionValidation.swift": "3c32eb3c5b5d900f1273c054b40e715c49e8e9012e293ee20c4cc209d6c155b9",
+      "Modules/Engine/Voxel/Sources/SpatialAnalysis.swift": "dad5d5340269f93359c62b466d6c2d4d297de87c6a7bbacd974060c426562b6b",
+      "Modules/Engine/Voxel/Sources/SpatialReportText.swift": "fc7da1032e4692f6df0f89011ee7e33181cac0917cf5a3f0c87354420659edac",
+      "Modules/Engine/Voxel/Sources/StructureAnalysis.swift": "b3312a9f9b9ebd28d57b704142895aa04d5a89053d444e0ae4a0aedc3b655cc1",
+      "Modules/Engine/Voxel/Sources/StructureCompression.swift": "5f806955ad2f9cdb2973eb84cfcb7371c741c76eb4d89cbcc00a774c9eb684f3",
+      "Modules/Engine/Voxel/Sources/StructureEnvelope.swift": "f55af73017f7961f4ea4955443306f3161294448dc55ff4babf0a30a94476284",
+      "Modules/Engine/Voxel/Sources/StructureGeneration.swift": "b0d69e1a6bfe59b5de2b9e5e03022983b0622b8840cf3fe3da379c0f27ceee33",
+      "Modules/Engine/Voxel/Sources/SurfacePlacement.swift": "6e34386d4c2c352bc53fe8df0efabeabec6fcd68f1b2a02f66e4564f074bae56",
+      "Modules/Engine/Voxel/Sources/SurfacePlacementPairs.swift": "edfbfcec57b4375a7c217b82ee9df1e469149928f955e0e426749483215b804e",
+      "Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift": "21703f6c2037c9c08df4f1d795b3785a31972b07a34ff98a99fe24b201c67b72",
+      "Modules/Engine/Voxel/Sources/TerrainAttachments.swift": "3fe12b09b4fccf9d1202b71002e27197cb515319d431cb6ef3350239714bc9e6",
+      "Modules/Engine/Voxel/Sources/TerrainBrush.swift": "fd2133bbebbb6257dc4a9cf2274ef91c94333d552205b4539d94e42167af4021",
+      "Modules/Engine/Voxel/Sources/TerrainCanopy.swift": "8649a3162f28abd1c610baf9d4a1c8ee9841121e8a022d28eadbc6371b5c3bde",
+      "Modules/Engine/Voxel/Sources/TerrainHeightOutline.swift": "12de0993fa84bc095e8f0ced6c9306aabf7a2e403d6a16f8dd2aa97f7c332a03",
+      "Modules/Engine/Voxel/Sources/TerrainProfile.swift": "179c3e9af2a869dc22980ba581658eb9d7619307fb606fbb3b4541bcbb45f9a9",
+      "Modules/Engine/Voxel/Sources/VoxelComponents.swift": "82089f8e2e517e9409821613f1b327c874b4d0d592160f1a39fbb2395eedc373",
+      "Modules/Engine/Voxel/Sources/VoxelMorphology.swift": "ecd0fa93b60841a5e6ae07b8f514f23382242a1375d98d16197d88169407152a",
+      "Modules/Engine/Voxel/Sources/VoxelRayTraversal.swift": "f50a46df34b529311e8a55794577b6ae48df280305906c528ec7a0df456fbc95",
+      "Modules/Engine/Voxel/Sources/VoxelSupport.swift": "63aa086f8bf1c55f573771686675f5488b6dcee47e7fa7c8d754b02ac0d031a0",
+      "Modules/Engine/WorldModel/Sources/BiomePage.swift": "60d098cc111c919ce599499fd4fb7cc7c3b2a03680d9d6f0ef820d84e529b402",
+      "Modules/Engine/WorldModel/Sources/BlockAxis.swift": "d1572431bbcb7f4bae125f05882215af06c576b9e9d7b989a7e8e75a34a33562",
+      "Modules/Engine/WorldModel/Sources/BlockClipboard.swift": "17cdcf275ec7a9d74e0f7639acf26a149a30812e529bd847cbb09b59a471cefe",
+      "Modules/Engine/WorldModel/Sources/BlockDirection.swift": "55c0e2fa4370f9b13ececd1fc6193b4d6453a11216e223dca020626f57a3d14c",
+      "Modules/Engine/WorldModel/Sources/BlockIdentifier.swift": "1ee22a4867033ce44c6057327a774005238ba6fe9cb934235db4dddf86eb8185",
+      "Modules/Engine/WorldModel/Sources/BlockSelection.swift": "7be37953aed8a7cad2da74b583c45b14cb9569226195805009ac70ed25056e85",
+      "Modules/Engine/WorldModel/Sources/BlockVolumeIndex.swift": "c270ba6a0667bf293f0cfee5f8a4c41b1cb44382cc0c48122ff1ae69317dc907",
+      "Modules/Engine/WorldModel/Sources/CoordinateLimits.swift": "fce9633c66d538c938399c675e9ba9b9ffd1f72c9dfed4bff39a94ddfb6c9806",
+      "Modules/Engine/WorldModel/Sources/DocumentSourceRequirement.swift": "586657d172a486c8929b6048df9b04a17aa7fe113efac0da3e79dad948998a8e",
+      "Modules/Engine/WorldModel/Sources/DocumentVersion.swift": "138f9292a679261cdca4f2ca6c54d2e24049d6a7544e5d45fd2b5f71d1534051",
+      "Modules/Engine/WorldModel/Sources/EntityAttachment.swift": "347ed0440080a645f673b1c2953855b2a8910cb65e5ab4b928bf9a73051cdb4b",
+      "Modules/Engine/WorldModel/Sources/EntityBillboard.swift": "ad2c350e3f47041df40cfdca9c8df4e3686d95bea09d9575f9801a1e1708e1aa",
+      "Modules/Engine/WorldModel/Sources/EntityEquipment.swift": "f184d57458236f95d740a34e180049f44d7079e8c6a866b7273bb977440e3da1",
+      "Modules/Engine/WorldModel/Sources/EntityIdentity.swift": "eaa1cd9572f30ec43c20dc35e81bf4562b2d0f5baefc922c545619e9ded971fa",
+      "Modules/Engine/WorldModel/Sources/EntityPartTransform.swift": "d2f7bb559edee1987ff41ff92fbb1794eb51a3c1437cf9f455c34de5203e3b4f",
+      "Modules/Engine/WorldModel/Sources/EntityPatch.swift": "a54c0bb08f425eeefaa98303f32e233859cb398a1dfbe3afe04b67ca3dc0beaa",
+      "Modules/Engine/WorldModel/Sources/EntityPose.swift": "d5b3625888b4dc973b3de3fdb9c7f7cee9197f46e25e2781c96f3a5a77d8064d",
+      "Modules/Engine/WorldModel/Sources/EntityVersion.swift": "11b8ae709bfbacb9b9a16b005e8518f20e44fa982f6160eb3a8f3b7c489067be",
+      "Modules/Engine/WorldModel/Sources/FluidKind.swift": "e6d09f44a764c242885475594069152bcec0501e363ec3b440a20189b5ab87d8",
+      "Modules/Engine/WorldModel/Sources/NBT.swift": "5527582f3efe2afe285a1517060fafd461913b0f7ef8c127d33ddffb41124d64",
+      "Modules/Engine/WorldModel/Sources/NBTChildCursor.swift": "c478fd7c5d054fa5c4739198601823c0f39ecf421ae0b9f45100439ef2e59d3c",
+      "Modules/Engine/WorldModel/Sources/NBTCoding.swift": "7b1f2e480bd66c6a1173bc6ad210c9f9b72d1c9cf6350b380703879adf960228",
+      "Modules/Engine/WorldModel/Sources/NBTCompound.swift": "06187f666ef9f576cfd43f173f732ea6ece0195b38506bc38391b6890ed6ba0b",
+      "Modules/Engine/WorldModel/Sources/NBTInteger.swift": "35786d15299b9a175146d55990dd7dab998f12b48707fdb3dcf0700343eca6d2",
+      "Modules/Engine/WorldModel/Sources/NBTJavaNumber.swift": "daf3b23ed7a6050157c2cb89fa3b6b42446a64e735ca61be25564153b3f74d8d",
+      "Modules/Engine/WorldModel/Sources/NBTPath.swift": "790b7a0ce21926eda44ff23eddc75b2e9e5eacc0f832770aca07453b3b88906a",
+      "Modules/Engine/WorldModel/Sources/NBTPathEditing.swift": "e4ad7ca5c9eef342cc8b2245eefe47ff2e20d20332d221e347e13c9a122afb68",
+      "Modules/Engine/WorldModel/Sources/ObjectAnchors.swift": "032273f47e7bc9e79f600d857283e1f7373c7e29d3a0c17fd95840f6edb37b24",
+      "Modules/Engine/WorldModel/Sources/PlayerData.swift": "764cd7de4c05c1d5870097e2029ae205e0def90478757dfdfa239685d653c82b",
+      "Modules/Engine/WorldModel/Sources/QuarantinedRecord.swift": "4879259fcdc1de051798b9ac8d2bd17a3335bea1f7c5e857f5c8caede978dfda",
+      "Modules/Engine/WorldModel/Sources/RecencyOrder.swift": "4b0ba1a969e54ee021ab3fa95e578513fe3b0a95bbc0a091c93ea7f97fa5a65d",
+      "Modules/Engine/WorldModel/Sources/SavedLight.swift": "bda9d8f78b205f08eccc8937dd671386205b645b37f27503ab800bd3a5695f5b",
+      "Modules/Engine/WorldModel/Sources/SectionIndices.swift": "db9460aa6e3f7a6d8e8de8743d79a29e0cab90fe9689a4d4fac950ed987b23de",
+      "Modules/Engine/WorldModel/Sources/TerrainRange.swift": "a4448f53623fa62708b79ac207ca8c09492afca82fa12677ec4b63eebf2df680",
+      "Modules/Engine/WorldModel/Sources/VillagerReferences.swift": "ac6ac5c3bdd4199844ca8212fc3a6441b65e7ecc3da7e1ac85c80bd84f828318",
+      "Modules/Engine/WorldModel/Sources/WorldData.swift": "6a8448d6687fb0e6b7dca2ef7d94da89db7a74b9ed38a4beef8e3e7be52149c9",
+      "Modules/Engine/WorldModel/Sources/WorldEnvironment.swift": "512f036428a7800923dbce1fddbc7d6d446b12f98fc1566b5dd57ecb0b850ae6",
+      "Modules/Engine/WorldModel/Sources/WorldHeight.swift": "1b67f4c1e27ed67816a21dca57e7cc395477d84815a657cf41d8682d843367f7",
+      "Modules/Engine/WorldModel/Sources/WorldObjects.swift": "ce561a956f565b398b82938c313eeb50b0a47fac855ed7b7d5b6339877d94e63",
+      "Modules/Engine/Rendering/Sources/AtmosphereRenderer.swift": "38c85fc24829bc4aa0908c6a839c77aab7a0c75335d6b15ef8b0f413d8d4815f",
+      "Modules/Engine/Rendering/Sources/BlendOrder.swift": "f57792f28b01b6b8da49d70c2e5231679f32eee70dbf78b009a7dfc29fa9d183",
+      "Modules/Engine/Rendering/Sources/BlendPlan.swift": "c623227f237251aad6d409bc031455cecc93dc39153bfbc64d4e3102870fe076",
+      "Modules/Engine/Rendering/Sources/BrushCursor.swift": "2ad723a98345bddbfa2086c30b8c0fffdbc595f6286fb34b4fc67a241d280e01",
+      "Modules/Engine/Rendering/Sources/EditorSceneResources.swift": "d446c117312a2fc4dad8c60ff1d750c15a06c74d456795927fe1856df446f6d2",
+      "Modules/Engine/Rendering/Sources/EffectRenderer.swift": "fdfccb6f0a0ccdbd939b95d048511a796952cb99e1bc85e834535d957215aed2",
+      "Modules/Engine/Rendering/Sources/EntityBillboardBuffers.swift": "6260bf0de0bb02e28941fdbbc1c3d35ac221f39232aec93fe5d9ea208d0e87ca",
+      "Modules/Engine/Rendering/Sources/EntityOutlines.swift": "bafd975969e8c5da6c38fab95a1815ac1351ac65044856c3d5f42eba05defec0",
+      "Modules/Engine/Rendering/Sources/FrameCapture.swift": "b1c0a31f6cff1ad9d6de55163a1100003708eead3b102753e883cd61354eb9f1",
+      "Modules/Engine/Rendering/Sources/GuideLines.swift": "42790bc124cf4152d77a466f44c3a92dfd8b4e9ad21ea8e4745e5c2a9cd9ce6e",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "3bde7de2e4dbe49bd85eaddbfaecb96e470ac12676571769e9114da626c6efc0",
+      "Modules/Engine/Rendering/Sources/PreviewHandoffs.swift": "fb68e7202441835f98fd06d1f071f4611d7fe7625a598fa72b13bcb333395eb0",
+      "Modules/Engine/Rendering/Sources/RenderMaterials.swift": "d00d433830490538996d1573365708e4db3b7784a2dd40e720216e52d045f334",
+      "Modules/Engine/Rendering/Sources/RenderModel.swift": "3ae64ba7c198a771e5fbfb259bb249a70f3163e0175c71dedfa6732cdecc6c37",
+      "Modules/Engine/Rendering/Sources/RenderPreview.swift": "71069a341e4225844b201b135e53aabbff6bcc8d9373554eda412cb259f59ea3",
+      "Modules/Engine/Rendering/Sources/RenderVolumes.swift": "77078bfdaa12508acb55f7f0956deaa498ffcdae194f90b854e9913ce9e9db30",
+      "Modules/Engine/Rendering/Sources/RenderingResources.swift": "a514bd521c6f337279580eb6a1d0bd144ae88a980ef800bdc75a2bc46beb34bc",
+      "Modules/Engine/Rendering/Sources/SelectionOverlay.swift": "55b3b3b10d1e1bac345a9a61a6ee796eac0b60db40cb3f1324b2175474840e1c",
+      "Modules/Engine/Rendering/Sources/TerrainDrawOrder.swift": "3cac5335527a99e6cb2c0887d9728451724292bf56adb19631b29abb73075337",
+      "Modules/Engine/Rendering/Sources/TerrainHoverGeometry.swift": "b70789faf4a1982b6923a589fe1e4f01cbffc256bd6a57260bfd48df5f1800b5",
+      "Modules/Engine/Rendering/Sources/ViewOptions.swift": "3df9398226679e8d3c97ab14ecd6a2027b2c53c281382fdbb6fa0b4e4e817bcd",
+      "Modules/Engine/Rendering/Sources/Terrain.metal": "c3b3ef7e68a96a0526910084d74bab00513c27de4d1aa924c73da5414a4b579d",
+      "Modules/Engine/Formats/Sources/JavaBlockLight.swift": "b103835a7011c5c25b3289169e6008dbdd33e82929b951b382fb1421d81638b0",
+      "Modules/Engine/Formats/Sources/JavaBlockLight.json.gz": "4fc3846178bde073ab7c92bf8a15807576845067a2c72a070ac4755a0d834881",
+      "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift": "b19ed0a9f7a9b653d5880e24dd9f05b55c5995426456fe5abde24d55375d3383",
+      "Modules/Engine/Streaming/Sources/Delivery/TerrainProducts.swift": "cc5ee8f4b8f9fe94484983f61cd08b595dc1bfb21b52e46200b84af68fd38f71",
+      "Modules/Shell/Sources/App/MetalViewport.swift": "71e8c53f6aa0536df0100abb9304f492f03b816bbb545e938f3a41f3ca0c2798",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "da556b5c6f9c78ec3d2f92b09eb36bbb13e07420d318089cd689534923674ab6",
+      "Modules/Engine/RenderStyle/include/RenderStyle.h": "e9cad3f931ab1c9101c03d60eaa7c2459d442f15c9ac90a83117045eb9945f97"
+    },
+    "tests": [
+      {
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest",
+          "-XCTest",
+          "SavedLightBoundaryTests,WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths,WorldLightingStabilityTests/testUnavailableOverworldLightMatchesTheSkyAcrossAChunkSeamAndKeepsLocalShadow,TransparentOrderContinuityTests",
+          "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/StructuraTests.xctest"
+        ],
+        "pid": 9971,
+        "exit": 0,
+        "log": "/private/tmp/structura-light-mesh-audit.YBXITP/xctest.log"
+      }
+    ],
+    "probe_pid": 9970,
+    "invocation": [
+      "python3",
+      "/private/tmp/structura-light-mesh-audit.YBXITP/run_cached_probe.py",
+      "--xctest"
+    ],
+    "test_binary_sha256": "8c2722120082b7b7986eec052b9a75ac6e60f4fb11ff1ccd7ca8f4251162b8f1"
+  },
+  "logs": {
+    "probe": "preview_seam loaded_columns=1 control_columns=2 renderer_east_light=0\npreview_seam east_preview_samples=[-1, -1, -1, -1, -1, -1] east_control_samples=[0, 0, 0, 0, 0, 0] survivor_masked=true\nsame_light_paint light_ready=false unique_source_requests=1 preview_columns=1 light_patches=0\nsame_light_paint light_ready=true unique_source_requests=9 preview_columns=9 light_patches=0\ngreedy_merge light=uniform top_quads=1 total_quads=6\ngreedy_merge light=gradient top_quads=241 total_quads=516\nblend_reuse movement=0.5 first=[0, 1] cached=[0, 1] fresh=[1, 0]\npreview_seam_pixels size=96x96 before_to_installed=0 preview_to_installed=2304 accepted_to_installed=2304 control_to_installed=0\npreview_seam_pixels center_blue before=13 preview=221 accepted=221 control=13 installed=13\n",
+    "xctest": "Test Suite 'Selected tests' started at 2026-12-03 14:11:12.067.\nTest Suite 'StructuraTests.xctest' started at 2026-12-03 14:11:12.068.\nTest Suite 'SavedLightBoundaryTests' started at 2026-12-03 14:11:12.068.\nTest Case '-[StructuraTests.SavedLightBoundaryTests testEndSavedLightHasTheSameBrightnessAtTheSectionBoundary]' started.\nTest Case '-[StructuraTests.SavedLightBoundaryTests testEndSavedLightHasTheSameBrightnessAtTheSectionBoundary]' passed (0.084 seconds).\nTest Case '-[StructuraTests.SavedLightBoundaryTests testReadyDarkSectionsAndEmptyNeighborColumnsKeepKnownZeroLight]' started.\nTest Case '-[StructuraTests.SavedLightBoundaryTests testReadyDarkSectionsAndEmptyNeighborColumnsKeepKnownZeroLight]' passed (0.023 seconds).\nTest Suite 'SavedLightBoundaryTests' passed at 2026-12-03 14:11:12.175.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 0.107 (0.108) seconds\nTest Suite 'TransparentOrderContinuityTests' started at 2026-12-03 14:11:12.175.\nTest Case '-[StructuraTests.TransparentOrderContinuityTests testCancellingAMaskedPreviewRestoresTheOriginalTransparentWorld]' started.\nTest Case '-[StructuraTests.TransparentOrderContinuityTests testCancellingAMaskedPreviewRestoresTheOriginalTransparentWorld]' passed (0.136 seconds).\nTest Case '-[StructuraTests.TransparentOrderContinuityTests testFilteredDrawCannotOverwriteAReusableOrderInAnySlot]' started.\nTest Case '-[StructuraTests.TransparentOrderContinuityTests testFilteredDrawCannotOverwriteAReusableOrderInAnySlot]' passed (0.000 seconds).\nTest Suite 'TransparentOrderContinuityTests' passed at 2026-12-03 14:11:12.312.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 0.137 (0.137) seconds\nTest Suite 'WorldLightingStabilityTests' started at 2026-12-03 14:11:12.312.\nTest Case '-[StructuraTests.WorldLightingStabilityTests testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths]' started.\nTest Case '-[StructuraTests.WorldLightingStabilityTests testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths]' passed (0.018 seconds).\nTest Case '-[StructuraTests.WorldLightingStabilityTests testUnavailableOverworldLightMatchesTheSkyAcrossAChunkSeamAndKeepsLocalShadow]' started.\nTest Case '-[StructuraTests.WorldLightingStabilityTests testUnavailableOverworldLightMatchesTheSkyAcrossAChunkSeamAndKeepsLocalShadow]' passed (0.017 seconds).\nTest Suite 'WorldLightingStabilityTests' passed at 2026-12-03 14:11:12.348.\n\t Executed 2 tests, with 0 failures (0 unexpected) in 0.035 (0.035) seconds\nTest Suite 'StructuraTests.xctest' passed at 2026-12-03 14:11:12.348.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 0.279 (0.280) seconds\nTest Suite 'Selected tests' passed at 2026-12-03 14:11:12.348.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 0.279 (0.280) seconds\n"
+  },
+  "reproducer": {
+    "instructions": "Восстановить оба текста под указанными именами в одном временном каталоге. Из корня Structura запустить python3 ПУТЬ/run_cached_probe.py --xctest с доступом к Metal. Нужны существующие Debug-продукты общего runner, перечисленные в verification.command. Проба использует синтетические колонки и внеэкранный Metal.",
+    "Audit.swift": "import Assets\nimport Document\nimport Foundation\nimport Formats\nimport Meshing\nimport Metal\nimport RenderStyle\nimport Voxel\nimport WorldModel\nimport simd\n\n@testable import Rendering\n\n@main struct RenderAudit {\n    static let stone = BlockState(name: \"minecraft:stone\", properties: [:])\n\n    static func main() async throws {\n        let white = TexturePixels(name: \"stone\", rgba: Array(repeating: 255, count: TexturePixels.byteCount))\n        let materials = MaterialLibrary(textures: [white], layers: [\"stone\": 0])\n        let seam = try await checkPreviewSeam(materials)\n        try await checkEqualLightEdit()\n        checkMerge(materials)\n        guard let device = MTLCreateSystemDefaultDevice() else {\n            print(\"gpu_device=unavailable\")\n            return\n        }\n        try checkBlendReuse(device)\n        try await checkSeamPixels(seam, materials: materials, device: device)\n    }\n\n    struct Seam {\n        let restricted: PreviewGeometry\n        let complete: PreviewGeometry\n        let terrainBefore: [TerrainPacket]\n        let terrainAfter: [TerrainPacket]\n        let change: DocumentChange\n        let value: BlockPosition\n    }\n\n    static func checkPreviewSeam(_ materials: MaterialLibrary) async throws -> Seam {\n        let edited = BlockPosition(x: 14, y: 5, z: 8)\n        let survivor = edited + SIMD3(1, 0, 0)\n        let nearEast = survivor + SIMD3(1, 1, 0)\n        let columns = MeshColumnsFixture.columns([edited: stone, survivor: stone, nearEast: stone], around: edited)\n        var world = columns\n        world[nearEast.column]!.light = [0: SavedLightSection(sky: nil, block: nil)]\n        let inputs = world\n        let document = WorldDocument(world: URL(fileURLWithPath: \"/in-memory/render-audit\")) { address in\n            inputs[address].map { DocumentSource(column: $0, digest: Data([1])) }\n        }\n        let edit = RegionEdit(selection: BlockSelection(edited, edited), state: .air)\n        let groups = try EditPreview.groups([edit])\n        let surrounding = Set(groups.flatMap {\n            BlockSelection($0.bounds.lower + SIMD3(repeating: -1), $0.bounds.upper + SIMD3(repeating: 1)).columns\n        })\n        let restricted = try await document.prepareEdit([edit], label: \"Erase\", context: surrounding)\n        let complete = try await document.prepareEdit([edit], label: \"Erase\", context: surrounding.union([nearEast.column]))\n        let narrowPreview = try EditPreview.geometry(groups, before: restricted.before, after: restricted.after, materials: materials).destinationOnly()\n        let widePreview = try EditPreview.geometry(groups, before: complete.before, after: complete.after, materials: materials).destinationOnly()\n        guard let change = try await document.apply(restricted.edit, id: UUID()) else { throw WorldError.invalid(\"No edit in seam probe\") }\n\n        func packets(using columns: [ColumnAddress: ChunkColumn]) -> [TerrainPacket] {\n            [edited.column, nearEast.column].map { address in\n                TerrainMesher.build(columns[address]!, neighbors: columns, materials: materials)\n            }\n        }\n\n        let after = inputs.mapValues { change.view.column($0) }\n        let terrainBefore = packets(using: inputs)\n        let terrainAfter = packets(using: after)\n        let survivorEast = terrainAfter[0].opaque.first {\n            RenderPositionX($0.position) == 15 && RenderPositionY($0.position) == 5 && RenderPositionZ($0.position) == 8\n                && ($0.surface >> RenderTerrainFaceShift & RenderTerrainFaceMask) == 1\n        }!\n        func samples(_ geometry: PreviewGeometry) -> [Int] {\n            geometry.vertices.indices.compactMap { index in\n                let point = geometry.position(at: index)\n                guard point.x == 16, (5...6).contains(point.y), (8...9).contains(point.z) else { return nil }\n                let faceOffset = index - index % Int(RenderPreviewVertexCount)\n                guard (faceOffset..<faceOffset + Int(RenderPreviewVertexCount)).allSatisfy({ geometry.position(at: $0).x == 16 }) else { return nil }\n                let vertex = geometry.vertices[index]\n                return UInt32(vertex.position.w) & RenderPreviewSavedLight == 0 ? -1 : Int(RenderPreviewLightSample(vertex.reference))\n            }\n        }\n        let narrow = samples(narrowPreview)\n        let wide = samples(widePreview)\n        print(\"preview_seam loaded_columns=\\(restricted.after.count) control_columns=\\(complete.after.count) renderer_east_light=\\(survivorEast.savedLight.map(String.init) ?? \"unknown\")\")\n        print(\"preview_seam east_preview_samples=\\(narrow) east_control_samples=\\(wide) survivor_masked=\\(narrowPreview.replacedBlocks.contains(survivor))\")\n        precondition(narrow == Array(repeating: -1, count: 6))\n        precondition(wide == Array(repeating: 0, count: 6) && survivorEast.savedLight == 0)\n        return Seam(restricted: narrowPreview, complete: widePreview, terrainBefore: terrainBefore, terrainAfter: terrainAfter, change: change, value: survivor)\n    }\n\n    actor LightReads {\n        private(set) var columns = Set<ColumnAddress>()\n\n        func use(_ address: ColumnAddress, data: [ColumnAddress: ChunkColumn]) -> DocumentSource? {\n            columns.insert(address)\n            return data[address].map { DocumentSource(column: $0, digest: Data([1])) }\n        }\n    }\n\n    static func checkEqualLightEdit() async throws {\n        let point = BlockPosition(x: 8, y: 5, z: 8)\n        let andesite = BlockState(name: \"minecraft:andesite\", properties: [:])\n        let old = try JavaBlockLight.properties(stone, dataVersion: 3955)\n        let new = try JavaBlockLight.properties(andesite, dataVersion: 3955)\n        precondition(old == new)\n        for lightReady in [false, true] {\n            let sample: ((BlockPosition) -> UInt8)? = lightReady ? { _ in 0xf0 } : nil\n            let columns = MeshColumnsFixture.columns([point: stone], around: point, sample: sample)\n            let reads = LightReads()\n            let document = WorldDocument(world: URL(fileURLWithPath: \"/in-memory/equal-light-audit\")) { address in\n                await reads.use(address, data: columns)\n            }\n            let edit = RegionEdit(selection: BlockSelection(point, point), state: andesite)\n            let preparation = try await document.prepareEdit([edit], label: \"Paint\", context: [point.column])\n            let wanted = await reads.columns\n            let change = try await document.apply(preparation.edit, id: UUID())!\n            print(\"same_light_paint light_ready=\\(lightReady) unique_source_requests=\\(wanted.count) preview_columns=\\(preparation.after.count) light_patches=\\(change.view.lighting.count)\")\n            precondition(wanted.count == (lightReady ? 9 : 1) && change.view.lighting.isEmpty)\n        }\n    }\n\n    static func checkMerge(_ materials: MaterialLibrary) {\n        let center = BlockPosition(x: 8, y: 5, z: 8)\n        let tiles = Dictionary(uniqueKeysWithValues: (0..<16).flatMap { z in (0..<16).map { x in\n            (BlockPosition(x: x, y: 5, z: z), stone)\n        } })\n        let scenarios: [(String, (BlockPosition) -> UInt8)] = [\n            (\"uniform\", { _ in 15 }), (\"gradient\", { UInt8(min(15, max(0, 15 - $0.x))) }),\n        ]\n        for (name, sample) in scenarios {\n            let columns = MeshColumnsFixture.columns(tiles, around: center, sample: sample)\n            let packet = TerrainMesher.build(columns[center.column]!, neighbors: columns, materials: materials)\n            let top = packet.opaque.filter { ($0.surface >> RenderTerrainFaceShift & RenderTerrainFaceMask) == 3 }\n            print(\"greedy_merge light=\\(name) top_quads=\\(top.count) total_quads=\\(packet.opaque.count)\")\n            precondition(name == \"uniform\" ? top.count == 1 : top.count > 1)\n        }\n    }\n\n    static func checkBlendReuse(_ device: any MTLDevice) throws {\n        let words: [UInt32] = [11, 22]\n        let buffer = words.withUnsafeBytes { bytes in\n            device.makeBuffer(bytes: bytes.baseAddress!, length: bytes.count, options: .storageModeShared)\n        }!\n        let order = try BlendOrder.prepare(\n            centers: [SIMD4(7.5, 4.5, 7.6, 0), SIMD4(7.75, 4.5, 7.5, 0)], sources: [0, 1],\n            geometry: buffer, stride: 4, slots: 3, device: device)!\n        let camera = CameraFrame(\n            right: .init(1, 0, 0, 0), up: .init(0, 1, 0, 0), forward: .init(0, 0, 1, 0), projection: .init(1, 1, 0.1, 0))\n        func indices(_ result: BlendDraw?) -> [UInt32] {\n            let result = result!\n            return Array(UnsafeBufferPointer(start: result.buffer.contents().assumingMemoryBound(to: UInt32.self), count: result.count))\n        }\n        let first = indices(order.ordered(slot: 0, origin: .init(-6.45, -4.5, -4), camera: camera, reuse: .terrain))\n        let moved = SIMD3<Float>(-5.95, -4.5, -4)\n        let cached = indices(order.ordered(slot: 1, origin: moved, camera: camera, reuse: .terrain))\n        let fresh = indices(order.ordered(slot: 2, origin: moved, camera: camera, reuse: .none))\n        print(\"blend_reuse movement=0.5 first=\\(first) cached=\\(cached) fresh=\\(fresh)\")\n        precondition(cached == first && fresh == Array(first.reversed()))\n    }\n\n    static func checkSeamPixels(_ seam: Seam, materials: MaterialLibrary, device: any MTLDevice) async throws {\n        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0, diagnostics: .off, showsAcceptedChangeBounds: false)\n        let addresses = Set(seam.terrainBefore.map(\\.address))\n        _ = await renderer.retain(addresses, revision: 1)\n        _ = try await renderer.install(seam.terrainBefore, documentRevision: 0)\n        let preview = try await renderer.preparePreview(seam.restricted)!\n        let control = try await renderer.preparePreview(seam.complete)!\n        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 96, height: 96, mipmapped: false)\n        descriptor.storageMode = .shared\n        descriptor.usage = [.renderTarget, .shaderRead]\n        let texture = device.makeTexture(descriptor: descriptor)!\n        let eye = SIMD3<Double>(20, 5.5, 8.5)\n        let camera = CameraSnapshot(position: eye, forward: SIMD3(-1, 0, 0), aspect: 1, inputAt: nil, orthographicSpan: 2)\n        var frame = DrawableFrame(texture: texture, camera: camera)\n        frame.time = 0\n        frame.view.savedLighting = true\n        frame.view.dayTime = 6000\n        frame.dimensionID = \"minecraft:overworld\"\n        frame.view.weatherMode = .clear\n        frame.view.animatedTextures = false\n        frame.view.distanceFog = false\n        frame.view.clouds = false\n\n        let before = try await pixels(renderer, frame)\n        frame.preview = preview\n        let shown = try await pixels(renderer, frame)\n        frame.preview = control\n        let controlled = try await pixels(renderer, frame)\n        frame.preview = nil\n        await renderer.invalidate(seam.change.affected, documentRevision: seam.change.revision)\n        await renderer.commitPreview(preview, revision: seam.change.revision, addresses: seam.change.affected)\n        let accepted = try await pixels(renderer, frame)\n        _ = try await renderer.install(seam.terrainAfter, documentRevision: seam.change.revision)\n        let installed = try await pixels(renderer, frame)\n        await renderer.finish()\n        func changed(_ a: [UInt8], _ b: [UInt8]) -> Int {\n            stride(from: 0, to: a.count, by: 4).filter { i in a[i..<i+4] != b[i..<i+4] }.count\n        }\n        let center = (48 * 96 + 48) * 4\n        print(\"preview_seam_pixels size=96x96 before_to_installed=\\(changed(before, installed)) preview_to_installed=\\(changed(shown, installed)) accepted_to_installed=\\(changed(accepted, installed)) control_to_installed=\\(changed(controlled, installed))\")\n        print(\"preview_seam_pixels center_blue before=\\(before[center]) preview=\\(shown[center]) accepted=\\(accepted[center]) control=\\(controlled[center]) installed=\\(installed[center])\")\n        precondition(changed(shown, installed) > 0 && changed(accepted, installed) > 0 && changed(controlled, installed) == 0)\n    }\n\n    static func pixels(_ renderer: MetalRenderer, _ frame: DrawableFrame) async throws -> [UInt8] {\n        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in\n            Task {\n                await renderer.draw(frame) { _, error in\n                    if let error { done.resume(throwing: WorldError.invalid(error)) } else { done.resume() }\n                }\n            }\n        }\n        var result = [UInt8](repeating: 0, count: frame.texture.width * frame.texture.height * 4)\n        frame.texture.getBytes(&result, bytesPerRow: frame.texture.width * 4,\n            from: MTLRegionMake2D(0, 0, frame.texture.width, frame.texture.height), mipmapLevel: 0)\n        return result\n    }\n}\n",
+    "run_cached_probe.py": "import fcntl\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\nimport sys\n\ndirectory = Path(__file__).parent\nroot = Path.cwd()\nderived = root / \"build/dev/derived\"\nproducts = derived / \"debug/Build/Products/Debug\"\nrunner_lock = root / \"build/dev/runner.lock\"\nswiftc = Path(\"/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc\")\nsdk = Path(\"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk\")\nmodule_cache = derived / \"swift-debug/out/ModuleCache.noindex\"\nmodules = [\n    \"Assets\", \"Concurrency\", \"Diagnostics\", \"Document\", \"FileIO\", \"Formats\", \"Meshing\",\n    \"Minecraft\", \"RenderStyle\", \"Rendering\", \"Voxel\", \"WorldFiles\", \"WorldModel\",\n]\nobjects = [products / (module + \".o\") for module in modules]\nmetal = products / \"Structura_Rendering.bundle/Contents/Resources/default.metallib\"\nexecution = directory / \"render-audit\"\ncompile_args = [\n    swiftc, \"-sdk\", sdk, \"-module-cache-path\", module_cache, \"-target\", \"arm64-apple-macosx15.0\",\n    \"-package-name\", \"modules\", \"-parse-as-library\", \"-I\", products, \"-I\", root / \"Modules/Engine/RenderStyle/include\",\n    directory / \"Audit.swift\", root / \"Modules/TestSupport/MeshColumnsFixture.swift\", *objects, \"-lsqlite3\", \"-lz\", \"-o\", execution,\n]\nenvironment = {**os.environ, \"PACKAGE_RESOURCE_BUNDLE_PATH\": str(products)}\nwith runner_lock.open(\"rb\") as lock, (directory / \"audit.log\").open(\"w\") as log:\n    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)\n    head = subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], text=True).strip()\n    print(f\"pid={os.getpid()} head={head} log={log.name}\", flush=True)\n    source_inputs = [directory / \"Audit.swift\", Path(__file__), root / \"Modules/TestSupport/MeshColumnsFixture.swift\", *objects, metal]\n    for directory_name in [\"Meshing\", \"Document\", \"Voxel\", \"WorldModel\", \"RenderStyle\", \"Rendering\", \"Streaming\"]:\n        source_inputs.extend(sorted((root / f\"Modules/Engine/{directory_name}\").glob(\"Sources/*.swift\")))\n    source_inputs.extend([\n        root / \"Modules/Engine/Rendering/Sources/Terrain.metal\",\n        root / \"Modules/Engine/Formats/Sources/JavaBlockLight.swift\",\n        root / \"Modules/Engine/Formats/Sources/JavaBlockLight.json.gz\",\n        root / \"Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift\",\n        root / \"Modules/Engine/Streaming/Sources/Delivery/TerrainProducts.swift\",\n        root / \"Modules/Shell/Sources/App/MetalViewport.swift\",\n        root / \"Modules/Features/Editing/Sources/EditingPreview.swift\",\n        root / \"Modules/Engine/RenderStyle/include/RenderStyle.h\",\n    ])\n    def hashes():\n        return {str(path.relative_to(root) if path.is_relative_to(root) else path): hashlib.sha256(path.read_bytes()).hexdigest()\n                for path in source_inputs}\n    before = hashes()\n    compiler = subprocess.run(compile_args, stdout=log, stderr=subprocess.STDOUT, timeout=25)\n    code = compiler.returncode\n    if code == 0:\n        child = subprocess.Popen([execution], env=environment, stdout=log, stderr=subprocess.STDOUT)\n        print(f\"probe_pid={child.pid}\", flush=True)\n        code = child.wait(timeout=30)\n    tests = []\n    if code == 0 and \"--xctest\" in sys.argv:\n        target = products / \"StructuraTests.xctest\"\n        tests_tool = \"/Applications/Xcode.app/Contents/Developer/usr/bin/xctest\"\n        selectors = \",\".join([\n            \"SavedLightBoundaryTests\",\n            \"WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths\",\n            \"WorldLightingStabilityTests/testUnavailableOverworldLightMatchesTheSkyAcrossAChunkSeamAndKeepsLocalShadow\",\n            \"TransparentOrderContinuityTests\",\n        ])\n        with (directory / \"xctest.log\").open(\"w\") as test_log:\n            args = [tests_tool, \"-XCTest\", selectors, str(target)]\n            test = subprocess.Popen(args, stdout=test_log, stderr=subprocess.STDOUT)\n            print(f\"xctest_pid={test.pid} log={test_log.name}\", flush=True)\n            status = test.wait(timeout=35)\n            tests = [{\"command\": args, \"pid\": test.pid, \"exit\": status, \"log\": test_log.name}]\n            code = code or status\n    after = hashes()\n    report = {\n        \"head\": head, \"pid\": os.getpid(), \"command\": [str(arg) for arg in compile_args], \"log\": log.name,\n        \"exit\": code, \"inputs_unchanged\": before == after, \"sha256\": before, \"tests\": tests,\n    }\n    (directory / \"audit-run.json\").write_text(json.dumps(report, indent=2) + \"\\n\")\n    print(f\"exit={code} inputs_unchanged={before == after}\", flush=True)\nsys.exit(code)\n"
+  },
+  "implementation_0850": {
+    "scope": "Первый блок 0850. Сценарии используют готовые Debug-модули, внеэкранный Metal и синтетические колонки.",
+    "package_checks": {
+      "run": "20261203T131936.643493Z-dfbf52",
+      "runner_pid": 16364,
+      "test_pid": 16374,
+      "source_sha256_at_start": "3b337250df06634466acc2e7f9ea3455f1b0c9056d87f393549f2c8dce9b1653",
+      "source_files_changed_during_combined_run": [
+        "Modules/Features/Editing/Sources/EditingPlacement.swift",
+        "Modules/Features/Editing/Sources/EditingSession.swift",
+        "Modules/Shell/Sources/App/WorkspaceEditing.swift",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift",
+        "Modules/Shell/Tests/MapHitBoundaryTests.swift",
+        "Modules/Shell/Tests/MapViewportTests.swift",
+        "Modules/Shell/Tests/PasteWorkflowTests.swift",
+        "Modules/Shell/Tests/WorkshopReplacementTests.swift"
+      ],
+      "engine_swift_files_unchanged_in_final_scope": 526,
+      "command": [
+        "swift",
+        "test",
+        "--jobs",
+        "2",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DocumentTests\\.LocalLightingTests|MeshingTests\\.PreviewSurfaceContextTests|MeshingTests\\.PreviewSurfaceLightTests"
+      ],
+      "log": "build/dev/runs/20261203T131936.643493Z-dfbf52/package-tests.log",
+      "exit": 0,
+      "passed": 17,
+      "failed": 0,
+      "light_equivalent_paint": {
+        "unique_source_requests": 1,
+        "light_patches": 0
+      }
+    },
+    "offscreen": {
+      "head": "3382208d7c0c34889588429fa0335d35dbb8bd38",
+      "pid": 18290,
+      "probe_pid": 18298,
+      "sha256": {
+        "/private/tmp/structura-preview-context.0dGgYM/PreviewContextProbe.swift": "28dd004f73693031e3229cae12f25783ee12db47ca3f96b6aabf2e093aed111c",
+        "<PROJECT>/Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Analysis.o": "10b3699c8d89bc618c009534f1093ed503f00378fda09abc11f9f83ece1d1213",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Assets.o": "f6b2afe2f7c9b200ff52cca2c644897f1c9f464a87c68fd2ba989830defc10c4",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Concurrency.o": "97ebf377072c6b7561f573894c3bb7be4891301ecf59ded939470d20b15b8421",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/DataEditing.o": "463fd77e50b892db125b08803863850bd74231b2a8900b18b12ca5bc9529f735",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Diagnostics.o": "8c0ee4cb57f43fa6149e9e13927e27e879a3e5b8dbfe0b9eb7a1fc6a364d4c60",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Document.o": "f32a1e12a050230b1badb34ad347a4de6a48587758cffc9811aa5132d2ed3860",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Editing.o": "29f40fddf632eb9c0940929874bd027930b3f99d9d72103285967bf77aff1f1c",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/FileIO.o": "8c164cb37f1a294b8d99fadc026299855d5eb213f56c4e0d4ebc94d3631f9d02",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Formats.o": "f02d6e788f778558838230fbded83a65b12a70ec6ee81678da43506c39141171",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Inspection.o": "6b162261f57cf03583569085f08bd358459a0f11ebe4ba19bfa5019349e11c4b",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/MapsCore.o": "552acece6aef409322f0e88fd4ff3509351044806b02c96a42da582493065f81",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Meshing.o": "c7fa0df27352ab236827ce7637d4d6763661f0c474fa26f6b714c27ae6025add",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Minecraft.o": "dc239655f5b050bedbe041bb6c427bddff1d1d363d6dab9099dc11f11f282ff4",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/RenderStyle.o": "e3c828afbb03109974e4853493bd2579a555ecb60d16772272fdf4e4a77a5e92",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Rendering.o": "620b28905eddd101196b0c1e9b800ec05862ca088920d32486f4a642ea7d973e",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Streaming.o": "142b0b06240881ba478b062a2d7fe58568a79a9249851e1a402a958680f41d2d",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Voxel.o": "a8bdda6232da9ffd6e463da326d880508f4d2fb5b757c6f9fa9691552d26a8e2",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/WorldFiles.o": "202a05e051521f49e2948b684e46a7fa8b15e3f7836a1fb19da1378eda0c0c94",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/WorldModel.o": "5abfc162f76f7e05847f9abbf91a28398aeb5851de966796c6a24e253501fd95",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Structura_Rendering.bundle/Contents/Resources/default.metallib": "f48fc13303de3f689006f9bcf0caa8c7d64e31ce628ec43c1385e853f965ea32",
+        "<PROJECT>/Modules/Engine/Document/Sources/DocumentEditing.swift": "526669f59c64c701143b0fe1aff3fa8a5f3e4313a043b597b32dfca451f5bc2d",
+        "<PROJECT>/Modules/Engine/Document/Sources/DocumentLighting.swift": "cc35555ea2a99a6d2a0c35a0d83593d88efde2f78977224acf4198ad43d5e0ea",
+        "<PROJECT>/Modules/Engine/Voxel/Sources/LightPropagation.swift": "868260553b9891de72fa97cc309b02a7433f010ad441849e611daec296fe7e98",
+        "<PROJECT>/Modules/Engine/Meshing/Sources/EditPreview.swift": "d92ab239c4f3050dd4a841062b5daa5adcf5b712cd246f489b443bd257173a8a",
+        "<PROJECT>/Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "63b2f90ac4d8989d12141e3e43c39944068a393606180d6945c8f554fb270092",
+        "<PROJECT>/Modules/Engine/Meshing/Sources/BiomeBlend.swift": "588f2ded460375497088485082242d9bbefff20f951ae6b4f0c0ad1edbd7a824",
+        "<PROJECT>/Modules/Features/Editing/Sources/EditingPreview.swift": "aa26bb0a272b8c7ac178a13617e265689bb0662095f3254c56b44ad995d94094"
+      },
+      "inputs_unchanged": true,
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-module-cache-path",
+        "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+        "-target",
+        "arm64-apple-macosx15.0",
+        "-package-name",
+        "modules",
+        "-parse-as-library",
+        "-I",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug",
+        "-I",
+        "<PROJECT>/Modules/Engine/RenderStyle/include",
+        "/private/tmp/structura-preview-context.0dGgYM/PreviewContextProbe.swift",
+        "<PROJECT>/Modules/TestSupport/MeshColumnsFixture.swift",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Analysis.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Assets.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Concurrency.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/DataEditing.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Diagnostics.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Document.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Editing.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/FileIO.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Formats.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Inspection.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/MapsCore.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Meshing.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Minecraft.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/RenderStyle.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Rendering.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Streaming.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Voxel.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/WorldFiles.o",
+        "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/WorldModel.o",
+        "-lsqlite3",
+        "-lz",
+        "-o",
+        "/private/tmp/structura-preview-context.0dGgYM/preview-context"
+      ],
+      "exit_code": 0,
+      "log": "/private/tmp/structura-preview-context.0dGgYM/probe.log",
+      "log_text": "erase=(14,5,8) original_changed=0 preview_changed=0 waiting_changed=0 pixels=9216\nerase=(-15,15,-1) original_changed=0 preview_changed=0 waiting_changed=0 pixels=9216\n",
+      "test": "SurfaceContextRenderingTests/testExactEraseKeepsUnchangedBoundaryFaceLitThroughHandoff"
+    },
+    "application_xctest": {
+      "run": "20261203T132229.080392Z-bb3523",
+      "runner_pid": 17838,
+      "test_pid": 17848,
+      "source_sha256_at_start": "06f456260e7fcd9921f38d05c644299defe85d2cec468803747c8c0a01ef76d5",
+      "command": "test SurfaceContextRenderingTests RelitEntityPreviewContinuityTests WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths --configuration Debug",
+      "log": "build/dev/runs/20261203T132229.080392Z-bb3523/tests.log",
+      "status": "failed",
+      "reason": "Общий тестовый target остановился на доступе к awaitingTarget в параллельной правке PasteWorkflowTests."
+    },
+    "previous_build_control": {
+      "configuration": "Release",
+      "bundle": "build/dev/derived/release/Build/Products/Release/StructuraTests.xctest",
+      "test_binary_sha256": "f709d0feb0716dd47ea24a324fe247b59d82758f8c59a5039e1dea1f36fdf511",
+      "pid": 19874,
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest",
+        "-XCTest",
+        "SurfaceContextRenderingTests/testGradientNeighborsMatchFinalTerrainAcrossAcceptancePartialInstallationAndHistory,SurfaceContextRenderingTests/testCrossColumnPassengerWorldPreviewAndIsolateUseThePhysicalSavedLight",
+        "build/dev/derived/release/Build/Products/Release/StructuraTests.xctest"
+      ],
+      "exit_code": 1,
+      "failed_tests": 2,
+      "log_text": "Test Suite 'Selected tests' started at 2026-12-03 16:30:25.053.\nTest Suite 'StructuraTests.xctest' started at 2026-12-03 16:30:25.054.\nTest Suite 'SurfaceContextRenderingTests' started at 2026-12-03 16:30:25.054.\nTest Case '-[StructuraTests.SurfaceContextRenderingTests testCrossColumnPassengerWorldPreviewAndIsolateUseThePhysicalSavedLight]' started.\n<PROJECT>/Modules/Shell/Tests/SurfaceContextRenderingTests.swift:304: error: -[StructuraTests.SurfaceContextRenderingTests testCrossColumnPassengerWorldPreviewAndIsolateUseThePhysicalSavedLight] : XCTAssertNil failed: \"Entity DataVersion unknown does not match destination 3955; version conversion is not supported\"\n<PROJECT>/Modules/Shell/Tests/SurfaceContextRenderingTests.swift:306: error: -[StructuraTests.SurfaceContextRenderingTests testCrossColumnPassengerWorldPreviewAndIsolateUseThePhysicalSavedLight] : XCTUnwrap failed: expected non-nil value of type \"PreviewGeometry\"\nTest Case '-[StructuraTests.SurfaceContextRenderingTests testCrossColumnPassengerWorldPreviewAndIsolateUseThePhysicalSavedLight]' failed (1.858 seconds).\nTest Case '-[StructuraTests.SurfaceContextRenderingTests testGradientNeighborsMatchFinalTerrainAcrossAcceptancePartialInstallationAndHistory]' started.\n<PROJECT>/Modules/Shell/Tests/SurfaceContextRenderingTests.swift:32: error: -[StructuraTests.SurfaceContextRenderingTests testGradientNeighborsMatchFinalTerrainAcrossAcceptancePartialInstallationAndHistory] : XCTAssertEqual failed: (\"Optional([0: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 2: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), -1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes))])\") is not equal to (\"Optional([0: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 2: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), -1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes))])\")\n<PROJECT>/Modules/Shell/Tests/SurfaceContextRenderingTests.swift:32: error: -[StructuraTests.SurfaceContextRenderingTests testGradientNeighborsMatchFinalTerrainAcrossAcceptancePartialInstallationAndHistory] : XCTAssertEqual failed: (\"Optional([0: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 2: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), -1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes))])\") is not equal to (\"Optional([0: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 2: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), -1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes))])\")\nTest Case '-[StructuraTests.SurfaceContextRenderingTests testGradientNeighborsMatchFinalTerrainAcrossAcceptancePartialInstallationAndHistory]' failed (0.369 seconds).\nTest Suite 'SurfaceContextRenderingTests' failed at 2026-12-03 16:30:27.282.\n\t Executed 2 tests, with 4 failures (0 unexpected) in 2.227 (2.227) seconds\nTest Suite 'StructuraTests.xctest' failed at 2026-12-03 16:30:27.282.\n\t Executed 2 tests, with 4 failures (0 unexpected) in 2.227 (2.228) seconds\nTest Suite 'Selected tests' failed at 2026-12-03 16:30:27.282.\n\t Executed 2 tests, with 4 failures (0 unexpected) in 2.227 (2.228) seconds\n"
+    },
+    "shared_debug_verification": {
+      "run": "20261203T132832.126172Z-c3a5b8",
+      "head": "3382208d7c0c34889588429fa0335d35dbb8bd38",
+      "command": "test LocalLightingTests PreviewSurfaceContextTests PreviewSurfaceLightTests SurfaceContextRenderingTests/testExactEraseKeepsUnchangedBoundaryFaceLitThroughHandoff RelitEntityPreviewContinuityTests WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths CursorFollowTests PasteRepetitionWorkflowTests MapPresentationTests MapHitBoundaryTests GoToFramingTests SelectionBoundsHandleTests EntityOutlineRenderingTests ApplyGestureQueueTests/testEachReturnPressAppliesOneQueuedPreview --configuration Debug",
+      "pid": 19287,
+      "source_sha256": "6a0b04d9dfa8d223f6ec2dfb79acf70801855c1295f17a3e371fc25dbdfb343c",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 19306,
+          "log": "<PROJECT>/build/dev/runs/20261203T132832.126172Z-c3a5b8/package-tests.log",
+          "exit_code": 0,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 19681,
+          "log": "<PROJECT>/build/dev/runs/20261203T132832.126172Z-c3a5b8/tests.log",
+          "exit_code": 0,
+          "passed": 65,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "application_xctest_after_fixture_updates": {
+      "run": "20261203T133209.343879Z-0d6a06",
+      "runner_pid": 20213,
+      "test_pid": 20223,
+      "head": "3382208d7c0c34889588429fa0335d35dbb8bd38",
+      "command": "test SurfaceContextRenderingTests RelitEntityPreviewContinuityTests WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths --configuration Debug",
+      "log": "<PROJECT>/build/dev/runs/20261203T133209.343879Z-0d6a06/tests.log",
+      "source_sha256_at_start": "25018cac0c4c6403f8ab528b45b5e7aaab395e1fe244374be6277ae7afd0ab6b",
+      "source_files_changed_during_run": [
+        "Modules/Shell/Sources/App/FileDiscovery.swift",
+        "Modules/Shell/Tests/StartupWorkflowTests.swift"
+      ],
+      "verified_files_sha256": {
+        "Modules/Engine/Document/Sources/DocumentEditing.swift": "526669f59c64c701143b0fe1aff3fa8a5f3e4313a043b597b32dfca451f5bc2d",
+        "Modules/Engine/Document/Sources/DocumentLighting.swift": "cc35555ea2a99a6d2a0c35a0d83593d88efde2f78977224acf4198ad43d5e0ea",
+        "Modules/Engine/Document/Tests/LocalLightingTests.swift": "84011362f0633c249b85a6d3304aae2e44656eae3c4847c511d777422d8d1588",
+        "Modules/Engine/Meshing/Sources/BiomeBlend.swift": "588f2ded460375497088485082242d9bbefff20f951ae6b4f0c0ad1edbd7a824",
+        "Modules/Engine/Meshing/Sources/EditPreview.swift": "d92ab239c4f3050dd4a841062b5daa5adcf5b712cd246f489b443bd257173a8a",
+        "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "63b2f90ac4d8989d12141e3e43c39944068a393606180d6945c8f554fb270092",
+        "Modules/Engine/Meshing/Tests/PreviewSurfaceContextTests.swift": "c1aac7b8c85416573f457a9306ba0a4bbff8176c6ac2ca9afd2c891d94449806",
+        "Modules/Engine/Voxel/Sources/LightPropagation.swift": "868260553b9891de72fa97cc309b02a7433f010ad441849e611daec296fe7e98",
+        "Modules/Features/Editing/Sources/EditingPreview.swift": "aa26bb0a272b8c7ac178a13617e265689bb0662095f3254c56b44ad995d94094",
+        "Modules/Shell/Tests/SurfaceContextRenderingTests.swift": "fd3f5c051693c26036166bbbed5f51c6341d473ce6e61d71a38ae381cd99b047"
+      },
+      "exit": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 9,
+        "passedTests": 9,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": [],
+        "slowestTests": [
+          {
+            "test": "RelitEntityPreviewContinuityTests/testAddingTorchKeepsCreatureLightContinuousThroughPreviewCancelApplyAndHistory()",
+            "seconds": 6.165132999420166,
+            "result": "Passed"
+          },
+          {
+            "test": "SurfaceContextRenderingTests/testGradientNeighborsMatchFinalTerrainAcrossAcceptancePartialInstallationAndHistory()",
+            "seconds": 3.0184268951416016,
+            "result": "Passed"
+          },
+          {
+            "test": "SurfaceContextRenderingTests/testNativeReservoirHeightMatchesWorldPreviewAndIsolateWithAnIndependentCornerOracle()",
+            "seconds": 2.939592957496643,
+            "result": "Passed"
+          },
+          {
+            "test": "SurfaceContextRenderingTests/testPartialFaceGradientsMatchPhysicalCornersThroughPreviewApplyAndIsolate()",
+            "seconds": 1.4887230396270752,
+            "result": "Passed"
+          },
+          {
+            "test": "SurfaceContextRenderingTests/testCrossColumnPassengerWorldPreviewAndIsolateUseThePhysicalSavedLight()",
+            "seconds": 1.411592960357666,
+            "result": "Passed"
+          },
+          {
+            "test": "RelitEntityPreviewContinuityTests/testRemovingTorchKeepsCreatureLightContinuousThroughPreviewCancelApplyAndHistory()",
+            "seconds": 0.9395629167556763,
+            "result": "Passed"
+          },
+          {
+            "test": "SurfaceContextRenderingTests/testCoincidentOpaqueFacesShowTheLightChosenByTheirReproducibleOrder()",
+            "seconds": 0.3619459867477417,
+            "result": "Passed"
+          },
+          {
+            "test": "SurfaceContextRenderingTests/testExactEraseKeepsUnchangedBoundaryFaceLitThroughHandoff()",
+            "seconds": 0.05197799205780029,
+            "result": "Passed"
+          },
+          {
+            "test": "WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths()",
+            "seconds": 0.018915891647338867,
+            "result": "Passed"
+          }
+        ]
+      }
+    },
+    "closeout_release": {
+      "status": "passed",
+      "first_release": {
+        "head": "00bb7b327a19946decc9584bd06bd3688e91cdba",
+        "source_sha256": "841cb518d711d5f6cb205e0f4d35e2a1c85e2bf706601439ab7d811978703497",
+        "sources_unchanged": true,
+        "command": "./dev test TerrainSectionRemeshTests LocalLightingTests PreviewSurfaceContextTests PreviewSurfaceLightTests TerrainRecipeLightingTests TerrainCacheAccountingTests TerrainCoordinatorDemandTests LocalRemeshingAuditTests SurfaceContextRenderingTests WorldEditGeometryTests GeometryPreparationTests BlendOrderRadixTests SurfaceOrderRenderingTests TransparencyMeasurementsTests R512StreamingMeasurementsTests --configuration Release",
+        "pid": 31144,
+        "elapsed_seconds": 475.394,
+        "harness": "build/dev/runs/20261203T145836.769652Z-1dc7e1",
+        "performance_output": "build/dev/evidence/render-0850",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 31155,
+            "status": "passed",
+            "exit_code": 0,
+            "seconds": 250.235,
+            "counts": {
+              "totalTestCount": 27,
+              "passedTests": 27,
+              "failedTests": 0,
+              "skippedTests": 0
+            },
+            "log": "build/dev/runs/20261203T145836.769652Z-1dc7e1/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "pid": 32347,
+            "status": "passed",
+            "exit_code": 0,
+            "seconds": 224.41,
+            "counts": {
+              "totalTestCount": 42,
+              "passedTests": 41,
+              "failedTests": 0,
+              "skippedTests": 1
+            },
+            "log": "build/dev/runs/20261203T145836.769652Z-1dc7e1/tests.log"
+          }
+        ],
+        "environment": [
+          "STRUCTURA_PERFORMANCE=1",
+          "STRUCTURA_PERFORMANCE_OUTPUT",
+          "TEST_RUNNER_STRUCTURA_OPENING_WORLD",
+          "TEST_RUNNER_STRUCTURA_TRANSPARENCY_OUTPUT"
+        ]
+      },
+      "final_release": {
+        "head": "00bb7b327a19946decc9584bd06bd3688e91cdba",
+        "source_sha256": "05b046bc32bf5e4df28c43e657152d83cf9964f5ae89b28138ac0fd0f60ad343",
+        "sources_unchanged": true,
+        "command": "./dev test BlendOrderRadixTests SurfaceOrderRenderingTests SurfaceContextRenderingTests TransparencyMeasurementsTests R512StreamingMeasurementsTests --configuration Release",
+        "pid": 32853,
+        "elapsed_seconds": 295.752,
+        "harness": "build/dev/runs/20261203T151012.150988Z-6d54eb",
+        "performance_output": "build/dev/evidence/render-0850-sort",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 32868,
+            "status": "passed",
+            "exit_code": 0,
+            "seconds": 295.003,
+            "counts": {
+              "totalTestCount": 29,
+              "passedTests": 29,
+              "failedTests": 0,
+              "skippedTests": 0
+            },
+            "log": "build/dev/runs/20261203T151012.150988Z-6d54eb/tests.log"
+          }
+        ],
+        "environment": [
+          "STRUCTURA_PERFORMANCE=1",
+          "STRUCTURA_PERFORMANCE_OUTPUT",
+          "TEST_RUNNER_STRUCTURA_OPENING_WORLD",
+          "TEST_RUNNER_STRUCTURA_TRANSPARENCY_OUTPUT"
+        ]
+      },
+      "source_files_changed_between_runs": [
+        "Modules/Engine/Rendering/AGENTS.md",
+        "Modules/Engine/Rendering/Sources/BlendOrder.swift",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+        "Modules/Engine/Rendering/Sources/Terrain.metal",
+        "Modules/Shell/Sources/App/MetalViewport.swift",
+        "Modules/Shell/Tests/BlendOrderRadixTests.swift",
+        "Modules/Shell/Tests/SelectionOutlineComparisonTests.swift"
+      ],
+      "scope": "Offscreen only. The final rerun covers BlendOrder, surface handoff, water/glass/ice and all R512 stages. Pure section meshing and upload tests were executed on the preceding unchanged Release snapshot. One separate opt-in large geometry copy profile was skipped.",
+      "verified_source_files": {
+        "Modules/Engine/Assets/Sources/ObjectQuad.swift": "c9b692d2af09a2cb4de300cde44d30ed40506b15bc4c55ab6323cb1d886ad644",
+        "Modules/Engine/Document/Sources/DocumentEditing.swift": "526669f59c64c701143b0fe1aff3fa8a5f3e4313a043b597b32dfca451f5bc2d",
+        "Modules/Engine/Document/Sources/DocumentLighting.swift": "cc35555ea2a99a6d2a0c35a0d83593d88efde2f78977224acf4198ad43d5e0ea",
+        "Modules/Engine/Document/Sources/DocumentState.swift": "010071d94f3795e247a4dcd77b546ddea7619d6ef29d6bccd58d1668ab12baf0",
+        "Modules/Engine/Document/Tests/LocalLightingTests.swift": "84011362f0633c249b85a6d3304aae2e44656eae3c4847c511d777422d8d1588",
+        "Modules/Engine/Meshing/Sources/BiomeBlend.swift": "588f2ded460375497088485082242d9bbefff20f951ae6b4f0c0ad1edbd7a824",
+        "Modules/Engine/Meshing/Sources/EditPreview.swift": "d92ab239c4f3050dd4a841062b5daa5adcf5b712cd246f489b443bd257173a8a",
+        "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "022f1f1dff618cba19c4c8ee47644738852a3e5810cc5514bfc06a6f0a43cb8a",
+        "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "63b2f90ac4d8989d12141e3e43c39944068a393606180d6945c8f554fb270092",
+        "Modules/Engine/Meshing/Sources/QuadMerge.swift": "b085d1f7c63707faa3c045fa35a1a223a440a68fbb9cce285c32eabc0baceeb3",
+        "Modules/Engine/Meshing/Sources/SectionHalo.swift": "8bdcb7784a6ba4e3a0b739941c0ca6e3b3d966d2d1f9a3e73ead4b9c8b7ba2dd",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "0e0745b10ec4157e4e936aa261007191294e1d37642b4914bcb6867a6298e0ee",
+        "Modules/Engine/Meshing/Sources/TerrainSectionChanges.swift": "34179b3d04a3ac4996e0af04766294055021a070af8900815445a41120cbd329",
+        "Modules/Engine/Meshing/Tests/PreviewSurfaceContextTests.swift": "c1aac7b8c85416573f457a9306ba0a4bbff8176c6ac2ca9afd2c891d94449806",
+        "Modules/Engine/Meshing/Tests/TerrainSectionRemeshTests.swift": "44f9d6cfa69c92739d713b9eee1eb361f2d14c8e48eb2f62075295c1f8cb2665",
+        "Modules/Engine/Rendering/Sources/BlendOrder.swift": "bf90dc1e49e93695c8106f0d128bfcd8e900d9e22300751186f02136cef22f02",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "9ad20bd32c0ef3e11ff11ee6afce2152b9d21bd5f3b6a02edab069c3e6014a07",
+        "Modules/Engine/Streaming/Sources/Cache/TerrainCache.swift": "0ae3183ec47571f47b52efdec0acb62a4ce87ce2a9e1b91b7c32d5d65c091780",
+        "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift": "4f0421144309d3cd19adc56d3c129fa73c7b079f49a1be8a93a41d88f8fcd87d",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift": "aee7fce309ff4b58b66c629f47b637a822c8233c37c64c3dcca8c2d8164a226d",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainProducts.swift": "d802b55f7e76b58df2829dd0e66fda495884c35b84f75d6db570fc6d4d40bffc",
+        "Modules/Engine/Voxel/Sources/LightPropagation.swift": "868260553b9891de72fa97cc309b02a7433f010ad441849e611daec296fe7e98",
+        "Modules/Engine/WorldModel/Sources/SavedLight.swift": "06422ca227dd43c0aa448156febe6b59952c99d3f65335407469195c62817b09",
+        "Modules/Features/Editing/Sources/EditingPreview.swift": "aa26bb0a272b8c7ac178a13617e265689bb0662095f3254c56b44ad995d94094",
+        "Modules/Shell/Tests/BlendOrderRadixTests.swift": "55e13fa599a5fd67841e6e8e5b4babb13fe3eb7c6b90c3b089c2e1866f10989f",
+        "Modules/Shell/Tests/FullRouteMeasurementDriver.swift": "d73587a4e46d7c32b33cdfb29a39e571e7c5bb8cfb53503a379612bff788e007",
+        "Modules/Shell/Tests/GeometryPreparationTests.swift": "53929d1baa8d5dae142736fc7fd3a4cd18ff271864a0f8683a1b515936016493",
+        "Modules/Shell/Tests/LargePreviewAuditTests.swift": "b035a76e1eef11558df95a0f411f182193903ec5d6abc437fe621d590b348724",
+        "Modules/Shell/Tests/LocalRemeshingAuditTests.swift": "77dd5be06c07bec06a2385b187568f77ada1d8438f5e2b29bc9225c9091ea61d",
+        "Modules/Shell/Tests/R512StreamingMeasurementsTests.swift": "78de065c2f34dca13c3ec627b1c91848e80daa99dd492d476dab839497321fb7",
+        "Modules/Shell/Tests/SurfaceContextRenderingTests.swift": "fd3f5c051693c26036166bbbed5f51c6341d473ce6e61d71a38ae381cd99b047",
+        "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift": "c7ec039908ec90432247498d71ade61e6711d2a7950f3618e1bdc5ed35dc1e8e",
+        "Modules/Shell/Tests/TransparencyMeasurementsTests.swift": "f920ca301de0f975675c89c2f3e0e3e7e772931df3df5082364ffdecb18cab89",
+        "Modules/Shell/Tests/WorldEditGeometryTests.swift": "b3aa06eab9d1321248d8800873fbbbd92d308678fbdb325dd822f900318261bc"
+      },
+      "section_remeshing": {
+        "cases": [
+          {
+            "accepted_ms": 0.17704165657050908,
+            "decodes": 0,
+            "edit_location": "center",
+            "meshed_sections": 1,
+            "process_cpu_ms": 2.9080000000000155,
+            "reads": 0,
+            "ready_ms": 1.210791670018807,
+            "rebuilt_columns": 9,
+            "sections_per_column": 24,
+            "undo_meshed_sections": 0
+          },
+          {
+            "accepted_ms": 0.15366668230853975,
+            "decodes": 0,
+            "edit_location": "face",
+            "meshed_sections": 2,
+            "process_cpu_ms": 2.715000000000032,
+            "reads": 0,
+            "ready_ms": 1.137666666181758,
+            "rebuilt_columns": 9,
+            "sections_per_column": 24,
+            "undo_meshed_sections": 0
+          },
+          {
+            "accepted_ms": 0.14895835192874074,
+            "decodes": 0,
+            "edit_location": "corner",
+            "meshed_sections": 8,
+            "process_cpu_ms": 3.879000000000019,
+            "reads": 0,
+            "ready_ms": 1.3932083384133875,
+            "rebuilt_columns": 9,
+            "sections_per_column": 24,
+            "undo_meshed_sections": 0
+          },
+          {
+            "accepted_ms": 0.19641665858216584,
+            "decodes": 0,
+            "edit_location": "center",
+            "meshed_sections": 1,
+            "process_cpu_ms": 3.2350000000000136,
+            "reads": 0,
+            "ready_ms": 1.272583322133869,
+            "rebuilt_columns": 9,
+            "sections_per_column": 64,
+            "undo_meshed_sections": 0
+          },
+          {
+            "accepted_ms": 0.17350001144222915,
+            "decodes": 0,
+            "edit_location": "face",
+            "meshed_sections": 2,
+            "process_cpu_ms": 3.2269999999999754,
+            "reads": 0,
+            "ready_ms": 1.1924999998882413,
+            "rebuilt_columns": 9,
+            "sections_per_column": 64,
+            "undo_meshed_sections": 0
+          },
+          {
+            "accepted_ms": 0.15462501323781908,
+            "decodes": 0,
+            "edit_location": "corner",
+            "meshed_sections": 8,
+            "process_cpu_ms": 3.990000000000009,
+            "reads": 0,
+            "ready_ms": 1.425750000635162,
+            "rebuilt_columns": 9,
+            "sections_per_column": 64,
+            "undo_meshed_sections": 0
+          }
+        ],
+        "counter": "Non-air sections evaluated by the terrain mesher, including sections rejected after the halo occlusion check",
+        "pid": 32542,
+        "scope": "Release; temporary Anvil fixture with nine solid columns; CPU terrain meshing with a retained cache and recording destination"
+      },
+      "replacement_upload": {
+        "actual_upload_bytes": 163840,
+        "full_upload_bytes": 327680,
+        "pid": 32542,
+        "reused_columns": 1,
+        "removed_columns": 1
+      },
+      "superseded_edit": {
+        "test": "LocalRemeshingAuditTests/testOverlappingEditCancelsItsDelayedReplacement",
+        "submitted_revisions": [
+          0,
+          1,
+          2
+        ],
+        "accepted_revisions": [
+          0,
+          2
+        ],
+        "scope": "A controlled install gate receives cancellation for revision 1 after preparation, before publishing; the new revision completes. The gate records delivery count and cancellation, rather than estimating cancelled CPU wall time."
+      },
+      "world_edit_parity": "Full and local packed surfaces and 96x96 Metal pixels matched for before, Cancel, Apply, Undo and Redo across chunk and section boundaries.",
+      "transparency": {
+        "first_exact": {
+          "cases": [
+            {
+              "case": "flat-source-water",
+              "columns": 64,
+              "first_ready_ms": 47.858666657703,
+              "mesh_process_cpu_ms": 13.642999999996391,
+              "mesh_wall_ms": 13.620874990010634,
+              "modes": [
+                {
+                  "camera": "stationary",
+                  "draw_to_completion_ms": {
+                    "maximum": 1.0295416577719152,
+                    "p50": 0.42720831697806716,
+                    "p95": 1.0014583240263164
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.5594999820459634,
+                    "p50": 0.12787501327693462,
+                    "p95": 0.5566250183619559
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.016042999999999998,
+                    "p50": 0.014250999999999998,
+                    "p95": 0.015166999999999998
+                  }
+                },
+                {
+                  "camera": "orbit",
+                  "draw_to_completion_ms": {
+                    "maximum": 0.8142083243001252,
+                    "p50": 0.7580000092275441,
+                    "p95": 0.7850000110920519
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.149500003317371,
+                    "p50": 0.1331249950453639,
+                    "p95": 0.1479583152104169
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.38490800000000003,
+                    "p50": 0.3406699999999999,
+                    "p95": 0.355456
+                  }
+                }
+              ],
+              "object_quads": 0,
+              "packet_bytes": 948200,
+              "resident_terrain_and_order_bytes": 1716200,
+              "surface_blocks": 16384,
+              "translucent_terrain_quads": 16896
+            },
+            {
+              "case": "flowing-levels-0-through-7",
+              "columns": 64,
+              "first_ready_ms": 48.849958344362676,
+              "mesh_process_cpu_ms": 14.865000000005239,
+              "mesh_wall_ms": 14.85450001200661,
+              "modes": [
+                {
+                  "camera": "stationary",
+                  "draw_to_completion_ms": {
+                    "maximum": 1.3700833078473806,
+                    "p50": 0.42933333315886557,
+                    "p95": 0.9897083509713411
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.5604999896604568,
+                    "p50": 0.12700000661425292,
+                    "p95": 0.5516666860785335
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.015543999999999997,
+                    "p50": 0.014249,
+                    "p95": 0.015458
+                  }
+                },
+                {
+                  "camera": "orbit",
+                  "draw_to_completion_ms": {
+                    "maximum": 0.8567500044591725,
+                    "p50": 0.753625005017966,
+                    "p95": 0.7743333117105067
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.1440000196453184,
+                    "p50": 0.12924999464303255,
+                    "p95": 0.14279168681241572
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.3628770000000001,
+                    "p50": 0.3403359999999999,
+                    "p95": 0.35483499999999996
+                  }
+                }
+              ],
+              "object_quads": 0,
+              "packet_bytes": 948200,
+              "resident_terrain_and_order_bytes": 1716200,
+              "surface_blocks": 16384,
+              "translucent_terrain_quads": 16896
+            },
+            {
+              "case": "stained-glass",
+              "columns": 64,
+              "first_ready_ms": 59.4451249926351,
+              "mesh_process_cpu_ms": 7.327999999994063,
+              "mesh_wall_ms": 7.3140833410434425,
+              "modes": [
+                {
+                  "camera": "stationary",
+                  "draw_to_completion_ms": {
+                    "maximum": 1.599916664417833,
+                    "p50": 0.5649999948218465,
+                    "p95": 1.5677500050514936
+                  },
+                  "gpu_ms": {
+                    "maximum": 1.1856250057462603,
+                    "p50": 0.2449583262205124,
+                    "p95": 1.1058750096708536
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.01575,
+                    "p50": 0.014248,
+                    "p95": 0.01521
+                  }
+                },
+                {
+                  "camera": "orbit",
+                  "draw_to_completion_ms": {
+                    "maximum": 2.672958333278075,
+                    "p50": 1.955999992787838,
+                    "p95": 2.6168333424720913
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.43100002221763134,
+                    "p50": 0.3122500202152878,
+                    "p95": 0.4101666563656181
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 1.4595450000000003,
+                    "p50": 1.3014559999999995,
+                    "p95": 1.3387110000000002
+                  }
+                }
+              ],
+              "object_quads": 0,
+              "packet_bytes": 2177000,
+              "resident_terrain_and_order_bytes": 5402600,
+              "surface_blocks": 16384,
+              "translucent_terrain_quads": 78336
+            },
+            {
+              "case": "ice",
+              "columns": 1156,
+              "first_ready_ms": 250.82966667832807,
+              "mesh_process_cpu_ms": 123.40400000000955,
+              "mesh_wall_ms": 123.35912499111146,
+              "modes": [
+                {
+                  "camera": "stationary",
+                  "draw_to_completion_ms": {
+                    "maximum": 3.6897500103805214,
+                    "p50": 3.5223750164732337,
+                    "p95": 3.636833338532597
+                  },
+                  "gpu_ms": {
+                    "maximum": 1.1964583536610007,
+                    "p50": 1.1668750084936619,
+                    "p95": 1.1905416613444686
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.2972060000000001,
+                    "p50": 0.2840330000000001,
+                    "p95": 0.2955960000000001
+                  }
+                },
+                {
+                  "camera": "orbit",
+                  "draw_to_completion_ms": {
+                    "maximum": 11.387791688321158,
+                    "p50": 10.510416672332212,
+                    "p95": 11.255499994149432
+                  },
+                  "gpu_ms": {
+                    "maximum": 2.5896249862853438,
+                    "p50": 1.743958331644535,
+                    "p95": 2.571374992839992
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 6.891958999999977,
+                    "p50": 6.58976399999998,
+                    "p95": 6.683179999999978
+                  }
+                }
+              ],
+              "object_quads": 0,
+              "packet_bytes": 16848840,
+              "resident_terrain_and_order_bytes": 30635976,
+              "surface_blocks": 295936,
+              "translucent_terrain_quads": 298112
+            }
+          ],
+          "gpu": "Apple M4 Pro",
+          "pid": 32542,
+          "scope": "One Release process. Native Java 1.21.1 water and stained glass on 128x128 blocks, ice on 544x544 blocks. Three warmups and 60 frames per camera mode. Offscreen, with one mesh and upload per surface.",
+          "status": "completed",
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "bounded_repair": {
+          "cases": [
+            {
+              "case": "flat-source-water",
+              "columns": 64,
+              "first_ready_ms": 48.05174999637529,
+              "mesh_process_cpu_ms": 13.490999999994528,
+              "mesh_wall_ms": 13.470124977175146,
+              "modes": [
+                {
+                  "camera": "stationary",
+                  "draw_to_completion_ms": {
+                    "maximum": 1.1564583401195705,
+                    "p50": 0.4478750051930547,
+                    "p95": 1.0000000183936208
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.5808749992866069,
+                    "p50": 0.1292916713282466,
+                    "p95": 0.5491250194609165
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.02420900000000001,
+                    "p50": 0.014709,
+                    "p95": 0.016249000000000003
+                  }
+                },
+                {
+                  "camera": "orbit",
+                  "draw_to_completion_ms": {
+                    "maximum": 0.7748750213067979,
+                    "p50": 0.7120000082068145,
+                    "p95": 0.7421250047627836
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.152374996105209,
+                    "p50": 0.1333750260528177,
+                    "p95": 0.14858334907330573
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.3169179999999999,
+                    "p50": 0.2906729999999998,
+                    "p95": 0.30517199999999994
+                  }
+                }
+              ],
+              "object_quads": 0,
+              "packet_bytes": 948200,
+              "resident_terrain_and_order_bytes": 1716200,
+              "surface_blocks": 16384,
+              "translucent_terrain_quads": 16896
+            },
+            {
+              "case": "flowing-levels-0-through-7",
+              "columns": 64,
+              "first_ready_ms": 48.90541668282822,
+              "mesh_process_cpu_ms": 14.786999999996624,
+              "mesh_wall_ms": 14.773166680242866,
+              "modes": [
+                {
+                  "camera": "stationary",
+                  "draw_to_completion_ms": {
+                    "maximum": 1.361375005217269,
+                    "p50": 0.4729999927803874,
+                    "p95": 0.8659583400003612
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.5626666534226388,
+                    "p50": 0.16799999866634607,
+                    "p95": 0.46949999523349106
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.017029000000000002,
+                    "p50": 0.01396,
+                    "p95": 0.015458
+                  }
+                },
+                {
+                  "camera": "orbit",
+                  "draw_to_completion_ms": {
+                    "maximum": 0.8395416662096977,
+                    "p50": 0.7471249846275896,
+                    "p95": 0.7762916502542794
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.1441249914932996,
+                    "p50": 0.12874999083578587,
+                    "p95": 0.1415833248756826
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.3419619999999998,
+                    "p50": 0.32470699999999986,
+                    "p95": 0.3366259999999999
+                  }
+                }
+              ],
+              "object_quads": 0,
+              "packet_bytes": 948200,
+              "resident_terrain_and_order_bytes": 1716200,
+              "surface_blocks": 16384,
+              "translucent_terrain_quads": 16896
+            },
+            {
+              "case": "stained-glass",
+              "columns": 64,
+              "first_ready_ms": 58.82583334459923,
+              "mesh_process_cpu_ms": 7.4210000000020955,
+              "mesh_wall_ms": 7.406833319691941,
+              "modes": [
+                {
+                  "camera": "stationary",
+                  "draw_to_completion_ms": {
+                    "maximum": 1.575499976752326,
+                    "p50": 0.5623333563562483,
+                    "p95": 0.600458326516673
+                  },
+                  "gpu_ms": {
+                    "maximum": 1.1324166553094983,
+                    "p50": 0.24333334295079112,
+                    "p95": 0.26766667724587023
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.016708000000000004,
+                    "p50": 0.014037999999999998,
+                    "p95": 0.014912999999999997
+                  }
+                },
+                {
+                  "camera": "orbit",
+                  "draw_to_completion_ms": {
+                    "maximum": 2.748875005636364,
+                    "p50": 1.9483333453536034,
+                    "p95": 2.6865833497140557
+                  },
+                  "gpu_ms": {
+                    "maximum": 0.46329168253578246,
+                    "p50": 0.31549998675473034,
+                    "p95": 0.42216668953187764
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 1.5396290000000001,
+                    "p50": 1.3157949999999992,
+                    "p95": 1.3800039999999998
+                  }
+                }
+              ],
+              "object_quads": 0,
+              "packet_bytes": 2177000,
+              "resident_terrain_and_order_bytes": 5402600,
+              "surface_blocks": 16384,
+              "translucent_terrain_quads": 78336
+            },
+            {
+              "case": "ice",
+              "columns": 1156,
+              "first_ready_ms": 247.2940000006929,
+              "mesh_process_cpu_ms": 123.55499999999302,
+              "mesh_wall_ms": 123.5279583488591,
+              "modes": [
+                {
+                  "camera": "stationary",
+                  "draw_to_completion_ms": {
+                    "maximum": 3.7785833119414747,
+                    "p50": 3.594874986447394,
+                    "p95": 3.68437499855645
+                  },
+                  "gpu_ms": {
+                    "maximum": 1.2074166734237224,
+                    "p50": 1.1749166587833315,
+                    "p95": 1.196625002194196
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 0.3039129999999999,
+                    "p50": 0.28769699999999987,
+                    "p95": 0.297375
+                  }
+                },
+                {
+                  "camera": "orbit",
+                  "draw_to_completion_ms": {
+                    "maximum": 8.32991668721661,
+                    "p50": 8.068416675087065,
+                    "p95": 8.264250005595386
+                  },
+                  "gpu_ms": {
+                    "maximum": 1.5882500156294554,
+                    "p50": 1.3827916700392962,
+                    "p95": 1.5342083352152258
+                  },
+                  "samples": 60,
+                  "sort_cpu_ms": {
+                    "maximum": 4.599816000000009,
+                    "p50": 4.463918999999995,
+                    "p95": 4.566798000000002
+                  }
+                }
+              ],
+              "object_quads": 0,
+              "packet_bytes": 16848840,
+              "resident_terrain_and_order_bytes": 30635976,
+              "surface_blocks": 295936,
+              "translucent_terrain_quads": 298112
+            }
+          ],
+          "gpu": "Apple M4 Pro",
+          "pid": 33167,
+          "scope": "One Release process. Native Java 1.21.1 water and stained glass on 128x128 blocks, ice on 544x544 blocks. Three warmups and 60 frames per camera mode. Offscreen, with one mesh and upload per surface.",
+          "status": "completed",
+          "viewport": [
+            1280,
+            720
+          ]
+        }
+      },
+      "r512_flight_comparison": {
+        "frame_prepare_ms": {
+          "certified_full_sort": {
+            "maximum": 0.07066666148602962,
+            "p50": 0.04154164344072342,
+            "p95": 0.06074999691918492,
+            "p99": 0.0677916978020221
+          },
+          "bounded_repair": {
+            "maximum": 0.06795834633521736,
+            "p50": 0.03983333590440452,
+            "p95": 0.05412500468082726,
+            "p99": 0.06283333641476929
+          }
+        },
+        "encode_cpu_ms": {
+          "certified_full_sort": {
+            "maximum": 8.302875,
+            "p50": 7.61075,
+            "p95": 8.173167,
+            "p99": 8.281208
+          },
+          "bounded_repair": {
+            "maximum": 5.924042,
+            "p50": 5.197875,
+            "p95": 5.72425,
+            "p99": 5.84675
+          }
+        },
+        "blend_sort_cpu_ms": {
+          "certified_full_sort": {
+            "maximum": 4.996477000000005,
+            "p50": 4.6646589999999994,
+            "p95": 4.889800999999998,
+            "p99": 4.954322000000001
+          },
+          "bounded_repair": {
+            "maximum": 2.503788000000002,
+            "p50": 2.2591069999999975,
+            "p95": 2.442049999999999,
+            "p99": 2.465321999999992
+          }
+        },
+        "gpu_ms": {
+          "certified_full_sort": {
+            "maximum": 8.673125004861504,
+            "p50": 7.162916648667306,
+            "p95": 7.856375013943762,
+            "p99": 8.180625009117648
+          },
+          "bounded_repair": {
+            "maximum": 8.306458330480382,
+            "p50": 7.085291639668867,
+            "p95": 8.126625005388632,
+            "p99": 8.241958334110677
+          }
+        },
+        "request_to_completion_ms": {
+          "certified_full_sort": {
+            "maximum": 17.052708339178935,
+            "p50": 15.787541662575677,
+            "p95": 16.74758334411308,
+            "p99": 16.91270834999159
+          },
+          "bounded_repair": {
+            "maximum": 14.887291647028178,
+            "p50": 13.218666659668088,
+            "p95": 14.388749987119809,
+            "p99": 14.58275000914
+          }
+        }
+      },
+      "r512_exact_pixel_parity": {
+        "cold/open": "0b4d561216b47b73312e8aa2741fc2c6d5b689b3fef3a4f01a2331027676b20a",
+        "warm/open": "0b4d561216b47b73312e8aa2741fc2c6d5b689b3fef3a4f01a2331027676b20a",
+        "warm/flight": "768508fd757b56cc4a908c972e2bb6258e65cbe7f06d0b784dc2db0645ee9881",
+        "warm/teleport": "57d3f7a2cd6ba2bf516613b2f2f3cc63753eb3833889a6f3e3b8a2e5279546ce",
+        "warm/return": "0b4d561216b47b73312e8aa2741fc2c6d5b689b3fef3a4f01a2331027676b20a"
+      },
+      "r512_camera_workload": {
+        "cold": {
+          "counter_sets": [
+            "timestamp"
+          ],
+          "device": "Apple M4 Pro",
+          "document_and_offscreen_setup_ms": 323.8219166814815,
+          "memory": {
+            "after": {
+              "compressed_bytes": 0,
+              "peak_rss_bytes": 1450295296,
+              "physical_footprint_bytes": 1730267008,
+              "rss_bytes": 1406812160,
+              "virtual_bytes": 501501181952
+            },
+            "attempted_samples": 435,
+            "before": {
+              "compressed_bytes": 0,
+              "peak_rss_bytes": 224002048,
+              "physical_footprint_bytes": 105022328,
+              "rss_bytes": 164102144,
+              "virtual_bytes": 500821901312
+            },
+            "elapsed_ms": 5383.463833335554,
+            "interval_ms": 10,
+            "max_gap_ms": 15.107375016668811,
+            "max_observed_compressed_bytes": 0,
+            "max_observed_footprint_bytes": 1926465408,
+            "max_observed_rss_bytes": 1450295296,
+            "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+            "sampling_cancelled": false,
+            "unavailable_samples": 0,
+            "unobserved_intervals_lower_bound": 0
+          },
+          "resolution_probe": [],
+          "stages": [
+            {
+              "blend_sort_cpu_ms": {
+                "maximum": 0.6221650000000001,
+                "p50": 0.21698600000000007,
+                "p95": 0.41596700000000086,
+                "p99": 0.4559630000000007
+              },
+              "cache_misses": 3357,
+              "camera": [
+                16,
+                114,
+                16
+              ],
+              "center": [
+                1,
+                1
+              ],
+              "column_mesh_builds_total": 3357,
+              "decodes_total": 3621,
+              "disk_hits": 0,
+              "encode_cpu_ms": {
+                "maximum": 3.838666,
+                "p50": 1.692458,
+                "p95": 3.202959,
+                "p99": 3.48425
+              },
+              "exact": {
+                "drawCalls": 3596,
+                "elapsedMilliseconds": 5353.16466668155,
+                "encodeMilliseconds": 3.22575,
+                "gpuMilliseconds": 7.440374989528209,
+                "prepareMilliseconds": 0.04970835288986564,
+                "quads": 6600179,
+                "requestMilliseconds": 11.55650001601316,
+                "sortMilliseconds": 0.40882200000000096,
+                "visibleColumns": 1216
+              },
+              "exact_pixel_sha256": "0b4d561216b47b73312e8aa2741fc2c6d5b689b3fef3a4f01a2331027676b20a",
+              "failed": 0,
+              "first": {
+                "drawCalls": 307,
+                "elapsedMilliseconds": 339.52095833956264,
+                "encodeMilliseconds": 1.558958,
+                "gpuMilliseconds": 8.647374983411282,
+                "prepareMilliseconds": 0.6879583525005728,
+                "quads": 563151,
+                "requestMilliseconds": 15.64633334055543,
+                "sortMilliseconds": 0.6221650000000001,
+                "visibleColumns": 112
+              },
+              "first_terrain": {
+                "drawCalls": 307,
+                "elapsedMilliseconds": 339.52095833956264,
+                "encodeMilliseconds": 1.558958,
+                "gpuMilliseconds": 8.647374983411282,
+                "prepareMilliseconds": 0.6879583525005728,
+                "quads": 563151,
+                "requestMilliseconds": 15.64633334055543,
+                "sortMilliseconds": 0.6221650000000001,
+                "visibleColumns": 112
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.6879583525005728,
+                "p50": 0.045041670091450214,
+                "p95": 0.06295833736658096,
+                "p99": 0.07662500138394535
+              },
+              "frames": 286,
+              "gpu_geometry_bytes": 391267284,
+              "gpu_ms": {
+                "maximum": 9.479499974986538,
+                "p50": 6.839708308689296,
+                "p95": 7.803249987773597,
+                "p99": 8.647374983411282
+              },
+              "loaded": 3357,
+              "memory_at_exact_frame": {
+                "compressed_bytes": 0,
+                "peak_rss_bytes": 1445101568,
+                "physical_footprint_bytes": 1925678976,
+                "rss_bytes": 1445101568,
+                "virtual_bytes": 501566029824
+              },
+              "missing": 0,
+              "name": "open",
+              "process_cpu_ms": 37120.093,
+              "request_to_completion_ms": {
+                "maximum": 15.64633334055543,
+                "p50": 9.531041665468365,
+                "p95": 11.55650001601316,
+                "p99": 12.151958333561197
+              },
+              "requested": 3357,
+              "source_reads_total": 6974,
+              "terrain_section_builds_total": 36405
+            }
+          ],
+          "superseded_teleport_active_jobs": 0
+        },
+        "pid": 33167,
+        "radius_blocks": 512,
+        "resolution": [
+          1280,
+          720
+        ],
+        "resources_cpu_ms": 916.4079999999999,
+        "resources_wall_ms": 945.7407083245926,
+        "scope": "Release; two fresh read-only sessions in one process; temporary terrain cache; uncontrolled OS file cache; offscreen Metal completion",
+        "thermal_after": 0,
+        "thermal_before": 0,
+        "warm": {
+          "counter_sets": [
+            "timestamp"
+          ],
+          "device": "Apple M4 Pro",
+          "document_and_offscreen_setup_ms": 31.831083324505016,
+          "memory": {
+            "after": {
+              "compressed_bytes": 0,
+              "peak_rss_bytes": 1731837952,
+              "physical_footprint_bytes": 1849559128,
+              "rss_bytes": 1731493888,
+              "virtual_bytes": 501652570112
+            },
+            "attempted_samples": 1120,
+            "before": {
+              "compressed_bytes": 0,
+              "peak_rss_bytes": 1450295296,
+              "physical_footprint_bytes": 475481960,
+              "rss_bytes": 934035456,
+              "virtual_bytes": 501025390592
+            },
+            "elapsed_ms": 13883.08962501469,
+            "interval_ms": 10,
+            "max_gap_ms": 15.145916666369885,
+            "max_observed_compressed_bytes": 0,
+            "max_observed_footprint_bytes": 1849919576,
+            "max_observed_rss_bytes": 1731837952,
+            "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+            "sampling_cancelled": false,
+            "unavailable_samples": 0,
+            "unobserved_intervals_lower_bound": 0
+          },
+          "resolution_probe": [
+            {
+              "draw_calls": 3596,
+              "encode_cpu_ms": {
+                "maximum": 4.204958,
+                "p50": 2.926042,
+                "p95": 3.743833,
+                "p99": 3.743833
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.04004166112281382,
+                "p50": 0.031000003218650818,
+                "p95": 0.039000005926936865,
+                "p99": 0.039000005926936865
+              },
+              "gpu_ms": {
+                "maximum": 8.680666680447757,
+                "p50": 7.538000005297363,
+                "p95": 8.06987500982359,
+                "p99": 8.06987500982359
+              },
+              "height": 720,
+              "quads": 6600179,
+              "samples": 12,
+              "visible_columns": 1216,
+              "width": 1280
+            },
+            {
+              "draw_calls": 3596,
+              "encode_cpu_ms": {
+                "maximum": 2.428792,
+                "p50": 2.312958,
+                "p95": 2.337291,
+                "p99": 2.337291
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.025249988539144397,
+                "p50": 0.01612497726455331,
+                "p95": 0.017666665371507406,
+                "p99": 0.017666665371507406
+              },
+              "gpu_ms": {
+                "maximum": 5.98183335387148,
+                "p50": 5.955750006251037,
+                "p95": 5.963458330370486,
+                "p99": 5.963458330370486
+              },
+              "height": 360,
+              "quads": 6600179,
+              "samples": 12,
+              "visible_columns": 1216,
+              "width": 640
+            },
+            {
+              "draw_calls": 3596,
+              "encode_cpu_ms": {
+                "maximum": 2.295708,
+                "p50": 2.276209,
+                "p95": 2.294833,
+                "p99": 2.294833
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.016416655853390694,
+                "p50": 0.014458317309617996,
+                "p95": 0.01595832873135805,
+                "p99": 0.01595832873135805
+              },
+              "gpu_ms": {
+                "maximum": 6.0657083231490105,
+                "p50": 5.959583329968154,
+                "p95": 6.030333315720782,
+                "p99": 6.030333315720782
+              },
+              "height": 360,
+              "quads": 6600179,
+              "samples": 12,
+              "visible_columns": 1216,
+              "width": 640
+            },
+            {
+              "draw_calls": 3596,
+              "encode_cpu_ms": {
+                "maximum": 2.348042,
+                "p50": 2.285084,
+                "p95": 2.318709,
+                "p99": 2.318709
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.01737498678267002,
+                "p50": 0.013458309695124626,
+                "p95": 0.01675001112744212,
+                "p99": 0.01675001112744212
+              },
+              "gpu_ms": {
+                "maximum": 7.021083321888,
+                "p50": 6.83041667798534,
+                "p95": 6.992000009631738,
+                "p99": 6.992000009631738
+              },
+              "height": 720,
+              "quads": 6600179,
+              "samples": 12,
+              "visible_columns": 1216,
+              "width": 1280
+            }
+          ],
+          "stages": [
+            {
+              "blend_sort_cpu_ms": {
+                "maximum": 0.4703260000000009,
+                "p50": 0.22004300000000007,
+                "p95": 0.40599900000000044,
+                "p99": 0.43031500000000134
+              },
+              "cache_misses": 914,
+              "camera": [
+                16,
+                114,
+                16
+              ],
+              "center": [
+                1,
+                1
+              ],
+              "column_mesh_builds_total": 914,
+              "decodes_total": 3241,
+              "disk_hits": 2443,
+              "encode_cpu_ms": {
+                "maximum": 3.54625,
+                "p50": 1.545458,
+                "p95": 3.06775,
+                "p99": 3.361125
+              },
+              "exact": {
+                "drawCalls": 3596,
+                "elapsedMilliseconds": 3425.84241667646,
+                "encodeMilliseconds": 3.242,
+                "gpuMilliseconds": 8.09024999034591,
+                "prepareMilliseconds": 0.04787501529790461,
+                "quads": 6600179,
+                "requestMilliseconds": 12.275833345483989,
+                "sortMilliseconds": 0.40519500000000097,
+                "visibleColumns": 1216
+              },
+              "exact_pixel_sha256": "0b4d561216b47b73312e8aa2741fc2c6d5b689b3fef3a4f01a2331027676b20a",
+              "failed": 0,
+              "first": {
+                "drawCalls": 0,
+                "elapsedMilliseconds": 34.79224999318831,
+                "encodeMilliseconds": 0.19375,
+                "gpuMilliseconds": 0.09462499292567372,
+                "prepareMilliseconds": 0.17033331096172333,
+                "quads": 0,
+                "requestMilliseconds": 2.9562916606664658,
+                "sortMilliseconds": 0.000708,
+                "visibleColumns": 0
+              },
+              "first_terrain": {
+                "drawCalls": 17,
+                "elapsedMilliseconds": 36.969374981708825,
+                "encodeMilliseconds": 0.081333,
+                "gpuMilliseconds": 0.8374166500288993,
+                "prepareMilliseconds": 0.033166666980832815,
+                "quads": 39378,
+                "requestMilliseconds": 1.9916249730158597,
+                "sortMilliseconds": 0.019416,
+                "visibleColumns": 5
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.17033331096172333,
+                "p50": 0.044166663428768516,
+                "p95": 0.059208308812230825,
+                "p99": 0.06554168066941202
+              },
+              "frames": 197,
+              "gpu_geometry_bytes": 391267284,
+              "gpu_ms": {
+                "maximum": 9.715791646158323,
+                "p50": 6.783583346987143,
+                "p95": 8.271625003544614,
+                "p99": 8.938375016441569
+              },
+              "loaded": 3357,
+              "memory_at_exact_frame": {
+                "compressed_bytes": 0,
+                "peak_rss_bytes": 1521778688,
+                "physical_footprint_bytes": 1640548272,
+                "rss_bytes": 1521778688,
+                "virtual_bytes": 501572780032
+              },
+              "missing": 0,
+              "name": "open",
+              "process_cpu_ms": 23244.811999999998,
+              "request_to_completion_ms": {
+                "maximum": 12.506541650509462,
+                "p50": 9.434166655410081,
+                "p95": 11.831291660200804,
+                "p99": 12.348708347417414
+              },
+              "requested": 3357,
+              "source_reads_total": 6974,
+              "terrain_section_builds_total": 9904
+            },
+            {
+              "blend_sort_cpu_ms": {
+                "maximum": 2.503788000000002,
+                "p50": 2.2591069999999975,
+                "p95": 2.442049999999999,
+                "p99": 2.465321999999992
+              },
+              "cache_misses": 1369,
+              "camera": [
+                143.9999999999998,
+                114,
+                16
+              ],
+              "center": [
+                8,
+                1
+              ],
+              "column_mesh_builds_total": 1369,
+              "decodes_total": 3809,
+              "disk_hits": 2443,
+              "encode_cpu_ms": {
+                "maximum": 5.924042,
+                "p50": 5.197875,
+                "p95": 5.72425,
+                "p99": 5.84675
+              },
+              "exact": {
+                "drawCalls": 3723,
+                "elapsedMilliseconds": 2364.2154583067168,
+                "encodeMilliseconds": 3.100375,
+                "gpuMilliseconds": 7.134458341170102,
+                "prepareMilliseconds": 0.0439999857917428,
+                "quads": 6803299,
+                "requestMilliseconds": 11.326208332320675,
+                "sortMilliseconds": 0.38801299999999983,
+                "visibleColumns": 1259
+              },
+              "exact_pixel_sha256": "768508fd757b56cc4a908c972e2bb6258e65cbe7f06d0b784dc2db0645ee9881",
+              "failed": 0,
+              "first": {
+                "drawCalls": 3603,
+                "elapsedMilliseconds": 14.45245833019726,
+                "encodeMilliseconds": 5.132958,
+                "gpuMilliseconds": 8.225875004427508,
+                "prepareMilliseconds": 0.03654166357591748,
+                "quads": 6617117,
+                "requestMilliseconds": 14.406916685402393,
+                "sortMilliseconds": 2.1637999999999997,
+                "visibleColumns": 1218
+              },
+              "first_terrain": {
+                "drawCalls": 3603,
+                "elapsedMilliseconds": 14.45245833019726,
+                "encodeMilliseconds": 5.132958,
+                "gpuMilliseconds": 8.225875004427508,
+                "prepareMilliseconds": 0.03654166357591748,
+                "quads": 6617117,
+                "requestMilliseconds": 14.406916685402393,
+                "sortMilliseconds": 2.1637999999999997,
+                "visibleColumns": 1218
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.06795834633521736,
+                "p50": 0.03983333590440452,
+                "p95": 0.05412500468082726,
+                "p99": 0.06283333641476929
+              },
+              "frames": 121,
+              "gpu_geometry_bytes": 405918796,
+              "gpu_ms": {
+                "maximum": 8.306458330480382,
+                "p50": 7.085291639668867,
+                "p95": 8.126625005388632,
+                "p99": 8.241958334110677
+              },
+              "loaded": 3357,
+              "memory_at_exact_frame": {
+                "compressed_bytes": 0,
+                "peak_rss_bytes": 1645330432,
+                "physical_footprint_bytes": 1760430096,
+                "rss_bytes": 1645330432,
+                "virtual_bytes": 501651980288
+              },
+              "missing": 0,
+              "name": "flight",
+              "process_cpu_ms": 11833.242000000006,
+              "request_to_completion_ms": {
+                "maximum": 14.887291647028178,
+                "p50": 13.218666659668088,
+                "p95": 14.388749987119809,
+                "p99": 14.58275000914
+              },
+              "requested": 3357,
+              "source_reads_total": 7905,
+              "terrain_section_builds_total": 14473
+            },
+            {
+              "blend_sort_cpu_ms": {
+                "maximum": 0.5195710000000006,
+                "p50": 0.21536600000000006,
+                "p95": 0.3751290000000005,
+                "p99": 0.3974680000000011
+              },
+              "cache_misses": 4726,
+              "camera": [
+                1552,
+                114,
+                16
+              ],
+              "center": [
+                97,
+                1
+              ],
+              "column_mesh_builds_total": 4726,
+              "decodes_total": 7430,
+              "disk_hits": 2443,
+              "encode_cpu_ms": {
+                "maximum": 3.593042,
+                "p50": 1.610958,
+                "p95": 3.036958,
+                "p99": 3.199792
+              },
+              "exact": {
+                "drawCalls": 3467,
+                "elapsedMilliseconds": 5226.77875001682,
+                "encodeMilliseconds": 3.199792,
+                "gpuMilliseconds": 7.307333318749443,
+                "prepareMilliseconds": 0.047999987145885825,
+                "quads": 5450809,
+                "requestMilliseconds": 11.417958332458511,
+                "sortMilliseconds": 0.40215200000000106,
+                "visibleColumns": 1227
+              },
+              "exact_pixel_sha256": "57d3f7a2cd6ba2bf516613b2f2f3cc63753eb3833889a6f3e3b8a2e5279546ce",
+              "failed": 0,
+              "first": {
+                "drawCalls": 0,
+                "elapsedMilliseconds": 1.1584583262447268,
+                "encodeMilliseconds": 0.081292,
+                "gpuMilliseconds": 0.09658333146944642,
+                "prepareMilliseconds": 0.05833333125337958,
+                "quads": 0,
+                "requestMilliseconds": 0.7714583189226687,
+                "sortMilliseconds": 0.000542,
+                "visibleColumns": 0
+              },
+              "first_terrain": {
+                "drawCalls": 3,
+                "elapsedMilliseconds": 19.171083346009254,
+                "encodeMilliseconds": 0.041708,
+                "gpuMilliseconds": 0.11904168059118092,
+                "prepareMilliseconds": 0.021249987185001373,
+                "quads": 6611,
+                "requestMilliseconds": 0.9304166596848518,
+                "sortMilliseconds": 0.003208,
+                "visibleColumns": 1
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.09416666580364108,
+                "p50": 0.04504169919528067,
+                "p95": 0.06299998494796455,
+                "p99": 0.07095834007486701
+              },
+              "frames": 305,
+              "gpu_geometry_bytes": 366303360,
+              "gpu_ms": {
+                "maximum": 10.928541654720902,
+                "p50": 6.7125000059604645,
+                "p95": 8.309625001857057,
+                "p99": 9.086208330700174
+              },
+              "loaded": 3357,
+              "memory_at_exact_frame": {
+                "compressed_bytes": 0,
+                "peak_rss_bytes": 1678819328,
+                "physical_footprint_bytes": 1795573848,
+                "rss_bytes": 1678819328,
+                "virtual_bytes": 501630582784
+              },
+              "missing": 0,
+              "name": "teleport",
+              "process_cpu_ms": 36262.609,
+              "request_to_completion_ms": {
+                "maximum": 13.627874985104427,
+                "p50": 9.204708330798894,
+                "p95": 11.528749979333952,
+                "p99": 12.549791688797995
+              },
+              "requested": 3357,
+              "source_reads_total": 14884,
+              "terrain_section_builds_total": 50002
+            },
+            {
+              "blend_sort_cpu_ms": {
+                "maximum": 0.43796800000000013,
+                "p50": 0.21526000000000006,
+                "p95": 0.39841599999999894,
+                "p99": 0.4247919999999996
+              },
+              "cache_misses": 4728,
+              "camera": [
+                16,
+                114,
+                16
+              ],
+              "center": [
+                1,
+                1
+              ],
+              "column_mesh_builds_total": 4728,
+              "decodes_total": 7452,
+              "disk_hits": 5798,
+              "encode_cpu_ms": {
+                "maximum": 3.80925,
+                "p50": 1.533833,
+                "p95": 3.0545,
+                "p99": 3.395291
+              },
+              "exact": {
+                "drawCalls": 3596,
+                "elapsedMilliseconds": 2142.472124978667,
+                "encodeMilliseconds": 3.80925,
+                "gpuMilliseconds": 8.158749988069758,
+                "prepareMilliseconds": 0.03154165460728109,
+                "quads": 6600179,
+                "requestMilliseconds": 12.944958318257704,
+                "sortMilliseconds": 0.37267899999999926,
+                "visibleColumns": 1216
+              },
+              "exact_pixel_sha256": "0b4d561216b47b73312e8aa2741fc2c6d5b689b3fef3a4f01a2331027676b20a",
+              "failed": 0,
+              "first": {
+                "drawCalls": 0,
+                "elapsedMilliseconds": 42.65274998033419,
+                "encodeMilliseconds": 1.193625,
+                "gpuMilliseconds": 0.030791678000241518,
+                "prepareMilliseconds": 0.05537501419894397,
+                "quads": 0,
+                "requestMilliseconds": 42.01004165224731,
+                "sortMilliseconds": 0.000583,
+                "visibleColumns": 0
+              },
+              "first_terrain": {
+                "drawCalls": 40,
+                "elapsedMilliseconds": 53.73558332212269,
+                "encodeMilliseconds": 0.153834,
+                "gpuMilliseconds": 1.0584999981801957,
+                "prepareMilliseconds": 0.05816665361635387,
+                "quads": 93317,
+                "requestMilliseconds": 1.8275000038556755,
+                "sortMilliseconds": 0.046459,
+                "visibleColumns": 13
+              },
+              "frame_prepare_ms": {
+                "maximum": 0.05816665361635387,
+                "p50": 0.03370834747329354,
+                "p95": 0.0457499991171062,
+                "p99": 0.05333335138857365
+              },
+              "frames": 122,
+              "gpu_geometry_bytes": 391267284,
+              "gpu_ms": {
+                "maximum": 8.992958319140598,
+                "p50": 6.8811249802820385,
+                "p95": 8.158749988069758,
+                "p99": 8.70558334281668
+              },
+              "loaded": 3357,
+              "memory_at_exact_frame": {
+                "compressed_bytes": 0,
+                "peak_rss_bytes": 1729298432,
+                "physical_footprint_bytes": 1846397016,
+                "rss_bytes": 1729298432,
+                "virtual_bytes": 501671510016
+              },
+              "missing": 0,
+              "name": "return",
+              "process_cpu_ms": 9467.820000000007,
+              "request_to_completion_ms": {
+                "maximum": 42.01004165224731,
+                "p50": 9.36412499868311,
+                "p95": 11.703791678883135,
+                "p99": 12.502249999670312
+              },
+              "requested": 3357,
+              "source_reads_total": 21859,
+              "terrain_section_builds_total": 50022
+            }
+          ],
+          "superseded_teleport_active_jobs": 4
+        },
+        "world": "<LOCAL>/Library/Application Support/minecraft/saves/A"
+      },
+      "r512_input_integrity": {
+        "before": {
+          "sha256": "9189552853715c5016ff6284db55b66c38b184c74a2eb7a43bb65a62cad207aa",
+          "files": 799,
+          "bytes": 2042817515
+        },
+        "after": {
+          "sha256": "9189552853715c5016ff6284db55b66c38b184c74a2eb7a43bb65a62cad207aa",
+          "files": 799,
+          "bytes": 2042817515
+        },
+        "matched": true,
+        "method": "SHA-256 over sorted relative paths and all bytes, prefixed per file by big-endian path length (UInt32), file byte size (UInt64), then the path bytes."
+      },
+      "r512_historical_comparison_limit": "The 29 November world differed in total file bytes, and the build and OS cache state differ. Stationary and motion tails compare descriptively. The two 3 December runs have identical input signatures, exact pixels and geometry counts. The selection-outline experiment was removed between the runs; the affected source paths are recorded above.",
+      "vertical_culling": "Identical quad and draw counts at 1280x720 and 640x360, with GPU times recorded in an ABBA sequence on the settled camera. Metal exposed only the timestamp counter set. The result does not isolate off-frustum vertices in tall columns, so the conditional range-culling experiment was left out."
+    }
+  }
+}

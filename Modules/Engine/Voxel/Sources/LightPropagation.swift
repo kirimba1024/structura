@@ -16,45 +16,108 @@ package enum LightPropagation {
         before: [ColumnAddress: ChunkColumn], after: [ColumnAddress: ChunkColumn],
         changed: [ColumnAddress: [Int: Data]], height: WorldHeight?, check: () throws -> Void = {}
     ) throws -> [ColumnAddress: Patch] {
-        let sections = after.values.flatMap { Array($0.sections.keys) + Array(($0.light ?? [:]).keys) }
-        let minimum = (sections.min() ?? 0) * 16
-        let maximum = ((sections.max() ?? 0) + 1) * 16
-        var engine = Engine(columns: after, height: height ?? WorldHeight(minimum: minimum, height: maximum - minimum))
-        var points = Set<BlockPosition>()
-        var skyRemoval = Set<BlockPosition>()
-        var blockRemoval = Set<BlockPosition>()
+        let update = try prepare(before: before, after: after, changed: changed, check: check)
+        return try calculate(update, after: after, height: height, check: check)
+    }
+
+    package struct Update: Sendable {
+        package fileprivate(set) var columns = Set<ColumnAddress>()
+        fileprivate var points = Set<BlockPosition>()
+        fileprivate var skyRemoval = Set<BlockPosition>()
+        fileprivate var blockRemoval = Set<BlockPosition>()
+        fileprivate var issues = Set<ColumnAddress>()
+        fileprivate var properties = PropertyCache()
+
+        package var isEmpty: Bool { points.isEmpty && issues.isEmpty }
+    }
+
+    package static func prepare(
+        before: [ColumnAddress: ChunkColumn], after: [ColumnAddress: ChunkColumn], changed: [ColumnAddress: [Int: Data]],
+        check: () throws -> Void
+    ) throws -> Update {
+        var update = Update()
         for address in changed.keys.sorted() {
             guard let old = before[address], let current = after[address], old.light != nil else { continue }
+            let previousCount = update.points.count
             for y in changed[address]!.keys.sorted() {
                 try check()
                 let mask = changed[address]![y]!
                 guard mask.count == 512 else { throw WorldError.invalid("Invalid local lighting change mask") }
+                let sampler = validSampler(in: current, section: y)
                 for index in 0..<4096 where mask[index >> 3] & (1 << (index & 7)) != 0 {
                     let point = BlockPosition(x: address.x * 16 + (index & 15), y: y * 16 + (index >> 8), z: address.z * 16 + (index >> 4 & 15))
                     let previous = old.sections[y]?.state(index & 15, index >> 8, index >> 4 & 15) ?? .air
                     let replacement = current.sections[y]?.state(index & 15, index >> 8, index >> 4 & 15) ?? .air
                     guard previous != replacement else { continue }
-                    guard let oldProperties = engine.resolve(previous, version: old.dataVersion), let newProperties = engine.properties(at: point) else {
-                        engine.reportUnknown(at: address)
+                    guard sampler != nil,
+                        let oldProperties = update.properties.resolve(previous, version: old.dataVersion),
+                        let newProperties = update.properties.resolve(replacement, version: current.dataVersion)
+                    else {
+                        update.issues.insert(address)
                         continue
                     }
                     guard oldProperties != newProperties else { continue }
-                    points.insert(point)
-                    guard points.count <= 131_072 else {
+                    update.points.insert(point)
+                    guard update.points.count <= 131_072 else {
                         throw WorldError.invalid("Local lighting exceeds 131,072 changed cells. Use a smaller edit; no blocks were changed")
                     }
                     if !newProperties.transmitsAtLeast(as: oldProperties) {
-                        skyRemoval.insert(point)
-                        blockRemoval.insert(point)
+                        update.skyRemoval.insert(point)
+                        update.blockRemoval.insert(point)
                     }
-                    if newProperties.emission < oldProperties.emission { blockRemoval.insert(point) }
+                    if newProperties.emission < oldProperties.emission { update.blockRemoval.insert(point) }
                 }
             }
+            if update.points.count != previousCount { update.columns.insert(address) }
         }
-        guard !points.isEmpty else { return try engine.patches(check: check) }
-        try engine.propagate(from: points, invalidating: skyRemoval, sky: true, check: check)
-        try engine.propagate(from: points, invalidating: blockRemoval, sky: false, check: check)
+        return update
+    }
+
+    package static func calculate(
+        _ update: Update, after: [ColumnAddress: ChunkColumn], height: WorldHeight?, check: () throws -> Void
+    ) throws -> [ColumnAddress: Patch] {
+        let bounds =
+            height
+            ?? {
+                let sections = after.values.flatMap { Array($0.sections.keys) + Array(($0.light ?? [:]).keys) }
+                let minimum = (sections.min() ?? 0) * 16
+                let maximum = ((sections.max() ?? 0) + 1) * 16
+                return WorldHeight(minimum: minimum, height: maximum - minimum)
+            }()
+        var engine = Engine(columns: after, height: bounds, issues: update.issues, blockProperties: update.properties)
+        if !update.points.isEmpty {
+            try engine.propagate(from: update.points, invalidating: update.skyRemoval, sky: true, check: check)
+            try engine.propagate(from: update.points, invalidating: update.blockRemoval, sky: false, check: check)
+        }
         return try engine.patches(check: check)
+    }
+
+    private static func validSampler(in column: ChunkColumn, section: Int) -> SavedLightSampler? {
+        guard column.isFullyGenerated, let sampler = column.savedLight(in: section) else { return nil }
+        switch sampler {
+        case .section(let light), .inherited(let light):
+            guard [light.sky, light.block].allSatisfy({ $0 == nil || $0?.count == 2048 }) else { return nil }
+        case .sky: break
+        }
+        return sampler
+    }
+
+    fileprivate struct PropertyCache: Sendable {
+        private var known: [Int: [BlockState: JavaBlockLight.Properties]] = [:]
+        private var unknown: [Int: Set<BlockState>] = [:]
+
+        mutating func resolve(_ state: BlockState, version: Int) -> JavaBlockLight.Properties? {
+            if let existing = known[version]?[state] { return existing }
+            if unknown[version]?.contains(state) == true { return nil }
+            do {
+                let value = try JavaBlockLight.properties(state, dataVersion: version)
+                known[version, default: [:]][state] = value
+                return value
+            } catch {
+                unknown[version, default: []].insert(state)
+                return nil
+            }
+        }
     }
 
     private struct Page: Hashable {
@@ -97,8 +160,7 @@ package enum LightPropagation {
         var samples: [Page: Samples] = [:]
         var missing = Set<Page>()
         var issues = Set<ColumnAddress>()
-        var properties: [Int: [BlockState: JavaBlockLight.Properties]] = [:]
-        var unknown: [Int: Set<BlockState>] = [:]
+        var blockProperties: PropertyCache
         var steps = 0
 
         mutating func reportUnknown(at address: ColumnAddress) { issues.insert(address) }
@@ -108,39 +170,17 @@ package enum LightPropagation {
             return section.properties[section.page.map { Int($0.indices[point.index]) } ?? 0]
         }
 
-        mutating func resolve(_ state: BlockState, version: Int) -> JavaBlockLight.Properties? {
-            if let existing = properties[version]?[state] { return existing }
-            if unknown[version]?.contains(state) == true { return nil }
-            do {
-                let value = try JavaBlockLight.properties(state, dataVersion: version)
-                properties[version, default: [:]][state] = value
-                return value
-            } catch {
-                unknown[version, default: []].insert(state)
-                return nil
-            }
-        }
-
         mutating func section(at point: BlockPosition) -> Samples? {
             let key = Page(point)
             if let existing = samples[key] { return existing }
             guard !missing.contains(key) else { return nil }
-            guard let column = columns[key.column], column.isFullyGenerated, let sampler = column.savedLight(in: key.y) else {
+            guard let column = columns[key.column], let sampler = LightPropagation.validSampler(in: column, section: key.y) else {
                 missing.insert(key)
                 if columns[key.column] != nil { reportUnknown(at: key.column) }
                 return nil
             }
-            switch sampler {
-            case .section(let light), .inherited(let light):
-                guard [light.sky, light.block].allSatisfy({ $0 == nil || $0?.count == 2048 }) else {
-                    missing.insert(key)
-                    reportUnknown(at: key.column)
-                    return nil
-                }
-            case .sky: break
-            }
             let page = column.sections[key.y]
-            let palette = (page?.palette ?? [.air]).map { resolve($0, version: column.dataVersion) }
+            let palette = (page?.palette ?? [.air]).map { blockProperties.resolve($0, version: column.dataVersion) }
             let result = Samples(page: page, properties: palette, sampler: sampler)
             samples[key] = result
             return result

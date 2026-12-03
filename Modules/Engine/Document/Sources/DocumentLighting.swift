@@ -6,20 +6,33 @@ extension WorldDocument {
     func prepareLighting(
         _ command: DocumentCommand, snapshot: DocumentView, available: [ColumnAddress: DocumentSource], operation: UUID?
     ) async throws -> (command: DocumentCommand, sources: [ColumnAddress: DocumentSource]) {
-        let changed = try await compute.runCancellable { check in
+        guard !command.pages.isEmpty else { return (command, available) }
+        let plan = try await compute.runCancellable { check in
+            var before: [ColumnAddress: ChunkColumn] = [:]
+            var overlay = snapshot
+            overlay.pages = [:]
             var masks: [ColumnAddress: [Int: Data]] = [:]
             for page in command.pages {
                 try check()
-                guard let source = available[page.address.column] else { throw WorldError.invalid("Local lighting source is unavailable") }
-                let before = snapshot.column(source.column)
-                guard before.light != nil, let mask = page.after.page.differences(from: before.sections[page.address.y]) else { continue }
-                masks[page.address.column, default: [:]][page.address.y] = mask
+                let address = page.address.column
+                guard let source = available[address] else { throw WorldError.invalid("Local lighting source is unavailable") }
+                let original = before[address] ?? snapshot.column(source.column)
+                before[address] = original
+                guard original.light != nil, let mask = page.after.page.differences(from: original.sections[page.address.y]) else { continue }
+                if overlay.pages[address] == nil { overlay.pages[address] = snapshot.pages[address] ?? [:] }
+                overlay.pages[address, default: [:]][page.address.y] = page.after
+                masks[address, default: [:]][page.address.y] = mask
             }
-            return masks
+            let after = try masks.keys.reduce(into: [ColumnAddress: ChunkColumn]()) {
+                try check()
+                $0[$1] = overlay.column(available[$1]!.column)
+            }
+            return (update: try LightPropagation.prepare(before: before, after: after, changed: masks, check: check), after: after)
         }
-        guard !changed.isEmpty else { return (command, available) }
+        try checkPreparation(operation, revision: snapshot.revision)
+        guard !plan.update.isEmpty else { return (command, available) }
         var sources = available
-        let demand = Set(changed.keys.flatMap { [$0] + $0.neighbors })
+        let demand = Set(plan.update.columns.flatMap(\.neighbors))
         for address in demand.subtracting(sources.keys).sorted() {
             try checkPreparation(operation, revision: snapshot.revision)
             guard let value = try await source(address, fullyGeneratedOnly: true) else { continue }
@@ -32,16 +45,15 @@ extension WorldDocument {
         let inputs = sources
         let height = worldHeight
         let result = try await compute.runCancellable { check in
-            var after = snapshot
-            after.created.merge(command.created ?? [:]) { _, new in new }
-            for page in command.pages { after.pages[page.address.column, default: [:]][page.address.y] = page.after }
-            let beforeColumns = inputs.mapValues { snapshot.column($0.column) }
-            let afterColumns = inputs.mapValues { after.column($0.column) }
-            let patches = try LightPropagation.calculate(before: beforeColumns, after: afterColumns, changed: changed, height: height, check: check)
+            let afterColumns = try inputs.mapValues {
+                try check()
+                return plan.after[$0.column.address] ?? snapshot.column($0.column)
+            }
+            let patches = try LightPropagation.calculate(plan.update, after: afterColumns, height: height, check: check)
             var prepared = command
             prepared.lighting = patches.keys.sorted().map { address in
                 let before = snapshot.lighting[address]
-                var patch = before?.patch ?? LightPropagation.Patch(sections: beforeColumns[address]?.light ?? [:])
+                var patch = before?.patch ?? LightPropagation.Patch(sections: afterColumns[address]?.light ?? [:])
                 patch.sections.merge(patches[address]!.sections) { _, new in new }
                 patch.issues = Array(Set(patch.issues + patches[address]!.issues)).sorted()
                 let sources = Set((before?.sources ?? []) + inputs.keys).sorted()

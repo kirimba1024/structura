@@ -56,10 +56,9 @@ package actor TerrainCache {
 
     package func read(_ key: Data, address: ColumnAddress, layerCount: Int, modelCount: Int = 0) async throws -> TerrainPacket? {
         try Task.checkCancellation()
-        if let entry = residents[key] {
-            order.touch(key)
+        if let packet = resident(key) {
             stats.memoryHits += 1
-            return entry.packet
+            return packet
         }
         if let writer = writers[key] { await writer.value }
         guard stats.warning == nil else {
@@ -85,6 +84,12 @@ package actor TerrainCache {
         } catch is CancellationError { throw CancellationError() } catch { stats.warning = error.localizedDescription }
         stats.misses += 1
         return nil
+    }
+
+    func resident(_ key: Data) -> TerrainPacket? {
+        guard let entry = residents[key] else { return nil }
+        order.touch(key)
+        return entry.packet
     }
 
     package func offer(_ packet: TerrainPacket, key: Data) {

@@ -33,6 +33,7 @@ package enum TerrainPacketCodec {
         let weather: [WeatherColumn]?
         let effects: [EntityEffect]?
         let billboards: [Billboard]?
+        let sectionDiagnostics: [Int: TerrainSectionDiagnostics]?
     }
 
     package static func encode(_ packet: TerrainPacket) throws -> Data? {
@@ -47,7 +48,8 @@ package enum TerrainPacketCodec {
                 objects: packet.objects.count, fingerprint: packet.sourceFingerprint, approximations: packet.approximateStates.sorted(),
                 entityRanges: packet.entityRanges, overlays: packet.overlays.count, issues: packet.issues.isEmpty ? nil : packet.issues.sorted(),
                 weather: packet.weather.isEmpty ? nil : packet.weather, effects: packet.effects.isEmpty ? nil : packet.effects,
-                billboards: packet.billboards.isEmpty ? nil : packet.billboards.map { Billboard(value: $0.orientation, placement: $0.placement) }))
+                billboards: packet.billboards.isEmpty ? nil : packet.billboards.map { Billboard(value: $0.orientation, placement: $0.placement) },
+                sectionDiagnostics: packet.sectionDiagnostics))
         guard header.count <= maximumHeaderBytes else { return nil }
         var raw = Data()
         append(UInt32(header.count), to: &raw)
@@ -185,6 +187,8 @@ package enum TerrainPacketCodec {
         packet.weather = h.weather ?? []
         packet.effects = h.effects ?? []
         packet.billboards = billboards
+        packet.sectionDiagnostics = h.sectionDiagnostics
+        packet.renderIdentity = UUID()
         return packet
     }
 

@@ -83,6 +83,7 @@ package struct ObjectMesher {
     ) throws -> TerrainPacket {
         try check()
         var packet = source
+        packet.renderIdentity = nil
         var quads: [ObjectQuad] = []
         var approximate = source.approximateStates
         var creatures = false

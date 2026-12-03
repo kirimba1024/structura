@@ -16,6 +16,7 @@ struct BlendDraw {
 
 final class BlendOrderCache: @unchecked Sendable {
     var eye: SIMD3<Float>?
+    var movementRadius: Double = 0
     var count = 0
     var version = 0
     var latest = 0
@@ -35,6 +36,7 @@ struct BlendOrder: @unchecked Sendable {
     let stableOrder: [UInt32]
     let partitioned: Bool
     var faceOrigins: [SIMD4<Int32>] = []
+    var sequentialSources = false
     private static let radixThreshold = 128
     var byteCount: Int {
         centers.capacity * MemoryLayout<SIMD4<Float>>.stride + sources.capacity * 8 + stableOrder.capacity * 4
@@ -86,7 +88,7 @@ struct BlendOrder: @unchecked Sendable {
         try check()
         return Self(
             centers: centers, sources: sources, geometry: geometry, stride: stride, buffers: buffers, stableOrder: stableOrder, partitioned: partitioned,
-            faceOrigins: faceOrigins
+            faceOrigins: faceOrigins, sequentialSources: billboards.isEmpty && sources.indices.allSatisfy { Int(sources[$0]) == $0 }
         )
     }
 
@@ -123,7 +125,7 @@ struct BlendOrder: @unchecked Sendable {
             reuse != .none && !parallel && visible == nil && transforms == nil && space == nil && faceOrigins.isEmpty
             && camera.previewRotation.z == 1 && camera.previewRotation.w == 0
         if reusable, let eye = cache.eye, cache.slots.count == buffers.count,
-            reuse == .stationary ? eye == origin : simd_distance(eye, origin) <= max(1, simd_length(SIMD2(origin.x + 8, origin.z + 8)) / 16)
+            eye == origin || (reuse == .terrain && Self.movement(from: eye, to: origin) < cache.movementRadius)
         {
             let buffer = buffers[slot]
             if cache.slots[slot] != cache.version {
@@ -138,46 +140,61 @@ struct BlendOrder: @unchecked Sendable {
         var selected =
             stableOrder.isEmpty
             ? sources.indices.compactMap { visible?(Int(sources[$0])) == false ? nil : UInt32($0) }
-            : stableOrder.filter { visible?(Int(sources[Int($0)])) != false }
+            : visible.map { visible in stableOrder.filter { visible(Int(sources[Int($0)])) } } ?? stableOrder
         guard !selected.isEmpty else { return nil }
         var depths = [Float](repeating: 0, count: centers.count)
         var addresses: [ColumnAddress] = []
         if partitioned, columns != nil { addresses = Array(repeating: column, count: centers.count) }
-        for entry in selected {
-            let index = Int(entry)
-            let center = centers[index]
-            let billboard = Int(center.w.bitPattern >> 8)
-            var point = SIMD3(center.x, center.y, center.z)
-            if billboard > 0 {
-                guard let transforms, transforms.indices.contains(billboard - 1) else { return nil }
-                point = transforms[billboard - 1].point(point)
+        let simple = reusable && sequentialSources && !partitioned
+        if simple {
+            for index in centers.indices {
+                let point = centers[index]
+                depths[index] = simd_length_squared(SIMD3(point.x, point.y, point.z) + origin)
             }
-            let translation = space.map { RenderPreviewTranslation($0, faceOrigins.isEmpty ? .zero : faceOrigins[index]) }
-            var relative = point + (translation.map { SIMD3($0.x, $0.y, $0.z) } ?? origin)
-            if camera.previewRotation.z != 1 || camera.previewRotation.w != 0 {
-                let x = relative.x - camera.previewRotation.x
-                let z = relative.z - camera.previewRotation.y
-                relative.x = camera.previewRotation.x + x * camera.previewRotation.z + z * camera.previewRotation.w
-                relative.z = camera.previewRotation.y - x * camera.previewRotation.w + z * camera.previewRotation.z
-            }
-            depths[index] = parallel ? simd_dot(relative, SIMD3(camera.forward.x, camera.forward.y, camera.forward.z)) : simd_length_squared(relative)
-            if let columns, !addresses.isEmpty {
-                addresses[index] = ColumnAddress(
-                    x: Int(floor((Double(relative.x) + columns.eye.x) / 16)), z: Int(floor((Double(relative.z) + columns.eye.z) / 16)))
+        } else {
+            for entry in selected {
+                let index = Int(entry)
+                let center = centers[index]
+                let billboard = Int(center.w.bitPattern >> 8)
+                var point = SIMD3(center.x, center.y, center.z)
+                if billboard > 0 {
+                    guard let transforms, transforms.indices.contains(billboard - 1) else { return nil }
+                    point = transforms[billboard - 1].point(point)
+                }
+                let translation = space.map { RenderPreviewTranslation($0, faceOrigins.isEmpty ? .zero : faceOrigins[index]) }
+                var relative = point + (translation.map { SIMD3($0.x, $0.y, $0.z) } ?? origin)
+                if camera.previewRotation.z != 1 || camera.previewRotation.w != 0 {
+                    let x = relative.x - camera.previewRotation.x
+                    let z = relative.z - camera.previewRotation.y
+                    relative.x = camera.previewRotation.x + x * camera.previewRotation.z + z * camera.previewRotation.w
+                    relative.z = camera.previewRotation.y - x * camera.previewRotation.w + z * camera.previewRotation.z
+                }
+                depths[index] = parallel ? simd_dot(relative, SIMD3(camera.forward.x, camera.forward.y, camera.forward.z)) : simd_length_squared(relative)
+                if let columns, !addresses.isEmpty {
+                    addresses[index] = ColumnAddress(
+                        x: Int(floor((Double(relative.x) + columns.eye.x) / 16)), z: Int(floor((Double(relative.z) + columns.eye.z) / 16)))
+                }
             }
         }
         let words = geometry.contents().assumingMemoryBound(to: UInt32.self)
         let width = stride / 4
-        if !stableOrder.isEmpty, depths.allSatisfy(\.isFinite) {
+        func precedes(_ a: UInt32, _ b: UInt32) -> Bool {
+            let i = Int(a)
+            let j = Int(b)
+            if depths[i] != depths[j] { return depths[i] > depths[j] }
+            return Self.precedes(i, j, centers: centers, sources: sources, words: words, width: width)
+        }
+        let canRepair = simple && reuse == .terrain && cache.eye != nil && cache.count == selected.count
+        let finite = (canRepair || !stableOrder.isEmpty) && depths.allSatisfy(\.isFinite)
+        if finite, canRepair,
+            let adjusted = repairTerrainOrder(precedes: precedes)
+        {
+            selected = adjusted
+        } else if finite, !stableOrder.isEmpty {
             radix(&selected, depths: depths)
         } else {
             if !stableOrder.isEmpty { selected.sort() }
-            selected.sort { a, b in
-                let i = Int(a)
-                let j = Int(b)
-                if depths[i] != depths[j] { return depths[i] > depths[j] }
-                return Self.precedes(i, j, centers: centers, sources: sources, words: words, width: width)
-            }
+            selected.sort(by: precedes)
         }
         var batches: [(column: ColumnAddress, range: Range<Int>)] = []
         if let columns, !addresses.isEmpty {
@@ -210,11 +227,52 @@ struct BlendOrder: @unchecked Sendable {
             cache.eye = origin
             cache.count = selected.count
             cache.depths = sortedDepths
+            cache.movementRadius = reuse == .terrain && !partitioned ? movementRadius(selected, sortedDepths) : 0
         }
         return BlendDraw(
             buffer: buffer, count: selected.count,
             cpuMilliseconds: Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1_000_000,
             depths: sortedDepths, batches: batches)
+    }
+
+    private func repairTerrainOrder(precedes: (UInt32, UInt32) -> Bool) -> [UInt32]? {
+        let source = buffers[cache.latest].contents().assumingMemoryBound(to: UInt32.self)
+        var indices = Array(UnsafeBufferPointer(start: source, count: cache.count))
+        var remaining = indices.count
+        for i in 1..<indices.count {
+            let entry = indices[i]
+            var j = i
+            while j > 0, precedes(entry, indices[j - 1]) {
+                guard remaining > 0 else { return nil }
+                remaining -= 1
+                indices[j] = indices[j - 1]
+                j -= 1
+            }
+            indices[j] = entry
+        }
+        return indices
+    }
+
+    private static func movement(from eye: SIMD3<Float>, to origin: SIMD3<Float>) -> Double {
+        simd_reduce_max(simd_abs(SIMD3<Double>(eye) - SIMD3<Double>(origin)))
+    }
+
+    private func movementRadius(_ order: [UInt32], _ depths: [Float]) -> Double {
+        guard let maximum = depths.first, maximum.isFinite, maximum >= 0 else { return 0 }
+        let limit = 4.0
+        let extent = sqrt(2 * Double(maximum)) + limit
+        let rounding = 64 * Double(Float.ulpOfOne) * extent * extent
+        var radius = limit
+        for index in 1..<order.count {
+            let a = centers[Int(order[index - 1])]
+            let b = centers[Int(order[index])]
+            if a.x == b.x && a.y == b.y && a.z == b.z { continue }
+            let gap = Double(depths[index - 1]) - Double(depths[index]) - rounding
+            guard gap > 0 else { return 0 }
+            let separation = abs(Double(a.x) - Double(b.x)) + abs(Double(a.y) - Double(b.y)) + abs(Double(a.z) - Double(b.z))
+            radius = min(radius, gap / (4 * separation))
+        }
+        return radius
     }
 
     @inline(__always) private static func precedes(
@@ -235,19 +293,25 @@ struct BlendOrder: @unchecked Sendable {
     }
 
     private func radix(_ selected: inout [UInt32], depths: [Float]) {
-        var keyed = selected.map { entry -> UInt64 in
-            let depth = depths[Int(entry)]
+        func key(_ depth: Float) -> UInt32 {
             let bits = depth == 0 ? UInt32(0) : depth.bitPattern
             let signMask: UInt32 = 0x8000_0000
-            let ascendingDepthKey = bits & signMask == 0 ? bits ^ signMask : ~bits
-            let descendingDepthKey = ~ascendingDepthKey
+            return ~(bits & signMask == 0 ? bits ^ signMask : ~bits)
+        }
+        let first = key(depths[Int(selected[0])])
+        var variation: UInt32 = 0
+        var keyed = selected.map { entry -> UInt64 in
+            let descendingDepthKey = key(depths[Int(entry)])
+            variation |= descendingDepthKey ^ first
             return UInt64(descendingDepthKey) << 32 | UInt64(entry)
         }
+        guard variation != 0 else { return }
         var scratch = [UInt64](repeating: 0, count: keyed.count)
         let bitsPerPass = selected.count < 4096 ? 8 : 11
         let bucketCount = 1 << bitsPerPass
         let mask = UInt64(bucketCount - 1)
-        for shift in Swift.stride(from: 32, to: 64, by: bitsPerPass) {
+        for bits in Swift.stride(from: 0, to: 32, by: bitsPerPass) where UInt64(variation >> bits) & mask != 0 {
+            let shift = 32 + bits
             var offsets = [Int](repeating: 0, count: bucketCount)
             for entry in keyed { offsets[Int(entry >> shift & mask)] += 1 }
             var total = 0

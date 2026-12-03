@@ -21,16 +21,20 @@ import simd
         descriptor.usage = [.renderTarget, .shaderRead]
         let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
         var cases: [[String: Any]] = []
-        for (name, width, flowing, ice) in [("flat-source-water", 8, false, false), ("flowing-levels-0-through-7", 8, true, false), ("ice", 34, false, true)] {
+        let scenes = [("flat-source-water", 8), ("flowing-levels-0-through-7", 8), ("stained-glass", 8), ("ice", 34)]
+        for (name, width) in scenes {
             let began = ProcessInfo.processInfo.systemUptime
             let cpu = ScenarioBenchmark.cpuTime()
             let packets = await Task.detached {
                 let stone = BlockState(name: "minecraft:stone", properties: [:])
-                let states =
-                    [BlockState.air, stone]
-                    + (ice
-                        ? [.init(name: "minecraft:ice", properties: [:])]
-                        : (0..<8).map { BlockState(name: "minecraft:water", properties: ["level": String($0)]) })
+                let surface: [BlockState]
+                switch name {
+                case "ice": surface = [.init(name: "minecraft:ice", properties: [:])]
+                case "stained-glass": surface = ["minecraft:red_stained_glass", "minecraft:blue_stained_glass"].map { .init(name: $0, properties: [:]) }
+                case "flat-source-water": surface = [.init(name: "minecraft:water", properties: ["level": "0"])]
+                default: surface = (0..<8).map { .init(name: "minecraft:water", properties: ["level": String($0)]) }
+                }
+                let states = [BlockState.air, stone] + surface
                 var columns: [ColumnAddress: ChunkColumn] = [:]
                 for z in 0..<width {
                     for x in 0..<width {
@@ -38,7 +42,7 @@ import simd
                         var indices = [UInt16](repeating: 0, count: 4096)
                         for i in 0..<256 {
                             indices[i] = 1
-                            indices[i + 256] = UInt16(2 + (flowing ? (i % 16 + i / 16 + x + z) % 8 : 0))
+                            indices[i + 256] = UInt16(2 + (i % 16 + i / 16 + x + z) % surface.count)
                         }
                         columns[address] = ChunkColumn(
                             address: address, dataVersion: 3955,
@@ -47,6 +51,7 @@ import simd
                 }
                 return columns.keys.sorted().map { TerrainMesher.build(columns[$0]!, neighbors: columns, materials: materials) }
             }.value
+            XCTAssertTrue(packets.contains { !$0.translucent.isEmpty })
             let meshed = ProcessInfo.processInfo.systemUptime
             let meshCPU = ScenarioBenchmark.cpuTime() - cpu
             let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
@@ -105,7 +110,7 @@ import simd
         let report: [String: Any] = [
             "status": "completed", "pid": ProcessInfo.processInfo.processIdentifier, "viewport": [1280, 720], "gpu": device.name,
             "scope":
-                "One Release process, native Java 1.21.1 water on two synthetic 128x128 lakes and ice on 544x544 blocks (1156 columns); 3 warmup and 60 frames per camera mode. Meshing and upload happen once per surface. No world I/O or windows. Descriptive cost, not presented FPS or a controlled before/after claim.",
+                "One Release process. Native Java 1.21.1 water and stained glass on 128x128 blocks, ice on 544x544 blocks. Three warmups and 60 frames per camera mode. Offscreen, with one mesh and upload per surface.",
             "cases": cases,
         ]
         try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(

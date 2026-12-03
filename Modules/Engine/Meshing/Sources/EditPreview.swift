@@ -1,6 +1,7 @@
 import Assets
 import Formats
 import Foundation
+import Minecraft
 import Voxel
 import WorldModel
 
@@ -16,6 +17,7 @@ package enum EditPreview {
             self.comparesBlocks = comparesBlocks
             self.omittingUnavailableColumns = omittingUnavailableColumns
         }
+
     }
 
     package static func groups(_ edits: [RegionEdit], check: @Sendable () throws -> Void = {}) throws -> [Group] {
@@ -84,6 +86,66 @@ package enum EditPreview {
             guard $0.bounds.volume <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 cells") }
             return Group(bounds: $0.bounds, omittingUnavailableColumns: $0.indices.allSatisfy { edits[$0].clipboardWriteColumns != nil })
         }
+    }
+
+    package static func additionalSurfaceColumns(
+        before: [ColumnAddress: ChunkColumn], after: [ColumnAddress: ChunkColumn], inspected: Set<ColumnAddress>, blendsBiomes: Bool,
+        check: @Sendable () throws -> Void = {}
+    ) rethrows -> Set<ColumnAddress> {
+        let side = ChunkLayout.side
+        let radius = PreviewBlocks.repairRadius + (blendsBiomes ? BiomeBlend.radius : SectionHalo.border)
+        var covered = inspected.union(after.keys)
+        var additional = Set<ColumnAddress>()
+        for (address, column) in after {
+            try check()
+            guard let original = before[address] else { continue }
+            let neighbors = address.neighbors.filter { !covered.contains($0) }
+            guard !neighbors.isEmpty else { continue }
+            let blockPages = Set(column.sections.keys).union(original.sections.keys).compactMap { y -> (SectionPage?, SectionPage?)? in
+                let a = original.sections[y]
+                let b = column.sections[y]
+                return a == b ? nil : (a, b)
+            }
+            let lightPages = (column.light ?? [:]).compactMap { y, light -> (SavedLightSampler?, SavedLightSection)? in
+                light == original.light?[y] ? nil : (original.savedLight(in: y), light)
+            }
+            let changedObjects = original.blockEntities != column.blockEntities
+            guard !blockPages.isEmpty || !lightPages.isEmpty || changedObjects else { continue }
+            for neighbor in neighbors {
+                let x: Range<Int> = neighbor.x < address.x ? 0..<radius : neighbor.x > address.x ? (side - radius)..<side : 0..<side
+                let z: Range<Int> = neighbor.z < address.z ? 0..<radius : neighbor.z > address.z ? (side - radius)..<side : 0..<side
+                func inStrip(_ object: BlockEntity) -> Bool {
+                    x.contains(object.position.x & ChunkLayout.localMask) && z.contains(object.position.z & ChunkLayout.localMask)
+                }
+                let objectsReachStrip = changedObjects && original.blockEntities.filter(inStrip) != column.blockEntities.filter(inStrip)
+                let blocksReachStrip =
+                    try !objectsReachStrip
+                    && blockPages.contains { old, new in
+                        try check()
+                        return (0..<side).contains { ly in
+                            z.contains { lz in
+                                x.contains { lx in (old?.state(lx, ly, lz) ?? .air) != (new?.state(lx, ly, lz) ?? .air) }
+                            }
+                        }
+                    }
+                let lightReachesStrip =
+                    try !objectsReachStrip && !blocksReachStrip
+                    && lightPages.contains { old, new in
+                        try check()
+                        return (0..<side).contains { ly in
+                            z.contains { lz in
+                                let row = ly * ChunkLayout.layer + lz * side
+                                return x.contains { lx in old?.sample(row + lx) != new.sample(row + lx) }
+                            }
+                        }
+                    }
+                if objectsReachStrip || blocksReachStrip || lightReachesStrip {
+                    covered.insert(neighbor)
+                    additional.insert(neighbor)
+                }
+            }
+        }
+        return additional
     }
 
     package static func geometry(

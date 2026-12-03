@@ -3,6 +3,8 @@ import Document
 import Editing
 import Formats
 import Meshing
+import Metal
+import Rendering
 import Streaming
 import WorldFiles
 import WorldModel
@@ -30,10 +32,13 @@ import XCTest
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let cache = TerrainCache(directory: world.appendingPathComponent("mesh-cache"), memoryLimit: 1 << 20, diskLimit: 1 << 20)
         let products = TerrainProducts(world: world, materials: materials, cache: cache, store: store)
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
         let editing = EditingSession(document: document) { _ in }
         editing.exportMaterials = materials
         do {
-            try await verify(cells, document: document, products: products, world: world, materials: materials)
+            try await verify(cells, document: document, products: products, world: world, materials: materials, renderer: renderer)
+            let before = await document.snapshot()
             XCTAssertFalse(EditorCommand.apply.enabled(in: editing))
             EditorCommand.apply.perform(in: editing)
             let initial = await document.status()
@@ -49,7 +54,7 @@ import XCTest
             XCTAssertNil(editing.preview)
             let cancelled = await document.status()
             XCTAssertFalse(cancelled.canUndo)
-            try await verify(cells, document: document, products: products, world: world, materials: materials)
+            try await verify(cells, document: document, products: products, world: world, materials: materials, renderer: renderer)
             editing.propose(erase: true)
             await editing.previewWork.wait()
             XCTAssertTrue(EditorCommand.apply.enabled(in: editing))
@@ -57,37 +62,41 @@ import XCTest
             await editing.waitForAction()
             var erased = cells
             erased[point] = nil
-            try await verify(erased, document: document, products: products, world: world, materials: materials)
+            try await verify(erased, document: document, products: products, world: world, materials: materials, renderer: renderer, previous: before)
+            let applied = await document.snapshot()
             XCTAssertEqual(editing.statusModel.history.entries.count, 1)
             EditorCommand.undo.perform(in: editing)
             await editing.waitForAction()
-            try await verify(cells, document: document, products: products, world: world, materials: materials)
+            try await verify(cells, document: document, products: products, world: world, materials: materials, renderer: renderer, previous: applied)
             EditorCommand.redo.perform(in: editing)
             await editing.waitForAction()
-            try await verify(erased, document: document, products: products, world: world, materials: materials)
+            try await verify(erased, document: document, products: products, world: world, materials: materials, renderer: renderer, previous: before)
             for (file, bytes) in originalFiles { XCTAssertEqual(try Data(contentsOf: file), bytes) }
             let stats = await cache.statistics()
             XCTAssertGreaterThan(stats.memoryHits, 0)
             XCTAssertNil(stats.warning)
         } catch {
+            await renderer.finish()
             await editing.finish()
             await products.finish()
             await cache.stop()
             throw error
         }
+        await renderer.finish()
         await editing.finish()
         await products.finish()
         await cache.stop()
     }
 
-    private func verify(_ cells: [BlockPosition: UInt16], document: WorldDocument, products: TerrainProducts, world: URL, materials: MaterialLibrary)
-        async throws
-    {
+    private func verify(
+        _ cells: [BlockPosition: UInt16], document: WorldDocument, products: TerrainProducts, world: URL, materials: MaterialLibrary,
+        renderer: MetalRenderer, previous: DocumentView? = nil
+    ) async throws {
         let view = await document.snapshot()
         let addresses = [ColumnAddress(x: -1, z: 0), ColumnAddress(x: 0, z: 0)]
         var cached: [TerrainPacket] = []
         for address in addresses {
-            let prepared = try await products.prepare(address, using: view)
+            let prepared = try await products.prepare(address, using: view, previous: previous)
             cached.append(try XCTUnwrap(prepared).packet)
         }
         let fresh = TerrainProducts(world: world, materials: materials, store: WorldStore(world: world))
@@ -102,12 +111,38 @@ import XCTest
         XCTAssertEqual(coverage(cached), expected, "Cached mesh does not match the edited cells")
         XCTAssertEqual(coverage(rebuilt), expected, "Clean mesh does not match the edited cells")
         XCTAssertTrue(cached.allSatisfy { $0.translucent.isEmpty })
+        XCTAssertTrue(zip(cached, rebuilt).allSatisfy { pair in pair.0.hasSameRenderGeometry(as: pair.1) })
+        let cachedPixels = try await render(cached, with: renderer)
+        let freshPixels = try await render(rebuilt, with: renderer)
+        XCTAssertEqual(cachedPixels, freshPixels)
         for (point, layer) in cells {
             let column = try await document.column(point.column)
             XCTAssertEqual(
                 column?.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15).name,
                 ["minecraft:stone", "minecraft:dirt", "minecraft:gold_block"][Int(layer)])
         }
+    }
+
+    private func render(_ packets: [TerrainPacket], with renderer: MetalRenderer) async throws -> Data {
+        let size = 96
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: size, height: size, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        let texture = try XCTUnwrap(renderer.device.makeTexture(descriptor: descriptor))
+        let camera = CameraSnapshot(position: .init(0, 15.5, -3), forward: .init(0, 0, 1), aspect: 1, inputAt: nil)
+        var frame = DrawableFrame(texture: texture, camera: camera)
+        frame.isolation = BlockSelection(.init(x: -16, y: 0, z: 0), .init(x: 15, y: 31, z: 15))
+        frame.isolatedTerrain = try await renderer.prepareIsolation(packets)
+        frame.time = 0
+        frame.view.animatedTextures = false
+        frame.view.clouds = false
+        frame.view.weatherMode = .clear
+        try await renderer.renderTexture(frame)
+        var pixels = Data(count: size * size * 4)
+        pixels.withUnsafeMutableBytes { buffer in
+            texture.getBytes(buffer.baseAddress!, bytesPerRow: size * 4, from: MTLRegionMake2D(0, 0, size, size), mipmapLevel: 0)
+        }
+        return pixels
     }
 
     private func faces(_ cells: [BlockPosition: UInt16]) -> Set<String> {
