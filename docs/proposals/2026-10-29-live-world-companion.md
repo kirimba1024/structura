@@ -286,7 +286,7 @@
 - Пауза в одиночной игре сохраняет мир; действует 10-секундное окно (см. «Проверено»).
 - Связь с сохранённым предложением ⌘R «Обновить из игры»:
   [missing-workflows](../research/2026-10-28-missing-workflows-review.md),
-  [claude-missing-original §4](../research/2026-10-28-claude-missing-original.md).
+  [claude-missing-original §4](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-10-28-claude-missing-original.md).
 
 ## Широкое распространение
 

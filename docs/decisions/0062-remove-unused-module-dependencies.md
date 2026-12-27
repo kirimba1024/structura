@@ -13,7 +13,7 @@ EntityBounds использует String.minecraftPath. Три связи на R
 C-функциям, структурам геометрии и флагам шейдера. Удалённые импорты проверяются
 компилятором и существующими сценариями данных, Save/Undo, карты и ресурсов.
 
-Предшествующий разбор — [разведка](../research/reviews/structura-ballast-2026-10-14.md).
+Предшествующий разбор — [разведка](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/reviews/structura-ballast-2026-10-14.md).
 Команды, снимок и результаты — [проверки](../../measurements/module-dependency-cleanup-2026-10-14.json).
 274 в каждом Debug/Release/ASan без ошибок и пропусков, один неизменный снимок:
 219 пакетных и 55 offscreen-сценариев Save/Undo, ресурсов и карты.

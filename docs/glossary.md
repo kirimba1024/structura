@@ -1,20 +1,21 @@
-# Термины
+# От команды в интерфейсе к коду
 
-| Термин | Код | Надпись | Владелец |
+В названии файла или типа может сохраниться прежний термин. Например, библиотека **Structures** хранит записи через `FragmentLibrary`. Чтобы найти исходники, выполните `./dev map` с именем модуля.
+
+| В редакторе | Назначение | Основные типы | Модуль |
 |---|---|---|---|
-| Individual | IndividualSession / IndividualDraft | Individual | Shell (DataEditing/Composition) |
-| Самостоятельная структура | StructureWorkshop / WorldDocument | Structure | Shell, Document |
-| Фрагмент | FragmentLibrary | Fragments | WorldFiles |
-| Копии | StampPlacement / PlacementSession | Duplicate | Editing |
-| Предпросмотр | EditProposal / PreviewPresentation | Preview, Apply, Cancel | Document, Editing |
-| Верхняя карта | MapSession | Surface | Maps |
-| Точный срез | MapGeometry | Slice | Meshing |
-| Лучевая проекция | MapProjectionCache | Projection | Streaming |
-| Наклонный вид | MapViewRegion | Isometric | Meshing |
-| Типизированные данные | NBT / NBTDraftSession | Editor, Raw NBT | WorldModel, DataEditing |
-| Ошибки | IssueLog | Issues | Shell (порт Diagnostics) |
-| Приложение и окно | AppSession / ApplicationExit | Structura | Shell |
-| Документ в интерфейсе | DocumentSession / DocumentWorkspace | — | Shell |
-| Правки документа | WorldDocument / EditingSession | — | Document, Editing |
+| Structures | Открыть файл или вставить постройку | `StructureWorkshop`, `FragmentLibrary` | Workshop, WorldFiles |
+| Isolate | Открыть копию выделения отдельным документом | `StructureWorkshop`, `WorldDocument` | Workshop, Document |
+| Copy и Paste | Разместить копию или повторить вставку | `StampPlacement`, `PlacementSession` | Editing |
+| Preview, Apply, Cancel | Показать, принять или отменить предварительную правку | `EditProposal`, `PreviewPresentation` | Document, Editing |
+| Properties | Изменить поля NBT выбранного объекта | `NBTFieldSession`, `NBTRootSession` | DataEditing |
+| Шаблон объекта | Подготовить отдельный блок, предмет или сущность | `IndividualSession`, `IndividualInput` | DataEditing |
+| Surface | Рассмотреть местность сверху | `MapSession`, `MapFrame` | Maps, MapsCore |
+| Slice | Показать один слой | `MapGeometry` | MapsCore |
+| Projection | Найти первые видимые блоки вдоль лучей | `MapProjectionCache` | Streaming |
+| Isometric | Рассмотреть карту под углом | `MapViewRegion` | MapsCore |
+| Issues | Посмотреть сообщения об ошибках | `IssueLog` | Shell |
 
-Имена и владельцы относятся к текущему коду; Composition собирается target Shell.
+За окно отвечает `AppSession`, за открытый документ в интерфейсе — `DocumentSession` и `DocumentWorkspace`. Действиями в сцене управляет `EditingSession`. Принятые правки хранит `WorldDocument`.
+
+[Карта модулей](architecture.md) · [Сценарии редактора](product/README.md)

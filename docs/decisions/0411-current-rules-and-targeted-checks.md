@@ -1,7 +1,7 @@
 # 0411. Действующие правила и целевые проверки
 
 03.11.2026. Пользователь поручил выполнить применимые пункты обзора
-[cleanup-and-strength](../research/2026-11-03-claude-cleanup-and-strength.md).
+[cleanup-and-strength](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-11-03-claude-cleanup-and-strength.md).
 
 План хранит незакрытую очередь, UI-канон — действующие правила по темам.
 Причины остаются в решениях, приёмка — в компактных measurements и реестре.

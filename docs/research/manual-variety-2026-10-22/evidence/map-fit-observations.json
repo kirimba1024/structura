@@ -1,7 +1,0 @@
-[
-  {
-    "check" : "Fit local reports useful structure-scale evidence",
-    "detail" : "structure width 32, initial span 272.0, after Fit local 32.0, geometry Optional(Meshing.MapGeometry(bounds: WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 31, y: 11, z: 15)), projection: Meshing.MapProjection.top, mode: Meshing.MapMode.surface, plane: 0, step: 1, startsAtPlane: false))",
-    "passed" : true
-  }
-]

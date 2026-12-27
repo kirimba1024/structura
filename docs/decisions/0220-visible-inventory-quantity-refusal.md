@@ -14,7 +14,7 @@ UI26-02: offscreen-проверка 304×200 сохраняет `100`, `bad`, `�
 Живая доставка Enter/Esc остаётся в общей приёмке ввода.
 
 Снимок `2c110f5f5c02` прошёл
-[124 проверки Debug, PID 74752](../../build/dev/runs/20261026T144700.874255Z-7cc4e9/run.json).
+124 проверки Debug, PID 74752.
 Команда: `./dev test ResourceBrowserWorkflowTests ResourceSearchTests DataEditing InterfaceTests`.
-[23 проверки Release, PID 75086](../../build/dev/runs/20261026T144950.192560Z-7c2f5b/run.json)
+23 проверки Release, PID 75086
 на том же снимке проверяют обе компактные формы, границы/удаление и выбор слота.

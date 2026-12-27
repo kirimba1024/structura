@@ -1,7 +1,7 @@
 # 0356. Тип ресурса и устойчивый масштаб preview
 
 Принято 30.10.2026 для UI30-03/07/28/35. Приёмка сценариев —
-[живое ревью](../research/2026-10-30-workspace-review.md).
+[живое ревью](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-10-30-workspace-review.md).
 
 Прежняя галерея 12 ресурсов в
 [измерениях](../../measurements/floating-workspace-tools-2026-10-30.json)

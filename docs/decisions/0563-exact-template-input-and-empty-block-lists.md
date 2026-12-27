@@ -3,7 +3,7 @@
 Статус: исправлено и проверено 11.11.2026; 39 пакетных и 27 hosted Debug/ASan.
 
 11.11.2026. Закрываемые границы AUD11-05/40/42 из
-[аудита](../research/2026-10-26-code-readability.md): точность данных и лишняя
+[аудита](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-10-26-code-readability.md): точность данных и лишняя
 подготовка Fields. Применяются действующие [0437](0437-exact-nbt-text.md) и
 [0250](0250-exact-geometry-and-conversion-contracts.md).
 

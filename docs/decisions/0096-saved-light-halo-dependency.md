@@ -13,4 +13,4 @@ WorldDocument сравнивает флаги до и после команды 
 DocumentLightingCacheTests сравнивает геометрию всех 25 колонок, ключи, affected,
 Undo/Redo и повторную правку. Это исправление точности изображения; ускорение
 первого Apply не заявляется.
-[Воспроизведение](../research/structura-performance-and-code-quality-2026-10-16.md).
+[Воспроизведение](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-performance-and-code-quality-2026-10-16.md).

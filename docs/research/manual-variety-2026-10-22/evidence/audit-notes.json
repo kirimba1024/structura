@@ -1,4 +1,0 @@
-{
-  "note": "Supplement adds three scenarios; its retry_reason field was inherited from the main runner and does not describe a repeated baseline suite. Initial byte-array comparison was a verifier representation mismatch, not product loss.",
-  "scope": "Findings refer to the preserved source snapshot, not later changes in the shared checkout."
-}

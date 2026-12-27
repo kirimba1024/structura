@@ -25,9 +25,9 @@ Isolate → CPU-карта → возврат и отдельно 40 Open A/B + 
 маленький offscreen-маршрут их не заменяет.
 
 Снимок `9d54aa5d57b7`: по 63 проверки
-[Debug](../../build/dev/runs/20261026T185922.320437Z-be7156/run.json)/[Release](../../build/dev/runs/20261026T190143.829428Z-0e9a84/run.json),
-затем отдельные процессы [Isolate](../../build/dev/runs/20261026T190458.393883Z-5a6628/run.json)
-и [Open A/B/Cancel](../../build/dev/runs/20261026T190551.963003Z-144567/run.json) прошли.
+Debug/Release,
+затем отдельные процессы Isolate
+и Open A/B/Cancel прошли.
 [Данные](../../measurements/memory-lifecycle-2026-10-26.json),
 [исходники, команды, PID и логи — сырой материал снят с хранения](0343-compact-development-history.md).
 Пилотный отказ полной готовности приостановленного terrain сохранён; проверка

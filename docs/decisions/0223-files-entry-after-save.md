@@ -13,9 +13,9 @@ receipts и предупреждение; текст списка содержи
 системного буфера после нажатия Copy list остаются в общей приёмке ввода.
 
 Снимок `9c1bbdef9440` прошёл
-[130 проверок Debug, PID 79271](../../build/dev/runs/20261026T151858.149900Z-366931/run.json).
+130 проверок Debug, PID 79271.
 Команда: `./dev test opening editing save NavigationRegressionTests ChangedFilesTests SaveRetryTests PlayerSaveRecoveryTests InterfaceTests/testSavedFilesEntryReachesTheSameListFromBothWorkspacesAfterPartialSave InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible`.
 Кадры: `build/dev/ui26-05-snapshots`.
-[15 проверок Release, PID 79601](../../build/dev/runs/20261026T152309.312217Z-d01dec/run.json)
+15 проверок Release, PID 79601
 прошли на том же снимке: ChangedFilesTests, SaveRetryTests, PlayerSaveRecoveryTests
 и две затронутые offscreen-проверки InterfaceTests.

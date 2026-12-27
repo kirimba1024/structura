@@ -1652,7 +1652,7 @@ axis=x. Volume и Plane используют и объясняют один кр
 [запуск команды](../../Modules/Features/Editing/Sources/EditingSession.swift#L1185),
 [точное равенство состояний](../../Modules/Engine/Voxel/Sources/SelectionTools.swift#L41),
 [ранее описанный предел](../proposals/ground-and-foliage.md),
-[действующие режимы](../product/selection-and-inspection.md#режимы-выбора-unify28).
+[действующие режимы](../product/selection-and-inspection.md#цель-и-область).
 
 ## 50 — Save player проверяет прежнюю DataVersion вместо записываемого заголовка
 

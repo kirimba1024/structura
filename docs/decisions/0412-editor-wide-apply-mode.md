@@ -1,6 +1,6 @@
 # 0412. Общий режим применения рядом с Save
 
-Выбор пользователя 03.11.2026 — [UI03-12 с цитатой](../research/2026-11-03-user-interface-feedback.md#ui03-12--общий-preview-рядом-с-save).
+Выбор пользователя 03.11.2026 — [UI03-12 с цитатой](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-11-03-user-interface-feedback.md#ui03-12--общий-preview-рядом-с-save).
 
 Preview/Immediate принадлежит WorkspacePreferences и разделяется редакторами
 мира, структуры, Isolate и части Jigsaw. Предпочтение сохраняется между запусками;

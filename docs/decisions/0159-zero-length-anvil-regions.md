@@ -11,7 +11,7 @@
 Непустые файлы длиной 1…8191 байт остаются ошибкой. Это изменение не разрешает
 угадывать содержимое повреждённого заголовка или затирать его при Save.
 
-Причина — [находка A в туре Claude](../research/claude-world-a-2026-10-22/source-report.md)
+Причина — [находка A в туре Claude](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/claude-world-a-2026-10-22/source-report.md)
 и воспроизведение на временных мирах. `EmptyAnvilRegionTests` проверяет чтение,
 отрицательные координаты, каталог, запись, внешний конфликт, сохранность соседей,
 Apply/Undo/Redo/Save и независимое typed NBT-чтение. `WholeWorldSearchTests`

@@ -2,7 +2,7 @@
 
 Статус: принято; AUD11-43/44 закрыты.
 
-11.11.2026. AUD11-43/44 из [аудита](../research/2026-10-26-code-readability.md):
+11.11.2026. AUD11-43/44 из [аудита](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-10-26-code-readability.md):
 явный маршрут чтения/записи и проверки модели без тестового хоста приложения.
 
 StructureFileFormat в существующем Formats задаёт шесть файловых вариантов.

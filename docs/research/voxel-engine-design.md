@@ -514,7 +514,7 @@ Structura сама читает Anvil и обязана учитывать ещ�
 Пользователь предложил исследовать полезные локальные карты, в том числе тепловые
 и боковые. Это вновь открывает обсуждение дополнительных видов; действующая
 реализация M = Surface и R32 остаётся прежней. Ни один слой ниже не объявлен
-внедрённым. UX-пути и мастерская структуры — в [исследовании опыта](editor-experience.md).
+внедрённым. UX-пути и мастерская структуры — в [исследовании опыта](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/editor-experience.md).
 
 **Рекомендация:** выбирать карту по вопросу, на который она помогает ответить.
 «Где поправить?» должно вести к конкретным блокам/объектам, preview и одному Undo.
@@ -868,8 +868,8 @@ nearest sample может потерять тонкий мост. Точный �
 | Fit world | Каталог покрытия и совместимый обзор | Dimension, overview recipe/resources, версии частей | Изменённые части и их 2D-родители |
 | Рамка, курсор, entities | Мировые координаты + transform viewport | Отдельное состояние overlay | Собственное изменение; не фон карты |
 
-Текущая семантика Caves в [MapSurfaceRaster](../../Modules/Engine/Meshing/Sources/MapSurfaceRaster.swift)
-и [MapProjectionRaster](../../Modules/Engine/Meshing/Sources/MapProjection.swift) связана с
+Текущая семантика Caves в [MapSurfaceRaster](../../Modules/Engine/MapsCore/Sources/MapSurfaceRaster.swift)
+и [MapProjectionRaster](../../Modules/Engine/MapsCore/Sources/MapProjection.swift) связана с
 плоскостью и поиском воздуха перед поверхностью. Это **не** граф всех пещер мира
 и не connected component вокруг игрока. Сохранять эту семантику при ускорении;
 другой способ выбирать этаж/полость — отдельное предложение по опыту.
@@ -1385,7 +1385,7 @@ fsync исправлено 02.10: EINTR повторяется, остальны
 Точки возврата к реализации: [MapLatencyTests](../../Modules/Shell/Tests/MapLatencyTests.swift),
 [MapCoverageTests](../../Modules/Shell/Tests/MapCoverageTests.swift),
 [MapContinuityTests](../../Modules/Shell/Tests/MapContinuityTests.swift),
-[PreviewReuseTests](../../Modules/Shell/Tests/PreviewReuseTests.swift),
+[PreviewReuseTests](../../Modules/Features/Analysis/Tests/PreviewReuseTests.swift),
 [ExactTerrainTopologyTests](../../Modules/Engine/Meshing/Tests/ExactTerrainTopologyTests.swift),
 [LightingRegressionTests](../../Modules/Shell/Tests/LightingRegressionTests.swift),
 [SaveTests](../../Modules/Shell/Tests/SaveTests.swift),

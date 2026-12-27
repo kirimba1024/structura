@@ -28,5 +28,5 @@
 `waterlogged=true`. Точный ID/имя имеют приоритет. Ввод сбрасывает ограничение
 вкладкой, сами вкладки остаются. NBT экземпляров принадлежит отдельному поиску мира.
 
-Проверки и незавершённые пункты — [общая обратная связь](../research/2026-11-03-user-interface-feedback.md)
+Проверки и незавершённые пункты — [общая обратная связь](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-11-03-user-interface-feedback.md)
 и [компактные результаты](../../measurements/user-feedback-2026-11-03.json).

@@ -16,6 +16,6 @@ A → B → A с поздними успехом и отказом B, прежн
 offscreen-панель 320×112. Остальные потребители M1 принимаются отдельно.
 
 Снимок `265fd0672340` прошёл
-[164 проверки Debug, PID 80620](../../build/dev/runs/20261026T153122.142077Z-6cac66/run.json)
-и [38 Release, PID 80999](../../build/dev/runs/20261026T153351.660477Z-9add2c/run.json).
+164 проверки Debug, PID 80620
+и 38 Release, PID 80999.
 Команды сохранены в отчётах; кадр — `build/dev/maint-m1-cursor-snapshots`.

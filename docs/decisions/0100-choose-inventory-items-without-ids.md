@@ -23,9 +23,4 @@
 После ревью — целевые проверки и неизменный снимок, Debug/Release, коммит.
 Окна и Computer Use не запускаются; живая работа мышью остаётся отдельной проверкой.
 
-Реализовано. На неизменном снимке `ea09e06ed20ed4f4` прошли по 127 пакетных
-проверок и 168 сценариев приложения без skips: [Debug](../../build/dev/runs/20261016T154846.694540Z-0acc43/run.json),
-[Release](../../build/dev/runs/20261016T155456.117299Z-9ea333/run.json).
-Offscreen проверены [предмет до Save](../../build/dev/inventory-choice-interface/inventory-chosen-item-before-save.png),
-[узкая панель](../../build/dev/inventory-choice-interface/inventory-choose-item-narrow.png)
-и [инвентарь игрока](../../build/dev/inventory-choice-interface/inventory-player-choose-item.png).
+Проверка снимка `ea09e06ed20ed4f4` в Debug и Release прошла без пропусков. В каждой конфигурации прошли тесты пакета (127) и приложения (168). Проверили предмет до сохранения, узкую панель и инвентарь игрока. Интерфейс проверяли без открытия окна.

@@ -1,8 +1,8 @@
 # Рабочая область по задачам
 
 23.10.2026. Предложение к обсуждению, не новый канон интерфейса. Основание —
-[ручной разбор кадров до и после правок](../research/structura-workspace-review-2026-10-23/README.md)
-и [разрывы сценариев S01–S14](../research/structura-scenario-audit-2026-10-23.md).
+[ручной разбор кадров до и после правок](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-workspace-review-2026-10-23/README.md)
+и [разрывы сценариев S01–S14](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-scenario-audit-2026-10-23.md).
 Очередь остаётся в [plan.md](../plan.md), существующие исправления сохраняют смысл.
 
 ## Основная проблема
@@ -188,7 +188,7 @@ Structure — самостоятельный документ. New, Open и Edit
 история и явный Save; временный ввод не создаёт коллекцию документов.
 Наличие идеи не означает отсутствия похожего механизма или разрешения реализации.
 Проверять текущий путь и расширять его только при подтверждённом разрыве задачи.
-Порядок работ — [plan.md](../plan.md); условия иерархии — [quality:Q2](../codex-plan-2026-10-11.md#qualityq2--иерархия-внимания--shell-pixelui-dataui-maps).
+Порядок работ — [plan.md](../plan.md); условия иерархии — [quality:Q2](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/codex-plan-2026-10-11.md#qualityq2--иерархия-внимания--shell-pixelui-dataui-maps).
 
 | ID | Задача и предлагаемое улучшение | Польза, граница и проверка |
 |---|---|---|

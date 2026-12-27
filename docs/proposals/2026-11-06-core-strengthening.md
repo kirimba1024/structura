@@ -111,7 +111,7 @@ plugin API и новая иерархия стратегий пока не ну�
 
 ### Старый совет легко принять за ещё не выполненную работу
 
-Обзор [манёвренного кода 03.11](../research/2026-11-03-claude-maneuverable-code.md)
+Обзор [манёвренного кода 03.11](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-11-03-claude-maneuverable-code.md)
 предлагал общий контекст команд. Сейчас
 [WorkspaceCommandContext](../../Modules/Shell/Sources/App/WorkspaceNavigation.swift)
 уже есть; [EditorCommand](../../Modules/Shell/Sources/App/EditorCommand.swift)
