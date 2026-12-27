@@ -1,6 +1,6 @@
 # 0368. История: просмотр операции и понятные Undo/Redo
 
-31.10.2026. Прямое уточнение пользователя к 0187; [слова и наблюдения](../research/2026-10-31-user-interface-feedback.md#история-выбор-просмотр-и-отмена).
+31.10.2026. Прямое уточнение пользователя к 0187; [слова и наблюдения](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-10-31-user-interface-feedback.md#история-выбор-просмотр-и-отмена).
 Выбор, индикаторы и Undo/Redo/Restore реализованы. Read-only просмотр и точечная
 обратная команда — [0374](0374-history-operation-inspection-and-inverse.md), целевой
 Debug и Release прошли в общей приёмке пунктов 1–6.

@@ -25,4 +25,4 @@ TerrainPacket владеет оценкой capacity всех удерживае
 и motions. TerrainCache добавляет цену своих записей и применяет прежние бюджеты
 к резидентам и ожидающей записи. Оценка payload/capacity не равна RSS процесса.
 
-Исходные находки и границы — [исследование](../research/structura-performance-and-code-quality-2026-10-16.md).
+Исходные находки и границы — [исследование](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-performance-and-code-quality-2026-10-16.md).

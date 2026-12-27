@@ -17,6 +17,6 @@ Offscreen проверяет настоящее поле и управляемы
 включая NBTTreeEditingTests, NBTFieldSessionTests, NBTEditingTests,
 NBTPreviewAcceptanceTests, ResourceBrowserWorkflowTests, ResourceSearchTests,
 DataEditing и InterfaceTests. Команды, PID и логи:
-[Debug, PID 64825](../../build/dev/runs/20261026T125155.496544Z-45b631/run.json),
-[Release, PID 65193](../../build/dev/runs/20261026T125511.570115Z-5cf806/run.json).
+Debug, PID 64825,
+Release, PID 65193.
 Принятие даёт один Undo; Save/reopen и Undo/Redo сохраняют Air, UUID и чужой long.

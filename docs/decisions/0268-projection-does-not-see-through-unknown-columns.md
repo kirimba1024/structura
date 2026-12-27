@@ -24,4 +24,4 @@ Raw raster с глубинами и unknownDepths остаётся внутри 
 текстуры, независимые первые лучи на отрицательных швах, вода и cache arrival),
 MapSlidingProjectionTests, MapPlaneRegressionTests, MapPlaneDeliveryTests,
 MapRasterCacheTests, MapNativeTextureTests, MapTextureUpdateTests, MapCoverageTests.
-Команды/снимки и статусы — в [карточке](../research/2026-10-28-map-projection-regression.md).
+Команды/снимки и статусы — в [карточке](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-10-28-map-projection-regression.md).

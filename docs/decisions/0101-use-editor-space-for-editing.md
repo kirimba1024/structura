@@ -19,9 +19,5 @@ Properties распределяет поля по доступной ширин�
 Окна не запускаются, пользовательские миры не меняются.
 
 Реализовано. Заголовок Properties / Inventory сокращён со 124 до 48 pt.
-На неизменном снимке `3138f9bfae5e9886` прошли по 63 пакетных проверки и
-153 сценария приложения без skips: [Debug](../../build/dev/runs/20261016T175921.464223Z-256621/run.json),
-[Release](../../build/dev/runs/20261016T180432.082215Z-9f27bf/run.json).
-Offscreen проверены [три колонки](../../build/dev/space-use-interface/inventory-chosen-item-before-save.png),
-[встроенная форма](../../build/dev/space-use-interface/individual-inventory-minimum.png)
-и [Properties](../../build/dev/space-use-interface/friendly-object-properties.png).
+
+Проверка снимка `3138f9bfae5e9886` в Debug и Release прошла без пропусков. В каждой конфигурации прошли тесты пакета (63) и приложения (153). Проверили три колонки, встроенную форму и панель Properties. Интерфейс проверяли без открытия окна.

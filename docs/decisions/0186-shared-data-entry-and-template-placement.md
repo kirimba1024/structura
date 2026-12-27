@@ -38,4 +38,4 @@ showsHeader меняет только оболочку, сессия полей 
 форма шаблона в 1040×480 и 1440×900, неверное количество и чужой long в NBT;
 удаление/отмена/Undo без записи файлов. Offscreen не заменяет живые нажатия.
 Финальные подписи и общий рендер: Debug владельцев 157 + адресный 1,
-Release 158; команды и снимки — в [ручном разборе](../research/structura-workspace-review-2026-10-23/README.md).
+Release 158; команды и снимки — в [ручном разборе](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-workspace-review-2026-10-23/README.md).

@@ -15,7 +15,7 @@ refreshSelectedEntity снимает выделение только после 
 Прежние перемещения и Undo/Redo проверяют EntityPlacementWorkflowTests.
 
 Снимок `d7af1c345c86` прошёл по 64 проверки:
-[Debug, PID 81954](../../build/dev/runs/20261026T154701.709004Z-8bd229/run.json),
-[Release, PID 82094](../../build/dev/runs/20261026T154830.800727Z-3292f5/run.json).
+Debug, PID 81954,
+Release, PID 82094.
 Команда: `./dev test editing EntityRefreshTests EntityPlacementWorkflowTests SceneEditingRegressionTests IsolatedStructureTests`
 с `--configuration Release` для второго прогона.

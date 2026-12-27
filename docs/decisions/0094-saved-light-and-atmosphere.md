@@ -47,7 +47,7 @@ Weather предлагает World / Clear / Rain / Thunder, Clouds отдель
 
 Проверки: SavedLightingDataTests, SavedLightingMeshTests, AtmosphereTests,
 LightingRegressionTests, AtmosphereRenderingTests и CacheTests. Offscreen не
-закрывает живую приёмку; [исследование](../research/atmosphere-and-saved-light-2026-10-16.md)
+закрывает живую приёмку; [исследование](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/atmosphere-and-saved-light-2026-10-16.md)
 содержит источники и границы измерений.
 
 31.10.2026. Preview сохраняет те же доверенные индексы lightmap, включая ноль;

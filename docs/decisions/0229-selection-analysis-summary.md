@@ -27,7 +27,7 @@ RSS и footprint прошли отдельно; GUI/materials/full batch SHA-256
 [архив — сырой материал снят с хранения](0343-compact-development-history.md) хранят команды, PID,
 исходники, хеши бинарников, логи и результаты.
 
-Неизменный снимок `d99cab1a03a2`: [Debug, PID 89983](../../build/dev/runs/20261026T172756.454382Z-d679d3/run.json)
-— 256 passed / 2 opt-in skipped; [Release, PID 91077](../../build/dev/runs/20261026T173030.981299Z-a91dc9/run.json)
+Неизменный снимок `d99cab1a03a2`: Debug, PID 89983
+— 256 passed / 2 opt-in skipped; Release, PID 91077
 — 258 passed. Включены Voxel, Analysis, Projection/ModelInspection, открытие,
 правка, Save, навигация, batch, владение отчётом и реальная offscreen Shape.

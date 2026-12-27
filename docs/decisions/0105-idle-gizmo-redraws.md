@@ -14,4 +14,4 @@
 AppKit не отражает needsDisplay у отсоединённого NSView: первоначальная попытка
 такой проверки исключена; рабочий probe считает вызовы setter, не его значение.
 
-Код: [PlacementGizmo](../../Modules/Features/Editing/Sources/PlacementGizmo.swift).
+Код: [PlacementGizmo](../../Modules/Features/Editing/Composition/PlacementGizmo.swift).

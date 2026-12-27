@@ -71,7 +71,7 @@ SDK предоставляет [FileHandle.readabilityHandler](https://developer
 [help и accessibility hint](https://developer.apple.com/documentation/SwiftUI/View/help%28_%3A%29-6oiyb).
 Для новых или неоднозначных действий [Apple рекомендует понятные подписи](https://developer.apple.com/design/human-interface-guidelines/buttons);
 наличие SF Symbol само по себе не делает действие узнаваемым.
-Списки без стрелок — явное пожелание из [MAP04-09](../research/2026-11-04-claude-maps-feedback.md#map04-09--уточнение-стрелки-и-все-выпадающие-списки--дословно),
+Списки без стрелок — явное пожелание из [MAP04-09](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-11-04-claude-maps-feedback.md#map04-09--уточнение-стрелки-и-все-выпадающие-списки--дословно),
 а PixelChoiceMenu уже использует NSPopUpButton. Возвращать стрелки или переписывать
 этот контрол по одному имени Pixel не требуется.
 

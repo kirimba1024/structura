@@ -22,9 +22,4 @@ Save и Undo. Затем неизменный снимок, наборы вла�
 одинаковый размер панели на 1040×480 и 1440×720. На fixture сундук занимает
 640×352 pt, Properties сущности — 512×374 pt.
 
-На неизменном снимке `d4781eee8f23d97e` прошли по 63 пакетных проверки и
-159 сценариев приложения без skips: [Debug](../../build/dev/runs/20261016T201257.786132Z-1224d0/run.json),
-[Release](../../build/dev/runs/20261016T201933.755221Z-705d57/run.json).
-[Сундук](../../build/dev/compact-editor-interface/inventory-chosen-item-before-save.png),
-[большое окно](../../build/dev/compact-editor-interface/inventory-compact-large-workspace.png),
-[Properties](../../build/dev/compact-editor-interface/friendly-object-properties.png).
+Проверка снимка `d4781eee8f23d97e` в Debug и Release прошла без пропусков. В каждой конфигурации прошли тесты пакета (63) и приложения (159). Проверили содержимое сундука, компоновку большого окна и панель Properties. Интерфейс проверяли без открытия окна.

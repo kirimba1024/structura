@@ -1,6 +1,6 @@
 # 0187. История и инспектор подготовленной правки
 
-G/H/J2 из [разбора мира A](../research/claude-world-a-2026-10-22/README.md):
+G/H/J2 из [разбора мира A](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/claude-world-a-2026-10-22/README.md):
 текущая строка истории скрывалась, операции теряли смысл, инспектор показывал
 исходные блоки при готовом preview, ручка рамки перекрывала Rotate.
 

@@ -1,5 +1,0 @@
-{
-  "tracked_build": [],
-  "historical_build_commits": [],
-  "ignore_rule": ".gitignore:8:build/\tbuild/dev/example-placeholder"
-}

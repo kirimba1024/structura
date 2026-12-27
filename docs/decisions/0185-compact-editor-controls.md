@@ -1,7 +1,7 @@
 # 0185. Компактные координаты и команды
 
 23.10.2026. Принято по прямому запросу пользователя после кадров
-[Individual, XYZ и действий](../research/structura-workspace-review-2026-10-23/README.md).
+[Individual, XYZ и действий](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-workspace-review-2026-10-23/README.md).
 
 Кнопка команды содержит иконку. Название, результат, область изменения, сочетание
 и причина отказа живут в подробной hover-подсказке и accessibility. Общий
@@ -53,4 +53,4 @@ Nearby/Whole world. Функциональная основа проверена
 Исходники приложения между этими прогонами неизменны; изменён только тест.
 Последующее уточнение чёткости и подписей: Debug владельцев 157/157 и адресная
 проверка двух имён 1/1; Release 158/158 на конечном снимке f7f06135.
-Команды, снимки и границы приёмки — в [разборе кадров](../research/structura-workspace-review-2026-10-23/README.md).
+Команды, снимки и границы приёмки — в [разборе кадров](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-workspace-review-2026-10-23/README.md).

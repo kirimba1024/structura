@@ -1,6 +1,6 @@
 # 0430. Явные данные и границы операций
 
-06.11.2026, первые локальные блоки [SEP06](../research/2026-11-06-concern-boundaries.md).
+06.11.2026, первые локальные блоки [SEP06](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-11-06-concern-boundaries.md).
 
 ResourceGuide сохраняет теги по виду ресурса. Общий поиск без фильтра видит их
 объединение; #tag с выбранным видом и BlockTraits читают свой реестр. Только
@@ -38,4 +38,4 @@ ResourceReferenceFailureTests. Результат и снимок — в ком�
 
 Итог: первые шесть пунктов реализованы; основной набор 69/69 Debug/Release,
 дополнение preview 16/16 и quick checks пройдены. Ограничение общего снимка
-и хеши неизменных файлов блока записаны в [SEP06](../research/2026-11-06-concern-boundaries.md).
+и хеши неизменных файлов блока записаны в [SEP06](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-11-06-concern-boundaries.md).

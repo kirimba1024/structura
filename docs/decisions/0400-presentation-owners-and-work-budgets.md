@@ -6,7 +6,7 @@
 курсор через обычное восстановление фокуса.
 
 02.11.2026. Пользователь выбрал все применимые PF/RL из
-[ревью Claude](../research/2026-11-02-claude-performance-and-rails.md).
+[ревью Claude](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-11-02-claude-performance-and-rails.md).
 Статус: принято; Debug 97, Release 98 и ASan 97 прошли без пропусков на одном
 неизменном снимке; quick и 195 тестов инструментов прошли. [Команды/PID/SHA и замеры](../../measurements/presentation-rails-2026-11-02.json).
 

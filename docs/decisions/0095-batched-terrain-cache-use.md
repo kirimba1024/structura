@@ -14,4 +14,4 @@ TerrainCache.flush дренирует остаток через существу
 Формат payload, journal_mode=DELETE, synchronous=NORMAL и бюджеты сохранены.
 Новых очередей и WAL нет. Проверки — TerrainDiskRecencyTests, включая вытеснение,
 rollback, повтор, ограничение пачки и flush через TerrainCache.
-[Измерения и границы](../research/structura-performance-and-code-quality-2026-10-16.md).
+[Измерения и границы](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-performance-and-code-quality-2026-10-16.md).

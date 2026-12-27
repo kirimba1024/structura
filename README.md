@@ -1,29 +1,20 @@
 # Structura
 
-**[Скачать Structura для Mac (ZIP)](https://github.com/kirimba1024/structura/releases/latest/download/Structura-macOS-arm64.zip)** · Apple Silicon · macOS 15+
+**[Скачать Structura для Mac (ZIP)](https://github.com/kirimba1024/structura/releases/latest/download/Structura-macOS-arm64.zip)** · Apple Silicon · macOS 15+ · [Первый запуск](docs/guide/launch.md)
 
-Structura — редактор миров и построек Minecraft Java. Понадобится установленная игра. Xcode и Python не нужны.
+Structura — редактор миров и построек Minecraft Java. Выделите постройку прямо в 3D, перенесите её на другой берег или сохраните в отдельный файл.
 
-## Как открыть мир
+![В Structura выделена мельница у моста. Стрелки в рамке позволяют двигать её по трём осям.](docs/guide/images/windmill.jpg)
 
-1. Распакуйте ZIP, перенесите `Structura.app` в «Программы» и откройте приложение. У сборки локальная подпись без нотариализации Apple. [macOS может заблокировать первый запуск](https://support.apple.com/ru-ru/102445).
-2. Structura ищет Minecraft Java автоматически. Чтобы выбрать версию вручную, откройте **Resources → Choose Minecraft client…** и укажите файл `.jar` из папки `versions`. Для полного набора моделей выберите `1.21.1/1.21.1.jar`.
-3. Нажмите **⌘O** или выберите **File → Open world…**. В `saves` выберите папку мира или его файл `level.dat`. Нажмите **M**, чтобы открыть карту.
+**[Скачать мельницу со снимка](docs/guide/windmill.nbt?raw=true)** · 1 388 блоков · 39 КиБ
 
-Чтобы найти `versions` и `saves`, в окне выбора файла нажмите **⇧⌘G** и вставьте `~/Library/Application Support/minecraft/`.
+Откройте `windmill.nbt` через **File → Open structure…** и попробуйте [перекрасить крышу](docs/guide/editing.md#заменить-блоки-крыши). Отменить правку можно через **⌘Z**. Свой мир для этого не нужен.
 
-Сохранение изменений мира поддерживается для Java 1.18–1.21.1. Перед правкой сделайте резервную копию мира.
+<a href="docs/guide/maps.md"><img src="docs/guide/images/isometric.jpg" width="49%" alt="Изометрическая карта деревни, реки и моста"></a>
+<a href="docs/guide/editing.md"><img src="docs/guide/images/paint.jpg" width="49%" alt="Палитра блоков и настройки кисти рядом с мельницей"></a>
 
-## Документация
+[На карте](docs/guide/maps.md) выберите место двойным щелчком. [В редакторе](docs/guide/editing.md) примерьте постройку, поверните её и проверьте результат перед **Apply**.
 
-- [Как пользоваться](docs/guide/README.md).
-- [Поведение](docs/product/README.md), [архитектура](docs/architecture.md).
-- [Разработка](docs/dev.md), [интерфейс](docs/ui.md).
-- [Очередь](docs/plan.md), [индекс решений](docs/decisions/README.md).
+Для текстур и моделей нужна установленная Minecraft Java. Можно сохранять изменения в мирах **Java 1.18–1.21.1**. Перед первой правкой сделайте копию мира.
 
-## Запуск из исходников
-
-Откройте `Structura.command` для сборки и запуска. Отдельно собрать проект можно через `./dev build`, запустить проверки — через `./dev test` и `./dev check --quick`.
-
-Приложение не зависит от Python-библиотек сообщества. Локальные structura-core и
-structura-render находятся отдельно в соседней `../structura-py/`, каждый со своей Git-историей.
+[Руководство](docs/guide/README.md) · [Поиск предметов](docs/guide/search.md) · [Форматы и экспорт](docs/guide/save.md) · [Сборка и разработка](docs/README.md)

@@ -14,4 +14,4 @@ kelp_plant, seagrass, обеих половин tall_seagrass и waterlogged-л�
 Команда Remove foliage показывает воду в точном Preview и принимает её одним Undo.
 На временном мире 117 растений из случая T1 проходят Apply, Save, Undo, Save,
 Redo, Save с независимым Python-чтением NBT и проверкой соседнего чанка/профиля.
-Кадры исходного дефекта сохранены в [третьем отчёте](../research/claude-world-a-deep-2026-10-22/README.md#третий-заход-r10r11).
+Кадры исходного дефекта сохранены в [третьем отчёте](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/claude-world-a-deep-2026-10-22/README.md#третий-заход-r10r11).

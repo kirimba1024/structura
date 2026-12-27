@@ -14,4 +14,4 @@ NBT-типы и посторонние поля объединяются пре�
 Проверки воспроизводят два ошибочных сопоставления до исправления, защищают
 дубликаты, смещение, ошибки позиции и native Save без изменения исходника.
 Release-замеры отдельно считают сопоставление, полный Save и пик RSS.
-[Исследование и границы](../research/structura-culling-and-entity-records-2026-10-24.md).
+[Исследование и границы](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/structura-culling-and-entity-records-2026-10-24.md).

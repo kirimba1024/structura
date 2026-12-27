@@ -22,4 +22,4 @@ replacePreview(_:accepting:) с явным NBT-снимком; nil очищае�
 ошибок компиляции в параллельно изменявшемся Meshing; сравнения времени до/после нет.
 
 Команды, PID, SHA и результат k2a — [общая компактная запись](../../measurements/preview-and-player-operations-2026-11-07.json).
-Границы — [K2a](../research/2026-10-26-code-readability.md#k2a); следующий отдельный блок — K3.
+Границы — [K2a](https://github.com/kirimba1024/structura/blob/v0.3.0/docs/research/2026-10-26-code-readability.md#k2a); следующий отдельный блок — K3.
