@@ -76,6 +76,32 @@ import simd
         XCTAssertNotNil(view.handle(at: handle.point))
     }
 
+    func testDraggingKeepsTheCapturedCornerAboveItsProjectedOutline() throws {
+        let view = view()
+        let handle = try XCTUnwrap(
+            view.handles.first { candidate in
+                candidate.grip.axes.count == 3 && view.handle(at: candidate.point)?.grip == candidate.grip
+            })
+        view.mouseDown(with: try event(.leftMouseDown, handle.point))
+        view.mouseUp(with: try event(.leftMouseUp, handle.point))
+        XCTAssertEqual(view.active, handle.grip)
+        let stationary = try cornerPixels()
+        XCTAssertTrue(stationary.allSatisfy { $0.alphaComponent > 0.9 })
+        view.mouseDown(with: try event(.leftMouseDown, handle.point))
+        XCTAssertTrue(view.isDragging)
+        XCTAssertEqual(try cornerPixels(), stationary)
+
+        func cornerPixels() throws -> [NSColor] {
+            let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            let x = Int(handle.point.x * CGFloat(bitmap.pixelsWide) / view.bounds.width)
+            let y = bitmap.pixelsHigh - Int(handle.point.y * CGFloat(bitmap.pixelsHigh) / view.bounds.height) - 1
+            return try (-2...2).flatMap { dy in
+                try (-2...2).map { dx in try XCTUnwrap(bitmap.colorAt(x: x + dx, y: y + dy)) }
+            }
+        }
+    }
+
     func testCornerKeysAndResizingShareTheDimensionsHeight() async {
         let document = WorldDocument(world: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)) { _ in nil }
         let editing = EditingSession(document: document, height: WorldHeight(minimum: 0, height: 256)) { _ in }

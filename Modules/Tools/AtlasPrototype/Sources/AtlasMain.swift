@@ -88,17 +88,7 @@ private struct AtlasOptions: Sendable {
             let task = Task {
                 await ProcessMemory.observing(every: .milliseconds(50)) { try await run(options) }
             }
-            signal(SIGTERM, SIG_IGN)
-            signal(SIGINT, SIG_IGN)
-            let term = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .global())
-            let interrupt = DispatchSource.makeSignalSource(signal: SIGINT, queue: .global())
-            term.setEventHandler { @Sendable in task.cancel() }
-            interrupt.setEventHandler { @Sendable in task.cancel() }
-            term.resume()
-            interrupt.resume()
-            let (result, memory) = await task.value
-            term.cancel()
-            interrupt.cancel()
+            let (result, memory) = await AtlasProcessSignals.wait(for: task)
             var after = rusage()
             getrusage(RUSAGE_SELF, &after)
             var report: [String: Any]

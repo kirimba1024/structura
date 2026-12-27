@@ -12,6 +12,16 @@ import Voxel
 import WorldModel
 import simd
 
+extension MTLRenderPipelineColorAttachmentDescriptor {
+    func enableSourceAlphaBlending(additive: Bool = false) {
+        isBlendingEnabled = true
+        sourceRGBBlendFactor = .sourceAlpha
+        destinationRGBBlendFactor = additive ? .one : .oneMinusSourceAlpha
+        sourceAlphaBlendFactor = .one
+        destinationAlphaBlendFactor = .oneMinusSourceAlpha
+    }
+}
+
 package struct IsolatedTerrain: @unchecked Sendable {
     fileprivate let geometry: [ColumnAddress: MetalRenderer.Geometry]
     package let byteCount: Int
@@ -360,11 +370,7 @@ package actor MetalRenderer: TerrainDestination {
             descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
             descriptor.depthAttachmentPixelFormat = .depth32Float
             if blend {
-                descriptor.colorAttachments[0].isBlendingEnabled = true
-                descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
-                descriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
-                descriptor.colorAttachments[0].sourceAlphaBlendFactor = .one
-                descriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+                descriptor.colorAttachments[0].enableSourceAlphaBlending()
             }
             return try device.makeRenderPipelineState(descriptor: descriptor)
         }
@@ -382,11 +388,7 @@ package actor MetalRenderer: TerrainDestination {
         selectionDescriptor.vertexFunction = library.makeFunction(name: "selectionVertex")
         selectionDescriptor.fragmentFunction = library.makeFunction(name: "selectionFragment")
         selectionDescriptor.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
-        selectionDescriptor.colorAttachments[0].isBlendingEnabled = true
-        selectionDescriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
-        selectionDescriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
-        selectionDescriptor.colorAttachments[0].sourceAlphaBlendFactor = .one
-        selectionDescriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+        selectionDescriptor.colorAttachments[0].enableSourceAlphaBlending()
         selectionPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.vertexFunction = library.makeFunction(name: "outlineVertex")
         outlinePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)

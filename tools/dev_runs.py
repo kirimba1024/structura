@@ -124,6 +124,14 @@ def resource_heavy(command):
     return name in {"xcodebuild", "swift", "swiftc"} or "--typecheck" in command or any(Path(value).name == "performance.py" for value in command)
 
 
+def file_sha256(path):
+    value = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            value.update(block)
+    return value.hexdigest()
+
+
 def source_snapshot(root):
     paths = {root / name for name in ("dev", "AGENTS.md", ".swift-format", ".clang-format")}
     for directory in (root / "Modules", root / "App", root / "tools", root / "Structura.xcodeproj", root / ".claude", root / ".agents"):

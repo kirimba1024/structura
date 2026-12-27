@@ -15,8 +15,10 @@ extension WorldDocument {
         return try await accept(prepared.edit, id: id)
     }
 
-    package func prepareEdit(_ edits: [RegionEdit], label: String, context: Set<ColumnAddress>? = nil) async throws -> DocumentEditPreparation {
-        try await preparation(edits, label: label, context: context)
+    package func prepareEdit(
+        _ edits: [RegionEdit], label: String, context: Set<ColumnAddress>? = nil, countClearedBlocks: Bool = false
+    ) async throws -> DocumentEditPreparation {
+        try await preparation(edits, label: label, context: context, countClearedBlocks: countClearedBlocks)
     }
 
     package func matches(_ prepared: PreparedDocumentEdit) -> Bool {
@@ -82,12 +84,13 @@ extension WorldDocument {
         var command = DocumentCommand(label: "Remove quarantined record", selection: record.selection(in: base), changedBlocks: 0, pages: [])
         command.quarantine = QuarantineChange(column: address, before: snapshot.quarantine[address], after: patch)
         return PreparedDocumentEdit(
-            document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources, capturedSources: [:], placedEntityID: nil)
+            document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources, capturedSources: [:], placedEntityID: nil,
+            clearedBlockCount: nil)
     }
 
-    private func preparation(_ edits: [RegionEdit], label: String, operation id: UUID? = nil, context: Set<ColumnAddress>? = nil) async throws
-        -> DocumentEditPreparation
-    {
+    private func preparation(
+        _ edits: [RegionEdit], label: String, operation id: UUID? = nil, context: Set<ColumnAddress>? = nil, countClearedBlocks: Bool = false
+    ) async throws -> DocumentEditPreparation {
         guard let selection = edits.last?.selection else { throw WorldError.invalid("Invalid edit request") }
         _ = try EditLimits.validate(edits)
         let changesBlocks = edits.contains(where: \.changesBlocks)
@@ -221,7 +224,7 @@ extension WorldDocument {
                 let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
                 return try EditPreparation.column(
                     source.column, view: snapshot, edits: edits, placements: placements, inputs: inputs, blockRegistry: registry,
-                    requiresVerifiedBlockData: requiresVerifiedBlockData, check: check)
+                    requiresVerifiedBlockData: requiresVerifiedBlockData, countClearedBlocks: countClearedBlocks, check: check)
             }
             results[address] = changed
         }
@@ -286,7 +289,8 @@ extension WorldDocument {
                         let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
                         return try EditPreparation.column(
                             source.column, view: snapshot, edits: combined, placements: combinedPlacements,
-                            inputs: combinedInputs, blockRegistry: registry, requiresVerifiedBlockData: requiresVerifiedBlockData, check: check)
+                            inputs: combinedInputs, blockRegistry: registry, requiresVerifiedBlockData: requiresVerifiedBlockData,
+                            countClearedBlocks: countClearedBlocks, check: check)
                     }
                     results[address] = changed
                 }
@@ -306,7 +310,7 @@ extension WorldDocument {
                             patch.sourceDependencies = (patch.sourceDependencies ?? []).union(corrections.dependencies)
                             return PageChange(address: page.address, before: page.before, after: patch)
                         }
-                        return PreparedColumnEdit(pages: tagged, entities: result.entities, count: result.count)
+                        return PreparedColumnEdit(pages: tagged, entities: result.entities, count: result.count, clearedBlocks: result.clearedBlocks)
                     }
                 }
             }
@@ -349,7 +353,8 @@ extension WorldDocument {
         }
         let prepared = PreparedDocumentEdit(
             document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources, capturedSources: capturedSources,
-            placedEntityID: placements.first(where: { !$0.isEmpty })?.first.flatMap(EntityIdentity.init))
+            placedEntityID: placements.first(where: { !$0.isEmpty })?.first.flatMap(EntityIdentity.init),
+            clearedBlockCount: countClearedBlocks ? ordered.reduce(0) { $0 + $1.clearedBlocks } : nil)
         guard context != nil else { return DocumentEditPreparation(edit: prepared, before: [:], after: [:]) }
         let result = try await previewColumns(for: prepared, originals: captured, snapshot: snapshot)
         try checkPreparation(id, revision: snapshot.revision)

@@ -94,7 +94,7 @@ struct MapCanvas: View {
                         .frame(width: hud.rect.width, height: hud.rect.height, alignment: .topLeading).position(x: hud.rect.midX, y: hud.rect.midY)
                         .zIndex(hud.selected ? 1 : 0)
                     }
-                    OrthographicCursorReadout(pointer: pointer, size: size) { cursorCoordinates(at: $0, size: size, region: region) }
+                    OrthographicCursorReadout(pointer: pointer, size: size) { cursorReadout(at: $0, size: size, region: region) }
                 }.frame(width: size.width, height: size.height, alignment: .topLeading)
             }.background {
                 if gpu, let frame = sourceFrame {
@@ -178,6 +178,16 @@ struct MapCanvas: View {
         return frame.exactPosition(x: unit.x, z: unit.y)
     }
 
+    func cursorReadout(at point: CGPoint, size: CGSize, region: MapViewRegion) -> String? {
+        if let position = cursorCoordinates(at: point, size: size, region: region) {
+            return "X \(position.x)  Y \(position.y)  Z \(position.z)"
+        }
+        guard projection.depthAxis != 1, MapInteraction.contains(point, size: size), let frame = presentedFrame, acceptsPicking(frame) else { return nil }
+        let rect = MapPresentation.rasterRect(for: frame, in: region, size: size)
+        if let unit = rasterCoordinates(at: point, in: rect), frame.hasCoverage(x: unit.x, z: unit.y) { return nil }
+        return "No map data here"
+    }
+
     private func visibleRegion(_ size: CGSize, camera: CameraPresentation, dragOffset: SIMD2<Double>) -> MapViewRegion {
         let base =
             session.maps.shown
@@ -247,10 +257,14 @@ struct MapCanvas: View {
 
     private func terrainCoordinates(at point: CGPoint, size: CGSize, region: MapViewRegion, frame: MapFrame) -> SIMD2<Double>? {
         let rect = MapPresentation.rasterRect(for: frame, in: region, size: size)
-        guard rect.contains(point) else { return nil }
-        let unit = SIMD2(Double((point.x - rect.minX) / rect.width), Double((point.y - rect.minY) / rect.height))
+        guard let unit = rasterCoordinates(at: point, in: rect) else { return nil }
         let texturePixelsPerCell = usesMetal ? Double(rect.width * displayScale) / Double(frame.width) : nil
         return frame.containsTerrain(x: unit.x, z: unit.y, texturePixelsPerCell: texturePixelsPerCell) ? unit : nil
+    }
+
+    private func rasterCoordinates(at point: CGPoint, in rect: CGRect) -> SIMD2<Double>? {
+        guard rect.contains(point) else { return nil }
+        return SIMD2(Double((point.x - rect.minX) / rect.width), Double((point.y - rect.minY) / rect.height))
     }
 
     private var selectedEntity: WorldEntity? { session.scenePlayer.selected == nil ? session.editing?.selectedEntity : session.scenePlayer.entity }
@@ -420,11 +434,11 @@ struct MapCanvas: View {
 private struct OrthographicCursorReadout: View {
     let pointer: MapCanvasPointer
     let size: CGSize
-    let positionAt: (CGPoint) -> BlockPosition?
+    let textAt: (CGPoint) -> String?
 
     var body: some View {
-        if let point = pointer.coordinatePoint, let position = positionAt(point), let rect = MapCursorReadout.rect(in: size) {
-            MapCursorReadout(text: "X \(position.x)  Y \(position.y)  Z \(position.z)", rect: rect)
+        if let point = pointer.coordinatePoint, let text = textAt(point), let rect = MapCursorReadout.rect(in: size) {
+            MapCursorReadout(text: text, rect: rect)
         }
     }
 }

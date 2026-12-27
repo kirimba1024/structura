@@ -68,12 +68,19 @@ package struct MapFrame: Sendable {
     package func occupiedHeight(around position: SIMD3<Double>, span: Double) -> WorldHeight? {
         heightProfile?.height(around: position, span: span, region: region) ?? occupiedHeight
     }
-    package func containsTerrain(x: Double, z: Double, texturePixelsPerCell: Double? = nil) -> Bool {
-        guard x.isFinite, z.isFinite, x >= 0, x < 1, z >= 0, z < 1, width > 0, height > 0 else { return false }
+    private func coveredCell(x: Double, z: Double) -> (column: Int, row: Int, index: Int)? {
+        guard x.isFinite, z.isFinite, x >= 0, x < 1, z >= 0, z < 1, width > 0, height > 0 else { return nil }
         let column = Int(x * Double(width))
         let row = Int(z * Double(height))
         let index = column + row * width
-        if let known, !known.indices.contains(index) || known[index] == 0 { return false }
+        if let known, !known.indices.contains(index) || known[index] == 0 { return nil }
+        return (column, row, index)
+    }
+    package func hasCoverage(x: Double, z: Double) -> Bool {
+        coveredCell(x: x, z: z) != nil
+    }
+    package func containsTerrain(x: Double, z: Double, texturePixelsPerCell: Double? = nil) -> Bool {
+        guard let (column, row, index) = coveredCell(x: x, z: z) else { return false }
         if let depths {
             guard depths.indices.contains(index), depths[index] >= 0 else { return false }
             if let geometry, depths[index] >= geometry.depth { return false }
@@ -88,14 +95,10 @@ package struct MapFrame: Sendable {
         return pixels.indices.contains(pixel) && pixels[pixel] != 0
     }
     package func exactPosition(x: Double, z: Double) -> BlockPosition? {
-        guard x.isFinite, z.isFinite, x >= 0, x < 1, z >= 0, z < 1,
-            !isApproximate, let geometry, geometry.step == 1, let depths
+        guard !isApproximate, let geometry, geometry.step == 1, let depths,
+            let (column, row, index) = coveredCell(x: x, z: z)
         else { return nil }
-        let column = Int(x * Double(width))
-        let row = Int(z * Double(height))
-        let index = column + row * width
         guard depths.indices.contains(index), depths[index] >= 0, depths[index] < geometry.depth else { return nil }
-        if let known, !known.indices.contains(index) || known[index] == 0 { return nil }
         return geometry.position(x: column, y: row, depth: Int(depths[index]))
     }
     package func terrainHeight(x: Double, z: Double) -> Int? {

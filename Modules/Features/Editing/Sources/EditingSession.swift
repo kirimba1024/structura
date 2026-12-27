@@ -64,6 +64,7 @@ package enum CopyIntent { case copy, move }
     package private(set) var previewDetail = ""
     package private(set) var previewFailure: String?
     package private(set) var presentedPreview: PreviewPresentation?
+    var placementReviewGeneration: UInt64?
     var entityMotion: EntityMotion?
     package func replacePreview(_ proposal: EditProposal?, accepting draft: NBTEditInput.Snapshot?, keepingEntityMotion: Bool = false) {
         replacementContext = nil
@@ -401,7 +402,8 @@ package enum CopyIntent { case copy, move }
             document: document, settings: preferences?.preview ?? PreviewSettings(), persist: { [weak preferences] in preferences?.preview = $0 })
         placement.hintChanged = { [weak self] in if self?.preview == nil { self?.updatePreviewGeometry() } }
         placement.targetRefined = { [weak self] point in
-            guard let self, self.presentedPreview?.awaitingSurface == true, let plan = self.preview?.placement,
+            guard let self, self.presentedPreview?.awaitingSurface == true, self.presentedPreview?.generation == self.previewGeneration,
+                let plan = self.preview?.placement,
                 (plan.isEntityOnly ? plan.position : plan.origin.vector) == point
             else { return }
             self.updatePreviewGeometry()
@@ -411,6 +413,15 @@ package enum CopyIntent { case copy, move }
     package var canCancel: Bool { gestureQueue.pending || !busy || operation != nil }
     package var selection: BlockSelection? { cornerA.map { BlockSelection($0, cornerB ?? $0) } }
     package var selectionRequest: SelectionRequest? { selectionModel.request }
+    package var structureTaskUnavailable: String? {
+        if busy || fileBusy { return "Wait for the current operation to finish" }
+        if preview != nil { return "Apply or cancel the current preview first" }
+        if selectedEntity != nil || selectedGroup != nil || selection == nil && virtualStructure == nil {
+            return "Select blocks or a region in this structure first"
+        }
+        return nil
+    }
+
     package var copyUnavailable: String? {
         if retired { return "This document is closed" }
         if busy || fileBusy { return "Wait for the current operation to finish" }
@@ -739,7 +750,7 @@ package enum CopyIntent { case copy, move }
         }
         guard canApplyPreview else { return }
         if placement.pendingCursor != nil, preview?.isPlacement == true {
-            confirmPlacement(immediately: true)
+            confirmPlacement(immediately: true, reviewCorrection: !brushModel.applyImmediately)
             return
         }
         guard submitPreview(immediately: true) else { return }
@@ -753,10 +764,10 @@ package enum CopyIntent { case copy, move }
         else { return false }
         if placement.pendingCursor != nil, preview.isPlacement {
             guard canApplyPreview, !busy, !placement.confirming else { return false }
-            confirmPlacement(immediately: immediately)
+            confirmPlacement(immediately: immediately, reviewCorrection: immediately && !brushModel.applyImmediately)
             return true
         }
-        if preview.isPlacement, placement.awaitingTarget || presentedPreview?.awaitingSurface == true { return false }
+        if preview.isPlacement, placementNeedsPreparation { return false }
         return submit(
             preview, immediately: immediately, preparation: previewGeneration, accepting: previewDataInput,
             replacementClearInside: isReplacementPreview ? replacementContext?.input.clearInside : nil)
@@ -856,6 +867,30 @@ package enum CopyIntent { case copy, move }
         }
         return presentedPreview?.edit
     }
+
+    private var placementNeedsPreparation: Bool {
+        if placement.awaitingTarget { return true }
+        if placementReviewGeneration == previewGeneration { return preparedEdit(generation: previewGeneration) == nil }
+        return presentedPreview?.generation == previewGeneration && presentedPreview?.awaitingSurface == true
+    }
+
+    package var scenePreviewFeedback: String? {
+        guard let preview else { return nil }
+        if preview.isPlacement, placement.pendingCursor != nil || placement.awaitingTarget {
+            return previewDetail.isEmpty ? "Checking placement surface…" : previewDetail
+        }
+        let edit = preparedEdit(generation: previewGeneration)
+        let clearance = edit?.clearedBlockCount.flatMap { count -> String? in
+            guard count > 0 else { return nil }
+            return count == 1 ? "Clears 1 block" : "Clears \(count.formatted()) blocks"
+        }
+        if preview.isPlacement, placementReviewGeneration == previewGeneration, previewFailure == nil {
+            guard let edit else { return "Position updated · Preparing preview…" }
+            guard edit.hasChanges else { return "Position updated · No changes to apply" }
+            return "Position updated · Review and Apply" + (clearance.map { " · " + $0 } ?? "")
+        }
+        return clearance
+    }
     private var replacementIsCurrent: Bool {
         guard let context = replacementContext, context.preview == previewHistoryID else { return true }
         return context.input == replacementInput && context.target == selectionRequest && context.revision == documentRevision
@@ -885,7 +920,7 @@ package enum CopyIntent { case copy, move }
             guard objectModel.dataInput.matches(previewDataInput) else { return false }
         }
         if placement.pendingCursor != nil, preview.isPlacement { return true }
-        if placement.awaitingTarget || presentedPreview?.awaitingSurface == true { return false }
+        if preview.isPlacement, placementNeedsPreparation { return false }
         guard previewFailure == nil else { return false }
         if case .quarantineRemoval = preview { return preparedEdit(generation: previewGeneration) != nil }
         return !previewHasNoChanges

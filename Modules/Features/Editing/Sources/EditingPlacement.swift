@@ -232,17 +232,26 @@ extension EditingSession {
         submit(.edit(edit, label: placement.stamp?.label ?? "Paste"), immediately: immediately)
     }
 
-    package func confirmPlacement(_ ray: BlockRay? = nil, immediately: Bool? = nil) {
+    package func confirmPlacement(_ ray: BlockRay? = nil, immediately: Bool? = nil, reviewCorrection: Bool = false) {
         placement.planeY = brushModel.planeY
         guard let plan = preview?.placement else { return }
         let immediate = immediately ?? brushModel.applyImmediately
+        let shownPosition =
+            presentedPreview?.generation == previewGeneration && presentedPreview?.awaitingSurface == true
+            ? presentedPreview?.proposal.placement?.position : nil
         placement.confirm(ray, anchor: placementAnchor, entityOnly: plan.isEntityOnly, dataVersion: worldDataVersion, predicting: placementBody != nil) {
             [weak self] point in
             guard let self else { return false }
             if plan.isEntityOnly { return moveEntityPreview(to: point) }
             return movePreview(to: BlockPosition(x: Int(point.x), y: Int(point.y), z: Int(point.z)))
         } accept: { [weak self] in
-            self?.acceptPlacement(immediately: immediate)
+            guard let self else { return }
+            if reviewCorrection, let position = preview?.placement?.position, position != shownPosition {
+                placement.freezePlacement()
+                placementReviewGeneration = previewGeneration
+                return
+            }
+            acceptPlacement(immediately: immediate)
         } failed: { [weak self] error in
             self?.placementTargetFailed(error)
         }

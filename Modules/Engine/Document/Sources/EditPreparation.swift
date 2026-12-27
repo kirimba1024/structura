@@ -7,10 +7,12 @@ package struct PreparedColumnEdit: Sendable {
     package let pages: [PageChange]
     package let entities: EntityChange?
     package let count: Int
-    package init(pages: [PageChange], entities: EntityChange?, count: Int) {
+    let clearedBlocks: Int
+    package init(pages: [PageChange], entities: EntityChange?, count: Int, clearedBlocks: Int = 0) {
         self.pages = pages
         self.entities = entities
         self.count = count
+        self.clearedBlocks = clearedBlocks
     }
 }
 
@@ -48,7 +50,8 @@ package enum EditPreparation {
 
     package static func column(
         _ source: ChunkColumn, view snapshot: DocumentView, edits: [RegionEdit], placements: [[NBT]], inputs: Inputs? = nil,
-        blockRegistry: JavaBlockRegistry.Schema? = nil, requiresVerifiedBlockData: Bool = true, check: @Sendable () throws -> Void = {}
+        blockRegistry: JavaBlockRegistry.Schema? = nil, requiresVerifiedBlockData: Bool = true, countClearedBlocks: Bool = false,
+        check: @Sendable () throws -> Void = {}
     ) throws -> PreparedColumnEdit {
         try check()
         let inputs = try inputs ?? Inputs(edits: edits, placements: placements, check: check)
@@ -98,6 +101,7 @@ package enum EditPreparation {
         }
         var pages: [PageChange] = []
         var count = 0
+        var clearedBlocks = 0
         let originalColumn = snapshot.column(source)
         let baseline = snapshot.baselines[address] ?? source
         for key in touched.sorted(by: { $0.y < $1.y }) {
@@ -112,6 +116,9 @@ package enum EditPreparation {
             let metadataChanged = (before?.addedObjects ?? []) != (after.addedObjects ?? []) || (before?.removedObjects ?? []) != after.removedObjects
             guard changed > 0 || metadataChanged else { continue }
             count += max(changed, metadataChanged ? 1 : 0)
+            if countClearedBlocks, let differences, let original {
+                clearedBlocks += clearedBlockCount(in: differences, changed: changed, before: original, after: after.page)
+            }
             pages.append(PageChange(address: key, before: before, after: after))
         }
         let changesEntities =
@@ -119,7 +126,7 @@ package enum EditPreparation {
             || edits.contains {
                 $0.entityReplacement != nil || $0.entityPatch != nil || !$0.entityPatches.isEmpty || $0.removeEntities || $0.removeCreatures || $0.removeItems
             }
-        guard changesEntities else { return PreparedColumnEdit(pages: pages, entities: nil, count: count) }
+        guard changesEntities else { return PreparedColumnEdit(pages: pages, entities: nil, count: count, clearedBlocks: clearedBlocks) }
         let originalRoots = try EntityTree.roots(originalColumn.entities)
         var roots = originalRoots
         for (i, edit) in edits.enumerated() {
@@ -185,6 +192,29 @@ package enum EditPreparation {
             count += max(1, abs(originalColumn.entities.count - afterEntities.count))
             entityChange = EntityChange(column: address, before: snapshot.entities[address], after: afterEntities)
         }
-        return PreparedColumnEdit(pages: pages, entities: entityChange, count: count)
+        return PreparedColumnEdit(pages: pages, entities: entityChange, count: count, clearedBlocks: clearedBlocks)
+    }
+
+    private static func clearedBlockCount(in differences: Data, changed: Int, before: SectionPage, after: SectionPage) -> Int {
+        let beforeIndices = before.indices
+        let afterIndices = after.indices
+        if let old = beforeIndices.uniformValue, let new = afterIndices.uniformValue {
+            let previous = before.palette[Int(old)]
+            return after.palette[Int(new)].isAir && !previous.isAir && !previous.isOmitted ? changed : 0
+        }
+        let air = after.palette.map(\.isAir)
+        guard air.contains(true) else { return 0 }
+        let occupied = before.palette.map { !$0.isAir && !$0.isOmitted }
+        guard occupied.contains(true) else { return 0 }
+        var count = 0
+        for (offset, mask) in differences.enumerated() where mask != 0 {
+            var remaining = mask
+            while remaining != 0 {
+                let index = offset * 8 + remaining.trailingZeroBitCount
+                remaining &= remaining - 1
+                if air[Int(afterIndices[index])], occupied[Int(beforeIndices[index])] { count += 1 }
+            }
+        }
+        return count
     }
 }

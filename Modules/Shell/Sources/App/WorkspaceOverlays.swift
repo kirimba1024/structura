@@ -70,8 +70,13 @@ struct WorkspaceSceneControls: View {
                     )
                     .allowsHitTesting(!session.isFlying)
                 }
-                if let message = session.framingMessage {
-                    Text(message).font(Appearance.note).padding(6).background(Appearance.paper)
+                let previewFeedback = editing.scenePreviewFeedback
+                let framingMessage = session.framingMessage
+                if previewFeedback != nil || framingMessage != nil {
+                    VStack(spacing: 2) {
+                        if let framingMessage { Text(framingMessage) }
+                        if let previewFeedback { Text(previewFeedback) }
+                    }.font(Appearance.note).lineLimit(2).padding(6).background(Appearance.paper)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                         .padding(.leading, session.scenePanelWidth + 8).padding(.trailing, 8).padding(.bottom, 44)
                         .allowsHitTesting(false)

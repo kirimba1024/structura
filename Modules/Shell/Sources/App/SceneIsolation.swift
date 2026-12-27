@@ -111,11 +111,4 @@ extension DocumentSession {
         scenePlayer.clear()
         editing.selectDocument()
     }
-
-    func leaveIsolatedWorkspaceForMainMode() -> DocumentSession? {
-        guard canNavigateWorkspace else { return nil }
-        if workshop.isJigsawRoom { return workshop.returnToDocument() }
-        guard canChangeEditorMode, isIsolatedWorkspace, workshop.activeEditor === self else { return nil }
-        return workshop.returnToDocument()
-    }
 }

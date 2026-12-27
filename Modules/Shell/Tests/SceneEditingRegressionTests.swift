@@ -351,7 +351,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testPlacingTheSelectedCopyReturnsFromAPanelWithACursorGhost() async throws {
+    func testPlacingTheSelectedCopyReturnsFromAPanelWithTheStructureBrush() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -364,8 +364,9 @@ import XCTest
         room.openTools(.history)
         try await session.workshop.placeInDocument()
         XCTAssertTrue(session.showsScene)
-        XCTAssertTrue(editing.placement.followsCursor)
-        XCTAssertEqual(editing.preview?.placement?.clipboard.size, fixture.value.size)
+        XCTAssertTrue(editing.canPaintStructure)
+        XCTAssertEqual(editing.paintClipboard?.size, fixture.value.size)
+        XCTAssertNil(editing.preview)
         await session.shutdown()
     }
 
@@ -640,9 +641,10 @@ import XCTest
         XCTAssertTrue(session.showsScene)
         XCTAssertFalse(session.workshop.active)
         XCTAssertNotNil(session.workshop.editor?.editing)
-        XCTAssertTrue(editing.placement.followsCursor)
-        XCTAssertEqual(editing.preview?.placement?.clipboard.size, fixture.value.size)
-        XCTAssertEqual(editing.clipboardAnchor, BlockPosition(x: fixture.value.size.x / 2, y: 0, z: fixture.value.size.z / 2))
+        XCTAssertTrue(editing.canPaintStructure)
+        XCTAssertEqual(editing.paintClipboard?.size, fixture.value.size)
+        XCTAssertNil(editing.preview)
+        XCTAssertEqual(editing.placementAnchor, BlockPosition(x: fixture.value.size.x / 2, y: 0, z: fixture.value.size.z / 2))
         await session.shutdown()
     }
 

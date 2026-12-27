@@ -5,6 +5,8 @@ import Voxel
 import WorldModel
 import XCTest
 
+@testable import Shell
+
 @MainActor final class CursorFollowTests: XCTestCase {
     func testHeldReadPublishesFreshTemporaryPosesAndThenTheExactHeight() async throws {
         let began = expectation(description: "Surface held")
@@ -35,35 +37,48 @@ import XCTest
         await fixture.finish()
     }
 
-    func testApplyResolvesTheSavedRayEvenWhenPreviewModeWasChosen() async throws {
-        let began = expectation(description: "Apply surface held")
-        let gate = BrushPathReadGate(began)
-        defer { Task { await gate.release() } }
-        let fixture = try CursorFollowFixture(gate: gate)
-        let editing = fixture.editing
-        await fixture.warm()
-        editing.setApplyImmediately(false)
-        editing.trackPlacement(fixture.ray(128))
-        await fulfillment(of: [began], timeout: 4)
-        editing.trackPlacement(fixture.ray(145))
-        editing.apply()
-        XCTAssertTrue(editing.placement.confirming)
-        editing.trackPlacement(fixture.ray(200))
-        let before = await editing.document.history()
-        XCTAssertTrue(before.entries.isEmpty)
-        await gate.release()
-        await editing.placement.waitForTracking()
-        await editing.waitForAction()
-        let history = await editing.document.history()
-        XCTAssertEqual(history.entries.count, 1)
-        let column = try await editing.document.column(.init(x: 9, z: 0))
-        XCTAssertEqual(column?.sections[0]?.state(2, 5, 0).name, "minecraft:stone")
-        XCTAssertEqual(column?.sections[0]?.state(2, 1, 0).name, "minecraft:air")
-        editing.undo()
-        await editing.waitForAction()
-        let undone = try await editing.document.column(.init(x: 9, z: 0))
-        XCTAssertEqual(undone?.sections[0]?.state(2, 5, 0).name, "minecraft:air")
-        await fixture.finish()
+    func testApplyAcceptsTheSameCellOrShowsTheCorrectedPoseForReview() async throws {
+        for floor in [0, 4] {
+            let began = expectation(description: "Apply surface held")
+            let gate = BrushPathReadGate(began)
+            defer { Task { await gate.release() } }
+            let fixture = try CursorFollowFixture(gate: gate, farFloor: floor)
+            let editing = fixture.editing
+            await fixture.warm()
+            editing.trackPlacement(fixture.ray(128))
+            await fulfillment(of: [began], timeout: 4)
+            editing.trackPlacement(fixture.ray(145))
+            XCTAssertEqual(editing.presentedPreview?.proposal.placement?.origin, .init(x: 145, y: 1, z: 0))
+            XCTAssertTrue(EditorCommand.apply.hint(in: editing).contains("Checking surface"))
+            EditorCommand.apply.perform(in: editing)
+            XCTAssertTrue(editing.placement.confirming)
+            editing.trackPlacement(fixture.ray(200))
+            let before = await editing.document.history()
+            XCTAssertTrue(before.entries.isEmpty)
+            await gate.release()
+            await editing.placement.waitForTracking()
+            await editing.previewWork.wait()
+            await editing.waitForAction()
+            if floor > 0 {
+                let unaccepted = await editing.document.history()
+                XCTAssertTrue(unaccepted.entries.isEmpty)
+                XCTAssertFalse(editing.placement.followsCursor)
+                XCTAssertEqual(editing.presentedPreview?.proposal.placement?.origin, .init(x: 145, y: 5, z: 0))
+                XCTAssertTrue(editing.scenePreviewFeedback?.contains("Review and Apply") == true)
+                XCTAssertTrue(editing.canApplyPreview)
+                EditorCommand.apply.perform(in: editing)
+                await editing.waitForAction()
+            }
+            let history = await editing.document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            let column = try await editing.document.column(.init(x: 9, z: 0))
+            XCTAssertEqual(column?.sections[0]?.state(2, floor + 1, 0).name, "minecraft:stone")
+            editing.undo()
+            await editing.waitForAction()
+            let undone = try await editing.document.column(.init(x: 9, z: 0))
+            XCTAssertEqual(undone?.sections[0]?.state(2, floor + 1, 0).name, "minecraft:air")
+            await fixture.finish()
+        }
     }
 
     func testAnExplicitClickKeepsItsRayDespiteLaterPointerMotion() async throws {

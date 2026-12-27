@@ -8,6 +8,7 @@ package struct PreparedDocumentEdit: Sendable {
     let sources: [ColumnAddress: Data]
     let capturedSources: [ColumnAddress: Data]
     let placedEntityID: EntityIdentity?
+    package let clearedBlockCount: Int?
     package var identifier: UUID? { command.identifier }
     package var blockChangeCount: Int? { command.countsBlocks ? command.changedBlocks : nil }
     package var hasChanges: Bool { command.changedBlocks > 0 || command.quarantine != nil }

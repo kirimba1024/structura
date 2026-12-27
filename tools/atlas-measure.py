@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 
+from dev_runs import file_sha256
 from package_targets import ROOT, read_targets
 
 
@@ -16,14 +17,6 @@ def save(path, value):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
     temporary.replace(path)
-
-
-def digest(path):
-    value = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            value.update(block)
-    return value.hexdigest()
 
 
 def inputs(world):
@@ -36,7 +29,7 @@ def inputs(world):
         for name in files:
             path = Path(parent) / name
             before = path.stat()
-            value = digest(path)
+            value = file_sha256(path)
             after = path.stat()
             if (before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino):
                 raise ValueError(f"Source changed while hashing: {path}")
@@ -71,7 +64,7 @@ def source_snapshot():
     for target in reached:
         base = ROOT / "Modules" / targets[target]["path"]
         paths.update(path for path in base.rglob("*") if path.is_file() and not {".build", ".swiftpm"}.intersection(path.parts))
-    values = [{"path": str(path.relative_to(ROOT)), "sha256": digest(path)} for path in sorted(paths)]
+    values = [{"path": str(path.relative_to(ROOT)), "sha256": file_sha256(path)} for path in sorted(paths)]
     return {"sha256": hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest(),
             "targets": sorted(reached), "files": values}
 
@@ -94,7 +87,7 @@ def main():
     output.mkdir(parents=True)
     metadata = {"status": "preparing", "pid": os.getpid(), "command": [sys.executable] + sys.argv,
                 "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                "binary": str(binary), "binary_sha256": digest(binary), "source_snapshot": source_snapshot(),
+                "binary": str(binary), "binary_sha256": file_sha256(binary), "source_snapshot": source_snapshot(),
                 "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 "cache_condition": "Fresh or reused application tile cache as named. OS file cache is prewarmed by source integrity hashing; no claim of physical disk cold performance.",
                 "scope": "Descriptive independent-process measurements, not a statistical speedup comparison or input-to-present benchmark.", "runs": []}
@@ -190,7 +183,7 @@ def main():
     metadata["source_world_unchanged"] = before["files"] == after["files"]
     metadata["integrity_after_seconds"] = after["wall_seconds"]
     metadata["sources_unchanged"] = metadata["source_snapshot"] == source_snapshot()
-    metadata["binary_unchanged"] = metadata["binary_sha256"] == digest(binary)
+    metadata["binary_unchanged"] = metadata["binary_sha256"] == file_sha256(binary)
     if metadata["status"] != "cancelled":
         metadata["status"] = "completed" if all(item["status"] == "completed" for item in metadata["runs"]) and len(metadata["runs"]) == len(args.cases) else "failed"
     if not all(metadata[key] for key in ["source_world_unchanged", "sources_unchanged", "binary_unchanged"]):

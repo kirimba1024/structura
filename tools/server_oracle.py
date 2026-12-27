@@ -16,7 +16,7 @@ import time
 import uuid
 import zipfile
 
-from dev_runs import interrupt, require_storage_budget, run_steps, write_json
+from dev_runs import file_sha256, interrupt, require_storage_budget, run_steps, write_json
 import server_sequence
 import server_semantics
 import server_plants
@@ -42,14 +42,6 @@ OFFLINE_WARNINGS = ["SERVER IS RUNNING IN OFFLINE/INSECURE MODE", "The server wi
                     "While this makes the game possible to play without internet access", 'To change this, set "online-mode" to "true"']
 
 
-def digest(file):
-    value = hashlib.sha256()
-    with file.open("rb") as source:
-        for block in iter(lambda: source.read(1 << 20), b""):
-            value.update(block)
-    return value.hexdigest()
-
-
 def inventory(directory, limit=64 << 20):
     result = {}
     total = 0
@@ -64,7 +56,7 @@ def inventory(directory, limit=64 << 20):
             total += file.stat().st_size
             if total > limit or len(result) >= 10000:
                 raise ValueError("Oracle input exceeds its file or byte limit")
-            result[str(file.relative_to(directory))] = digest(file)
+            result[str(file.relative_to(directory))] = file_sha256(file)
     return result
 
 
@@ -472,9 +464,9 @@ def execute(args):
         (ROOT / "build/minecraft-runtime" / args.version).mkdir(parents=True, exist_ok=True)
     command = server_command(args)
     report = {"status": "running", "action": args.action, "source_world": str(source) if source else None,
-              "source_inventory": original, "eula_sha256": digest(args.eula_file), "version": args.version, "dimension": args.dimension}
-    runtime_digest = {"server_sha256": digest(args.server_jar)} if args.server_jar else {
-        "installed_client_sha256": digest(args.installed_client / (args.version + ".jar"))}
+              "source_inventory": original, "eula_sha256": file_sha256(args.eula_file), "version": args.version, "dimension": args.dimension}
+    runtime_digest = {"server_sha256": file_sha256(args.server_jar)} if args.server_jar else {
+        "installed_client_sha256": file_sha256(args.installed_client / (args.version + ".jar"))}
     report.update(runtime_digest)
     write_json(directory / "oracle.json", report)
     report["storage"] = storage

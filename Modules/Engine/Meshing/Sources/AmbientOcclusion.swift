@@ -4,17 +4,11 @@ import RenderStyle
 import Voxel
 
 package enum AmbientOcclusion {
-    private static let samples: [[SIMD3<Int>]] = (0..<6).map { face in
-        let normal = SectionHalo.neighbors[face]
-        let axis = face / 2
-        let tangents = axis == 0 ? [1, 2] : axis == 1 ? [0, 2] : [0, 1]
-        let strides = SectionHalo.strides
-        return ModelGeometry.points(face, lo: .zero, hi: SIMD3(repeating: 1)).map { point in
-            let a = strides[tangents[0]] * (point[tangents[0]] == 0 ? -1 : 1)
-            let b = strides[tangents[1]] * (point[tangents[1]] == 0 ? -1 : 1)
-            return SIMD3(normal + a, normal + b, normal + a + b)
-        }
+    private static let samples = SectionHalo.cornerOffsets.enumerated().map { face, offsets in
+        let normal = SIMD3(repeating: SectionHalo.neighbors[face])
+        return offsets.map { normal &+ $0 }
     }
+
     package static func packed(face: Int, center: Int, halo: [UInt32], solid: [Bool], corners: SIMD4<UInt8> = SIMD4(0, 1, 2, 3)) -> UInt32 {
         guard face < 6 else { return 0 }
         var result: UInt32 = 0

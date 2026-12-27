@@ -95,6 +95,21 @@ package enum SelectionProjections {
         "terracotta": SIMD3(174, 112, 86), "metal": SIMD3(104, 112, 125), "light": SIMD3(244, 187, 68),
     ]
 
+    static func modelBounds(_ extent: (lower: SIMD3<Float>, upper: SIMD3<Float>), origin: BlockPosition) -> BlockSelection? {
+        guard
+            (0..<3).allSatisfy({
+                extent.lower[$0].isFinite && extent.upper[$0].isFinite
+                    && abs(extent.lower[$0]) <= Float(CoordinateLimits.horizontal.upperBound)
+                    && abs(extent.upper[$0]) <= Float(CoordinateLimits.horizontal.upperBound)
+            })
+        else { return nil }
+        let lower = SIMD3(Int(floor(extent.lower.x)), Int(floor(extent.lower.y)), Int(floor(extent.lower.z)))
+        let upper = SIMD3(Int(ceil(extent.upper.x)), Int(ceil(extent.upper.y)), Int(ceil(extent.upper.z)))
+        return BlockSelection(
+            BlockPosition(x: origin.x + lower.x, y: origin.y + lower.y, z: origin.z + lower.z),
+            BlockPosition(x: origin.x + max(lower.x, upper.x - 1), y: origin.y + max(lower.y, upper.y - 1), z: origin.z + max(lower.z, upper.z - 1)))
+    }
+
     package static func render(
         _ value: BlockClipboard, origin: BlockPosition, materials: MaterialLibrary?, coloring: ProjectionColoring, layers: ProjectionLayers,
         scope: ProjectionScope = .selection, volumes: ProjectionVolumes? = nil,
@@ -132,22 +147,8 @@ package enum SelectionProjections {
         let low = BlockPosition(x: origin.x - offset.x, y: origin.y - offset.y, z: origin.z - offset.z)
         var contentBounds = value.selection(at: origin)
         if let extent = mesh?.bounds {
-            guard
-                (0..<3).allSatisfy({
-                    extent.lower[$0].isFinite && extent.upper[$0].isFinite
-                        && abs(extent.lower[$0]) <= Float(CoordinateLimits.horizontal.upperBound)
-                        && abs(extent.upper[$0]) <= Float(CoordinateLimits.horizontal.upperBound)
-                })
-            else {
-                throw WorldError.invalid("The room contains invalid model bounds")
-            }
-            let first = SIMD3<Int>(Int(floor(extent.lower.x)), Int(floor(extent.lower.y)), Int(floor(extent.lower.z)))
-            let upper = SIMD3<Int>(Int(ceil(extent.upper.x)), Int(ceil(extent.upper.y)), Int(ceil(extent.upper.z)))
-            let last = SIMD3<Int>(max(first.x, upper.x - 1), max(first.y, upper.y - 1), max(first.z, upper.z - 1))
-            contentBounds = contentBounds.union(
-                BlockSelection(
-                    BlockPosition(x: origin.x + first.x, y: origin.y + first.y, z: origin.z + first.z),
-                    BlockPosition(x: origin.x + last.x, y: origin.y + last.y, z: origin.z + last.z)))
+            guard let model = modelBounds(extent, origin: origin) else { throw WorldError.invalid("The room contains invalid model bounds") }
+            contentBounds = contentBounds.union(model)
         }
         let layerBounds = BlockSelection(low, BlockPosition(x: low.x + size.x - 1, y: low.y + size.y - 1, z: low.z + size.z - 1))
         let bounds = contentBounds.union(layerBounds)

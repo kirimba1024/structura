@@ -35,7 +35,7 @@ import XCTest
 
         for applying in [true, false] {
             session.pasteClipboard()
-            await pin(fixture.ray(10.5), in: editing)
+            await fixture.pinStructure(fixture.ray(10.5), in: editing)
             editing.setPlacementCoordinate(.x, to: applying ? 12 : 16)
             await editing.previewWork.wait()
             let preview = editing.previewHistoryState
@@ -81,7 +81,7 @@ import XCTest
         session.setApplyImmediately(false)
         session.pasteClipboard()
         let ray = fixture.ray(10.5)
-        await pin(ray, in: editing)
+        await fixture.pinStructure(ray, in: editing)
         XCTAssertFalse(editing.placement.followsCursor)
         XCTAssertTrue(session.canManipulateScene)
         XCTAssertNil(editing.preview?.placement?.source)
@@ -118,7 +118,7 @@ import XCTest
         XCTAssertFalse(EditorCommand.apply.enabled(in: session))
         XCTAssertNotNil(editing.paintClipboard)
         let nextRay = fixture.ray(22.5)
-        await pin(nextRay, in: editing)
+        await fixture.pinStructure(nextRay, in: editing)
         XCTAssertFalse(editing.placement.followsCursor)
         let next = try XCTUnwrap(editing.preview?.placement)
         editing.apply()
@@ -169,7 +169,7 @@ import XCTest
             }
             let anchor = editing.placementAnchor
             let copied = try XCTUnwrap(editing.paintClipboard)
-            await pin(fixture.ray(12.5), in: editing)
+            await fixture.pinStructure(fixture.ray(12.5), in: editing)
             XCTAssertTrue(session.canManipulateScene, entry)
             editing.transformAxis = .y
             editing.transform(mirror: false)
@@ -212,7 +212,7 @@ import XCTest
             entities: [node], entityScope: .entity)
         session.setApplyImmediately(false)
         try session.placeCopy(value, blocks: false, creatures: true)
-        await pin(fixture.ray(10.125), in: editing)
+        await fixture.pinStructure(fixture.ray(10.125), in: editing)
         XCTAssertEqual(editing.preview?.placement?.position, SIMD3(10.125, 1, 2.5))
         let viewport = viewport(in: session)
         for axis in BlockAxis.allCases {
@@ -240,7 +240,7 @@ import XCTest
         XCTAssertNotEqual(EntityIdentity(first.data), EntityIdentity(node))
         XCTAssertNotEqual(EntityIdentity(try XCTUnwrap(first.data["Passengers"]?.items.first)), EntityIdentity(passenger))
         let nextRay = fixture.ray(22.125)
-        await pin(nextRay, in: editing)
+        await fixture.pinStructure(nextRay, in: editing)
         editing.apply()
         await editing.waitForAction()
         let secondColumn = try await editing.document.column(.init(x: 1, z: 0))
@@ -270,7 +270,7 @@ import XCTest
             entities: try EntityTree.translated(originals.map(\.data), by: SIMD3(-2, -1, -2), scope: .entity), entityScope: .entity)
         session.setApplyImmediately(false)
         try session.placeCopy(value, blocks: false, creatures: true)
-        await pin(fixture.ray(10.125), in: editing)
+        await fixture.pinStructure(fixture.ray(10.125), in: editing)
         XCTAssertNil(editing.preview?.displayedEntity)
         XCTAssertNil(session.entityTransform.pose(in: session))
         let viewport = viewport(in: session)
@@ -319,7 +319,7 @@ import XCTest
             entities: [node], entityScope: .entity)
         session.setApplyImmediately(false)
         try session.placeCopy(value, blocks: false, creatures: true)
-        await pin(fixture.ray(10.5), in: editing)
+        await fixture.pinStructure(fixture.ray(10.5), in: editing)
         session.entityTransform.turn(.x, quarters: 1, in: session)
         let turned = try XCTUnwrap(editing.preview?.displayedEntity)
         XCTAssertEqual(turned.data["Facing"], .byte(5))
@@ -337,15 +337,6 @@ import XCTest
         await session.shutdown()
     }
 
-    private func pin(_ ray: BlockRay, in editing: EditingSession) async {
-        XCTAssertTrue(editing.beginStructureStroke(ray))
-        editing.releaseStructureStroke(ray)
-        await editing.placement.waitForStamping()
-        await editing.previewWork.wait()
-        await editing.rotationWork.wait()
-        XCTAssertTrue(editing.preview?.isPlacement == true)
-    }
-
     private func viewport(in session: DocumentSession) -> MetalViewport {
         session.startSelecting()
         session.input.active = true
@@ -358,5 +349,16 @@ import XCTest
         viewport.updateGizmo(camera: CameraSnapshot(position: SIMD3(20, 15, -10), forward: SIMD3(-0.2, -0.3, 1), aspect: 4.0 / 3, inputAt: nil))
         XCTAssertFalse(viewport.gizmo.handles.isEmpty)
         return viewport
+    }
+}
+
+extension EditorFeedbackFixture {
+    func pinStructure(_ ray: BlockRay, in editing: EditingSession) async {
+        XCTAssertTrue(editing.beginStructureStroke(ray))
+        editing.releaseStructureStroke(ray)
+        await editing.placement.waitForStamping()
+        await editing.previewWork.wait()
+        await editing.rotationWork.wait()
+        XCTAssertTrue(editing.preview?.isPlacement == true)
     }
 }

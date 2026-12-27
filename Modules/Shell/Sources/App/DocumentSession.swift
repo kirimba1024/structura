@@ -187,7 +187,6 @@ struct TerrainRequestGate {
     let inspection = SceneInspection()
     let wiki = WikiSession()
     let environment = CameraEnvironment()
-    var hoverLabel: String { inspection.label }
     var hoverBlock: BlockPosition? { inspection.block }
     var entityShapes: EntityShapeCache? { workspace?.entityShapes }
     var hoverBox: OutlineBox? { inspection.outline }
@@ -1464,13 +1463,19 @@ struct TerrainRequestGate {
                     if framing.accepts(ticket) { framingMessage = nil }
                     return
                 }
-                let unavailable =
-                    target ? "No clear view of this target · Load the area or use Cut/Layer" : "Selection is enclosed · Isolate to inspect it clearly"
+                let missingTarget = isolation?.entity == nil && (captured[box.lower.column] == nil || captured[box.upper.column] == nil)
+                let unavailable: String =
+                    if !target {
+                        "Selection is enclosed · Isolate to inspect it clearly"
+                    } else if missingTarget {
+                        isLocalWorkspace ? "Target geometry is unavailable" : "Target terrain is unavailable · Check coverage in Map"
+                    } else {
+                        isLocalWorkspace ? "No clear view of this target" : "No clear view of this target · Try Slice in Map"
+                    }
                 guard let result else {
                     framingMessage = unavailable
                     return
                 }
-                let missingTarget = isolation?.entity == nil && (captured[box.lower.column] == nil || captured[box.upper.column] == nil)
                 if target, !result.cameraClear || result.visibleProbes == 0 || missingTarget {
                     framingMessage = unavailable
                     return

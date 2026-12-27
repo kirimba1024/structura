@@ -1,6 +1,7 @@
 import Document
 import Editing
 import Formats
+import TestSupport
 import Voxel
 import WorldModel
 import XCTest
@@ -8,6 +9,51 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PasteRepetitionWorkflowTests: XCTestCase {
+    func testReadyAirPasteReportsOnlyBlocksClearedByTheFinalResult() async throws {
+        let origin = BlockPosition(x: 5, y: 3, z: 6)
+        let stone = try BlockCatalog.resolve("stone")
+        let dirt = try BlockCatalog.resolve("dirt")
+        let columns = MeshColumnsFixture.columns(
+            Dictionary(uniqueKeysWithValues: (0..<5).map { (origin + SIMD3($0, 0, 0), $0 == 0 ? dirt : stone) }), around: origin)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/paste-clears")) { address in
+            columns[address].map { DocumentSource(column: $0, digest: Data([1])) }
+        }
+        let editing = EditingSession(document: document) { _ in }
+        editing.setApplyImmediately(false)
+        let copy = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(4, 1, 1), palette: [stone, .air], indices: [0, BlockClipboard.omitted, 1, 1], objects: [])
+        let plan = PlacementPlan(clipboard: copy, origin: origin).repeating(2, step: SIMD3(2, 0, 0))
+        editing.replacePreview(.placement(plan), accepting: nil)
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.scenePreviewFeedback, "Clears 2 blocks")
+        let before = try await document.readSelection(plan.extent)
+        XCTAssertEqual(before.state(.init(x: 3, y: 0, z: 0)), stone)
+
+        var filtered = plan
+        filtered.predicate = .name(dirt.name)
+        editing.replacePreview(.placement(filtered), accepting: nil)
+        XCTAssertNil(editing.scenePreviewFeedback)
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.presentedPreview?.edit?.clearedBlockCount, 0)
+        XCTAssertNil(editing.scenePreviewFeedback)
+        editing.cancel()
+
+        editing.replacePreview(.placement(plan), accepting: nil)
+        await editing.previewWork.wait()
+        editing.apply()
+        await editing.waitForAction()
+        XCTAssertNil(editing.scenePreviewFeedback)
+        let after = try await document.readSelection(plan.extent)
+        XCTAssertEqual((0..<6).map { after.state(.init(x: $0, y: 0, z: 0)) }, [stone, stone, stone, .air, .air, .air])
+        let history = await document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        let restored = try await document.readSelection(plan.extent)
+        XCTAssertTrue(restored.hasSameBlocks(as: before))
+        await editing.finish()
+    }
+
     func testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

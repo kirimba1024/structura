@@ -202,7 +202,7 @@ Undo возвращает объём и содержимое вместе.
 [commonUnavailable](../../Modules/Shell/Sources/App/WorkspaceInspector.swift#L435)
 и запрещены при Preview. Те же действия в
 [File](../../Modules/Shell/Sources/App/ApplicationMenu.swift#L158) и
-[Files](https://github.com/kirimba1024/structura/blob/9a144cb3d6cb4b19ce54f7bffb478a165cc263cb/Modules/Features/Editing/Composition/FilesWorkspace.swift)
+[Files](https://github.com/kirimba1024/structura/blob/877a662c6f36bce7d61caebb7655a493735379cd/Modules/Features/Editing/Composition/FilesWorkspace.swift)
 проверяют другой набор условий и допускают вызов при готовом Preview.
 [exportSelection/exportModel](../../Modules/Features/Editing/Sources/EditingFileOperations.swift#L84)
 читают виртуальную структуру либо исходное выделение документа; показанная
@@ -397,7 +397,7 @@ Visible/Play/Pause/Restart у сцены или выбранного эффек�
 попадает под запрет.
 
 Одновременно File → Review changes и
-[PendingNBTDraftsPanel](https://github.com/kirimba1024/structura/blob/9a144cb3d6cb4b19ce54f7bffb478a165cc263cb/Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift#L80)
+[PendingNBTDraftsPanel](https://github.com/kirimba1024/structura/blob/877a662c6f36bce7d61caebb7655a493735379cd/Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift#L80)
 работают с NBT-черновиками документа и профилями игроков. Общая
 [pendingChanges](../../Modules/Shell/Sources/App/WorkspaceChanges.swift#L70)
 уже учитывает изменённую копию предмета, но используется окном выхода как список
@@ -761,7 +761,7 @@ Properties принадлежат одному выбранному профил
 profile; общий Cancel обрабатывает объектный NBT или пространственный preview,
 [исключая черновик игрока](../../Modules/Shell/Sources/App/EditorCommand.swift#L238).
 В Review changes у объектных черновиков есть Discard, а
-[у строк игроков только Review](https://github.com/kirimba1024/structura/blob/9a144cb3d6cb4b19ce54f7bffb478a165cc263cb/Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift#L120).
+[у строк игроков только Review](https://github.com/kirimba1024/structura/blob/877a662c6f36bce7d61caebb7655a493735379cd/Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift#L120).
 
 Единственная команда отказа находится в другом месте —
 [Players → Discard drafts and reload](../../Modules/Features/DataEditing/Composition/PlayersPanel.swift#L80).
@@ -1376,7 +1376,7 @@ Protected space — подготовкой собственных данных �
 [Saved files](../../Modules/Shell/Sources/App/ApplicationMenu.swift#L156).
 Из левой полосы та же поверхность называется
 [Files и обещает файлы вместе с экспортами](../../Modules/Shell/Sources/App/WorkspaceToolDock.swift#L202).
-Внутри [FilesWorkspace](https://github.com/kirimba1024/structura/blob/9a144cb3d6cb4b19ce54f7bffb478a165cc263cb/Modules/Features/Editing/Composition/FilesWorkspace.swift)
+Внутри [FilesWorkspace](https://github.com/kirimba1024/structura/blob/877a662c6f36bce7d61caebb7655a493735379cd/Modules/Features/Editing/Composition/FilesWorkspace.swift)
 основной ряд содержит Structures, Export structure и Export 3D model;
 под ним находится список уже записанных файлов документа и профилей.
 

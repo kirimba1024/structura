@@ -15,7 +15,7 @@ import XCTest
     let allocations = PlacementBodyProbe()
     let reads = BrushPathPreviewCounter()
 
-    init(gate: BrushPathReadGate? = nil, unavailable: Set<ColumnAddress> = [], immediate: Bool = false) throws {
+    init(gate: BrushPathReadGate? = nil, unavailable: Set<ColumnAddress> = [], immediate: Bool = false, farFloor: Int = 4) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let allocations = allocations
         let reads = reads
@@ -31,7 +31,7 @@ import XCTest
             reads.record()
             if address.x >= 8, let gate { await gate.wait() }
             guard !unavailable.contains(address) else { return nil }
-            let floor = address.x >= 8 ? 4 : 0
+            let floor = address.x >= 8 ? farFloor : 0
             var indices = [UInt16](repeating: 0, count: 4096)
             for z in 0..<16 { for x in 0..<16 { indices[floor * 256 + z * 16 + x] = 1 } }
             let column = ChunkColumn(

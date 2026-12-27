@@ -41,11 +41,7 @@ final class RenderVolumes {
             descriptor.colorAttachments[0].pixelFormat = nearest ? .rgba8Unorm : .bgra8Unorm_srgb
             descriptor.depthAttachmentPixelFormat = nearest ? .depth32Float : .invalid
             if !nearest {
-                descriptor.colorAttachments[0].isBlendingEnabled = true
-                descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
-                descriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
-                descriptor.colorAttachments[0].sourceAlphaBlendFactor = .one
-                descriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+                descriptor.colorAttachments[0].enableSourceAlphaBlending()
             }
             return try device.makeRenderPipelineState(descriptor: descriptor)
         }

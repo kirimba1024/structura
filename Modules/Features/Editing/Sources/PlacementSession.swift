@@ -280,6 +280,7 @@ import WorldModel
                 provisionalPoint = nil
                 trackingSurface = target.surface
                 if move(target.point) {
+                    targetRefined?(target.point)
                     accept()
                 } else {
                     cursorRequest = pending

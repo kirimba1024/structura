@@ -163,6 +163,7 @@ enum EditorCommand: CaseIterable, Hashable {
         if self == .save, let editing {
             return title(in: editing) + " · ⌘S\nSave accepted edits to this document. Apply pending object input first."
         }
+        if self == .apply, let feedback = editing?.scenePreviewFeedback { return hint + "\n" + feedback }
         return hint
     }
 

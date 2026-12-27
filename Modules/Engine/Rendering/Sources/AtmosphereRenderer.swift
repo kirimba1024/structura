@@ -48,11 +48,7 @@ final class AtmosphereRenderer: @unchecked Sendable {
             descriptor.depthAttachmentPixelFormat = .depth32Float
             if depthOnly { descriptor.colorAttachments[0].writeMask = [] }
             if blend {
-                descriptor.colorAttachments[0].isBlendingEnabled = true
-                descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
-                descriptor.colorAttachments[0].destinationRGBBlendFactor = additive ? .one : .oneMinusSourceAlpha
-                descriptor.colorAttachments[0].sourceAlphaBlendFactor = .one
-                descriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+                descriptor.colorAttachments[0].enableSourceAlphaBlending(additive: additive)
             }
             return try device.makeRenderPipelineState(descriptor: descriptor)
         }

@@ -26,15 +26,7 @@ package enum EntityTransform {
         } else {
             data = changesRotation ? rotation(moved, yaw: pose.yaw, pitch: pose.pitch) : moved
         }
-        guard
-            let result = try WorldEntity.read(
-                .list(type: 10, [data]), dataVersion: dataVersion, containerColumn: entity.containerColumn, vehicle: entity.vehicle
-            ).first
-        else {
-            throw WorldError.invalid("Invalid entity data")
-        }
-        _ = try EntityPose(result).validated()
-        return result.withVersion(entity.version ?? result.version)
+        return try validatedEntity(data, replacing: entity, dataVersion: dataVersion)
     }
 
     package static func turned(
@@ -47,6 +39,10 @@ package enum EntityTransform {
         }
         let transformed = try attachment.transformed(entity.data, vector: vector)
         let data = try canonicalAttachment(transformed, source: entity, sourceAttachment: attachment, pixels: attachmentPixels, dataVersion: dataVersion)
+        return try validatedEntity(data, replacing: entity, dataVersion: dataVersion)
+    }
+
+    private static func validatedEntity(_ data: NBT, replacing entity: WorldEntity, dataVersion: Int?) throws -> WorldEntity {
         guard
             let result = try WorldEntity.read(
                 .list(type: 10, [data]), dataVersion: dataVersion, containerColumn: entity.containerColumn, vehicle: entity.vehicle

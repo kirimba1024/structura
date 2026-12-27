@@ -248,15 +248,12 @@ package enum AtlasBuilder {
 
     private static func pyramid(_ records: [AtlasTileRecord], catalog: AtlasCatalog, store: AtlasTileStore, reuse: Bool) throws -> [AtlasTileRecord] {
         guard let first = records.first else { return [] }
-        let span = max(catalog.bounds[2] - catalog.bounds[0] + 1, catalog.bounds[3] - catalog.bounds[1] + 1)
-        let maximum = min(16, max(first.key.level, Int(ceil(log2(Double(span) / Double(first.key.side))))))
         var current = records
         var parents: [AtlasTileRecord] = []
-        guard maximum > first.key.level else { return [] }
-        for level in (first.key.level + 1)...maximum {
+        for _ in catalog.pyramidLevels(above: first.key) {
             var groups: [AtlasTileKey: [AtlasTileRecord]] = [:]
             for child in current {
-                let key = try AtlasTileKey(x: floorDiv(child.key.x, 2), z: floorDiv(child.key.z, 2), level: level, side: first.key.side)
+                let key = try child.key.parent()
                 groups[key, default: []].append(child)
             }
             var next: [AtlasTileRecord] = []

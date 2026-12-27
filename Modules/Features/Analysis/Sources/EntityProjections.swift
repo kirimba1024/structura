@@ -19,20 +19,9 @@ package enum EntityProjections {
         _ mesh: SurfaceMesh, origin: BlockPosition, materials: MaterialLibrary, pixelLimit: Int? = nil, check: @Sendable () throws -> Void = {}
     ) throws -> ProjectionSheet {
         guard let extent = mesh.bounds else { throw WorldError.invalid("This entity has no visible model") }
-        guard
-            (0..<3).allSatisfy({
-                extent.lower[$0].isFinite && extent.upper[$0].isFinite
-                    && abs(extent.lower[$0]) <= Float(CoordinateLimits.horizontal.upperBound)
-                    && abs(extent.upper[$0]) <= Float(CoordinateLimits.horizontal.upperBound)
-            })
-        else {
+        guard let bounds = SelectionProjections.modelBounds(extent, origin: origin) else {
             throw WorldError.invalid("This entity has invalid projection bounds")
         }
-        let lower = SIMD3(Int(floor(extent.lower.x)), Int(floor(extent.lower.y)), Int(floor(extent.lower.z)))
-        let upper = SIMD3(Int(ceil(extent.upper.x)), Int(ceil(extent.upper.y)), Int(ceil(extent.upper.z)))
-        let bounds = BlockSelection(
-            BlockPosition(x: origin.x + lower.x, y: origin.y + lower.y, z: origin.z + lower.z),
-            BlockPosition(x: origin.x + max(lower.x, upper.x - 1), y: origin.y + max(lower.y, upper.y - 1), z: origin.z + max(lower.z, upper.z - 1)))
         let density = max(1, min(32, 256 / max(bounds.dimensions.x, bounds.dimensions.y, bounds.dimensions.z)))
         if let pixelLimit {
             let size = bounds.dimensions

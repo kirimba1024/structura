@@ -399,6 +399,7 @@ import simd
         if let shown, trimming, let structure = layout?.structure, structure.removesContents(shown) {
             for region in structure.outside(shown) { drawTrimmed(region) }
         }
+        if let shown { drawDragOutline(shown) }
         func location(_ grip: SelectionResize.Grip) -> SIMD3<Double>? {
             guard let shown else { return nil }
             let low = shown.lower.vector
@@ -453,9 +454,20 @@ import simd
             (selected ? NSColor.systemYellow : NSColor.white).setFill()
             NSBezierPath(rect: rect).fill()
         }
-        guard let drag else { return }
-        let result = resized(drag.model, by: drag.offset)
-        let selection = BlockSelection(result.a, result.b)
+        guard let drag, let selection = shown else { return }
+        let d = selection.dimensions
+        let suffix =
+            layout?.structure == nil
+            ? "Selection only" : layout?.structure?.removesContents(selection) == true ? "Trim · Apply to remove red areas" : "Structure"
+        let text = "\(d.x) × \(d.y) × \(d.z) · \(suffix)"
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedSystemFont(ofSize: 12, weight: .semibold), .foregroundColor: NSColor.white, .backgroundColor: NSColor.black,
+        ]
+        (text as NSString).draw(
+            at: CGPoint(x: max(8, min(bounds.width - 270, drag.point.x + 14)), y: max(8, min(bounds.height - 28, drag.point.y + 14))), withAttributes: attrs)
+    }
+
+    private func drawDragOutline(_ selection: BlockSelection) {
         let low = selection.lower.vector
         let high = selection.upper.vector + 1
         let path = NSBezierPath()
@@ -483,16 +495,6 @@ import simd
         if layout?.structure != nil { path.setLineDash([5, 4], count: 2, phase: 0) }
         path.lineWidth = layout?.structure == nil ? 2 : 1.5
         path.stroke()
-        let d = selection.dimensions
-        let suffix =
-            layout?.structure == nil
-            ? "Selection only" : layout?.structure?.removesContents(selection) == true ? "Trim · Apply to remove red areas" : "Structure"
-        let text = "\(d.x) × \(d.y) × \(d.z) · \(suffix)"
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.monospacedSystemFont(ofSize: 12, weight: .semibold), .foregroundColor: NSColor.white, .backgroundColor: NSColor.black,
-        ]
-        (text as NSString).draw(
-            at: CGPoint(x: max(8, min(bounds.width - 270, drag.point.x + 14)), y: max(8, min(bounds.height - 28, drag.point.y + 14))), withAttributes: attrs)
     }
 
     private func drawStructureHandle(at point: CGPoint, anchor: CGPoint, direction: SIMD2<Double>, selected: Bool) {

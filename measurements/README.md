@@ -6,4 +6,15 @@
 
 Для текущего прогона выполните `./dev status`. Команду, PID, журнал и SHA-256 исходников можно найти в `build/dev/runs`. При сравнении скорости сверяйте сценарий, сборку и оборудование.
 
+## Проверки 3 декабря 2026 года
+
+В отчётах остались идентификаторы исходных прогонов. В таблице приведены ревизии `main` с тем же кодом приложения. Тестовые данные и описания ресурсов при подготовке репозитория менялись. Временные каталоги с журналами не входят в Git.
+
+| Отчёт | Ревизия при проверке | Код в main |
+|---|---|---|
+| [Операции редактора](operation-contracts-2026-12-03.json) | `96435d5e` | [59ee1fcd](https://github.com/kirimba1024/structura/commit/59ee1fcd3a83160036d4bb18386c0d590710b465) |
+| [Свет и геометрия](render-light-mesh-audit-2026-12-03.json), исходный замер | `730f9de0` | [8c36d82e](https://github.com/kirimba1024/structura/commit/8c36d82e6441edb22b963d3dae60d025d0ffb133) |
+| Проверка Preview | `3382208d` | [5a4e71a5](https://github.com/kirimba1024/structura/commit/5a4e71a5ea5e24135b06386962e36e8ce7ab0cc5) |
+| Проверка локальной пересборки и сортировки | `00bb7b32` | [507d7318](https://github.com/kirimba1024/structura/commit/507d73185d727a55b6778c40a08397e67369314c) |
+
 [Порядок проверки](../docs/dev/verification.md) · [Измерение производительности](../docs/dev/performance.md) · [Что сохранять в Git](../docs/decisions/0343-compact-development-history.md) · [История до версии 0.3.0](https://github.com/kirimba1024/structura/tree/v0.3.0/measurements)

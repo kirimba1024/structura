@@ -67,6 +67,12 @@ import XCTest
                 let canvas = MapCanvas(session: session, frame: rejected, image: nil, projection: projection, usesMetal: false)
                 XCTAssertNil(canvas.cursorCoordinates(at: point, size: size, region: frame.region), projection.rawValue)
             }
+            let unknownCanvas = MapCanvas(session: session, frame: unknown, image: nil, projection: projection, usesMetal: false)
+            XCTAssertEqual(unknownCanvas.cursorReadout(at: point, size: size, region: frame.region), projection.depthAxis == 1 ? nil : "No map data here")
+            var empty = frame
+            empty.depths = [-1, -1, -1, -1]
+            let emptyCanvas = MapCanvas(session: session, frame: empty, image: nil, projection: projection, usesMetal: false)
+            XCTAssertNil(emptyCanvas.cursorReadout(at: point, size: size, region: frame.region))
             XCTAssertNil(canvas.cursorCoordinates(at: CGPoint(x: size.width, y: 0), size: size, region: frame.region))
         }
         await session.shutdown()

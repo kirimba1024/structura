@@ -73,7 +73,7 @@ import simd
         let bytes = try Data(contentsOf: fixture.file)
         await session.goToObject(target)?.value
         XCTAssertEqual(session.camera.position, original)
-        XCTAssertTrue(session.framingMessage?.contains("No clear view") == true)
+        XCTAssertEqual(session.framingMessage, "No clear view of this target · Try Slice in Map")
         XCTAssertTrue(session.cursorMode)
         session.maps.projection = .top
         session.maps.slice = 8
@@ -233,12 +233,12 @@ import simd
         let previous = session.camera.position
         await session.goToObject(SIMD3(2000.5, 3.5, 2000.5))?.value
         XCTAssertEqual(session.camera.position, previous)
-        XCTAssertTrue(session.framingMessage?.contains("No clear view") == true)
+        XCTAssertEqual(session.framingMessage, "Target terrain is unavailable · Check coverage in Map")
         session.maps.projection = .top
         session.maps.slice = 3
         session.clipMode = .layer
         await session.goToObject(SIMD3(2000.5, 3.5, 2000.5))?.value
         XCTAssertEqual(session.camera.position, previous)
-        XCTAssertTrue(session.framingMessage?.contains("No clear view") == true)
+        XCTAssertEqual(session.framingMessage, "Target terrain is unavailable · Check coverage in Map")
     }
 }

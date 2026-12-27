@@ -1,9 +1,9 @@
 import argparse
 import gzip
-import hashlib
 import json
 import os
 import platform
+import plistlib
 import re
 import stat
 import struct
@@ -135,6 +135,10 @@ def modern_world(directory):
 
 
 def run(args):
+    from dev_runs import file_sha256
+    from package_app import check_distribution
+
+    check_distribution(args.archive)
     output = args.output.resolve()
     require(not output.exists() or not any(output.iterdir()), "Output directory must be new or empty")
     output.mkdir(parents=True, exist_ok=True)
@@ -142,6 +146,8 @@ def run(args):
     subprocess.run(["ditto", "-x", "-k", str(args.archive.resolve()), str(installed)], check=True)
     application = installed / "Structura.app"
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(application)], check=True)
+    info = plistlib.loads((application / "Contents/Info.plist").read_bytes())
+    require(info["CFBundleIdentifier"] == "dev.structura.editor", "Unexpected application identifier")
     executable = application / "Contents/MacOS/Structura"
     dependencies = subprocess.check_output(["otool", "-L", str(executable)], text=True)
     require(all(line.strip().startswith(("/System/Library/", "/usr/lib/"))
@@ -267,8 +273,8 @@ def run(args):
     require(baseline.read_bytes() == original_bytes and source.read_text() == FIXTURE, "A command changed its input")
     report = {"result": "Passed", "platform": platform.platform(),
         "provenance": provenance, "bundle_permissions": "readable; directories and main executable traversable by all users",
-        "archive_sha256": hashlib.sha256(args.archive.read_bytes()).hexdigest(),
-        "binary_sha256": hashlib.sha256(executable.read_bytes()).hexdigest(), "dependencies": dependencies.splitlines()[1:],
+        "archive_sha256": file_sha256(args.archive),
+        "binary_sha256": file_sha256(executable), "dependencies": dependencies.splitlines()[1:],
         "application_directory": str(application), "working_directory": str(output),
         "app_path_has_spaces": True, "executable_search_path": environment["PATH"], "commands": commands,
         "limitations": ["Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"]}

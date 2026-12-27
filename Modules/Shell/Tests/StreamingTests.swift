@@ -63,7 +63,7 @@ final class StreamingTests: XCTestCase {
         await coordinator.update(position: SIMD3(8, 30, 8))
         await fulfillment(of: [installed], timeout: 5)
         await coordinator.setSuspended(true)
-        await scene.firstInstall.open()
+        await scene.firstInstall.release()
         let paused = try await waitForTerrain(coordinator)
         XCTAssertEqual(paused.loaded, 0)
         XCTAssertEqual(paused.meshMilliseconds, 0)
@@ -150,14 +150,14 @@ final class StreamingTests: XCTestCase {
         await fulfillment(of: [installed], timeout: 5)
         let moved = Task { await coordinator.update(position: SIMD3(24, 80, 8)) }
         await fulfillment(of: [retaining], timeout: 5)
-        await scene.firstInstall.open()
+        await scene.firstInstall.release()
         for _ in 0..<400 {
             if await coordinator.statistics().loaded == 1 { break }
             try await Task.sleep(for: .milliseconds(5))
         }
         let before = await coordinator.statistics()
         XCTAssertEqual(before.loaded, 1)
-        await scene.retainReply.open()
+        await scene.retainReply.release()
         await moved.value
         let after = await coordinator.statistics()
         XCTAssertEqual(after.loaded, 1)
@@ -179,7 +179,7 @@ final class StreamingTests: XCTestCase {
         await coordinator.update(position: SIMD3(8, 80, 8))
         await fulfillment(of: [installed], timeout: 5)
         await coordinator.stop()
-        await scene.firstInstall.open()
+        await scene.firstInstall.release()
         let status = try await waitForTerrain(coordinator)
         XCTAssertEqual(status.loaded, 0)
         XCTAssertEqual(status.meshMilliseconds, 0)
@@ -200,9 +200,9 @@ final class StreamingTests: XCTestCase {
         }
         await coordinator.update(position: SIMD3(8, 80, 8))
         await fulfillment(of: [installed], timeout: 5)
-        await scene.retainReply.open()
+        await scene.retainReply.release()
         await coordinator.update(position: SIMD3(1024, 80, 8))
-        await scene.firstInstall.open()
+        await scene.firstInstall.release()
         let status = try await waitForTerrain(coordinator)
         XCTAssertTrue(status.errors.isEmpty)
         XCTAssertEqual(status.loaded, 0)
@@ -365,23 +365,9 @@ final class StreamingTests: XCTestCase {
 
 }
 
-private actor TestGate {
-    private var opened = false
-    private var waiters: [CheckedContinuation<Void, Never>] = []
-    func wait() async {
-        guard !opened else { return }
-        await withCheckedContinuation { waiters.append($0) }
-    }
-    func open() {
-        opened = true
-        for waiter in waiters { waiter.resume() }
-        waiters.removeAll()
-    }
-}
-
 private actor DelayedTerrainDestination: TerrainDestination {
-    let firstInstall = TestGate(), retainReply = TestGate()
-    private let retryInstall = TestGate()
+    let firstInstall = ExecutionGate(), retainReply = ExecutionGate()
+    private let retryInstall = ExecutionGate()
     private let installed: XCTestExpectation, retaining: XCTestExpectation
     private var revision: UInt64 = 0
     private var retained = Set<ColumnAddress>(), resident = Set<ColumnAddress>()
@@ -424,9 +410,9 @@ private actor DelayedTerrainDestination: TerrainDestination {
         return snapshot
     }
     func releaseAll() async {
-        await firstInstall.open()
-        await retainReply.open()
-        await retryInstall.open()
+        await firstInstall.release()
+        await retainReply.release()
+        await retryInstall.release()
     }
 }
 

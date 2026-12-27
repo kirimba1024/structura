@@ -11,21 +11,13 @@ import sys
 import tempfile
 import uuid
 
-from dev_runs import MIN_FREE_BYTES, require_storage_budget
+from dev_runs import file_sha256, MIN_FREE_BYTES, require_storage_budget
 
 
 PURPOSE = "Structura R512 route temporary world"
 MARKER = "r512-owner.json"
 ACTIVE = "route.active"
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def digest(path):
-    value = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            value.update(block)
-    return value.hexdigest()
 
 
 def manifest(world, hashes=True):
@@ -44,7 +36,7 @@ def manifest(world, hashes=True):
                 raise ValueError("The route world contains a non-regular file: " + str(path.relative_to(world)))
             value = {"bytes": path.stat().st_size}
             if hashes:
-                value["sha256"] = digest(path)
+                value["sha256"] = file_sha256(path)
             result[str(path.relative_to(world))] = value
     return dict(sorted(result.items()))
 

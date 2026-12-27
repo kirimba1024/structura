@@ -71,7 +71,7 @@ Terrain — явный инструмент Editing; его числовая о�
 строки 4–8, объявляет UI-выбор `PointerTool` в Voxel. Terrain в нём отсутствует:
 [EditingSession.swift](../../Modules/Features/Editing/Sources/EditingSession.swift),
 строка 262, распознаёт его как `.paint` плюс `brushOperation != .paint`.
-[TerrainBrush.swift](https://github.com/kirimba1024/structura/blob/4a13e5b73c7fc6951e077222aac7675564daa7c8/Modules/Engine/Meshing/Sources/TerrainBrush.swift), строки
+[TerrainBrush.swift](https://github.com/kirimba1024/structura/blob/cfa8dd892b6e3e47b2f0b0def118d1e5f105718e/Modules/Engine/Meshing/Sources/TerrainBrush.swift), строки
 7–16 и `build`, помещает в Meshing операции Raise/Lower/Level/Smooth, изменение
 клеток и entity patches; `.paint` входит в enum, но отвергается самим вычислением.
 `TerrainProfile`, `TerrainAttachments` и `TerrainCanopy` также готовят изменение
@@ -94,7 +94,7 @@ ResourcePreview принадлежит Analysis; потребители пере
 Создание и проверка прототипа читают один каталог, отказ сохраняет причину;
 DataUI владеет запросом и доставкой изображений. 61 Debug и 61 ASan прошли.
 
-**Исходный факт.** [InventoryItemIcon.swift](https://github.com/kirimba1024/structura/blob/4a13e5b73c7fc6951e077222aac7675564daa7c8/Modules/UI/DataUI/Sources/InventoryItemIcon.swift),
+**Исходный факт.** [InventoryItemIcon.swift](https://github.com/kirimba1024/structura/blob/cfa8dd892b6e3e47b2f0b0def118d1e5f105718e/Modules/UI/DataUI/Sources/InventoryItemIcon.swift),
 `mesh` и `image`, создаёт IndividualTemplate, выбирает block/item/entity и строит
 SurfaceMesh. [WikiModelPreview.swift](../../Modules/Shell/Sources/App/WikiModelPreview.swift),
 `WikiModelSession.load`, использует этот DataUI-helper для независимой Wiki.
@@ -177,7 +177,7 @@ ProjectionTests относятся к VERIFY27 и оставлены в долг
 точные Open/Paste и прежние квоты: 14 Debug и 14 ASan. Для 100 записей каталог
 0,067 с против 0,765 с полного чтения; запись и legacy не менялись.
 
-**Исходный факт.** [FilesWorkspace.swift](https://github.com/kirimba1024/structura/blob/4a13e5b73c7fc6951e077222aac7675564daa7c8/Modules/Features/Editing/Composition/FilesWorkspace.swift),
+**Исходный факт.** [FilesWorkspace.swift](https://github.com/kirimba1024/structura/blob/cfa8dd892b6e3e47b2f0b0def118d1e5f105718e/Modules/Features/Editing/Composition/FilesWorkspace.swift),
 строки 15–56, переключает одно место между результатами Save и Fragment library.
 [EditingSession.swift](../../Modules/Features/Editing/Sources/EditingSession.swift)
 хранит список, имя и tags; [EditingFragments.swift](../../Modules/Features/Editing/Sources/EditingFragments.swift)

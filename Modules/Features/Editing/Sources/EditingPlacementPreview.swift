@@ -37,6 +37,15 @@ package struct PlacementBodyState {
     var usesContext = false
 }
 
+private func buildPlacementBody(
+    _ plan: PlacementPlan, materials: MaterialLibrary, origin: BlockPosition, context: [ColumnAddress: ChunkColumn]?, check: @Sendable () throws -> Void
+) throws -> PlacementPreview {
+    try PlacementPreview.build(
+        plan.clipboard, includeAir: plan.includeAir, creatures: plan.creatures, source: plan.source?.selection, sourceCells: plan.source?.cells,
+        sourceShape: plan.source?.shape ?? .box, sourceThickness: plan.source?.thickness ?? 1, sourceEntities: plan.sourceEntities ?? [],
+        materials: materials, origin: origin, context: context, check: check)
+}
+
 extension EditingSession {
     func anchorsPlacementBody(_ plan: PlacementPlan) -> Bool {
         guard structure != nil, let source = plan.source, !source.isEntityTarget, plan.blocks, plan.repeatCount == 1, plan.tail == nil,
@@ -82,12 +91,8 @@ extension EditingSession {
         placementBodyWork.start { [self] ticket in
             do {
                 let ready = try await previewPool.runCancellable { check in
-                    try PlacementPreview.build(
-                        plan.clipboard, includeAir: plan.includeAir, creatures: plan.creatures,
-                        source: plan.source?.selection, sourceCells: plan.source?.cells,
-                        sourceShape: plan.source?.shape ?? .box, sourceThickness: plan.source?.thickness ?? 1,
-                        sourceEntities: plan.sourceEntities ?? [], materials: materials,
-                        origin: anchoredOrigin ?? .zero, context: anchoredOrigin == nil ? nil : [:], check: check)
+                    try buildPlacementBody(
+                        plan, materials: materials, origin: anchoredOrigin ?? .zero, context: anchoredOrigin == nil ? nil : [:], check: check)
                 }
                 guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }
                 let render = try await showPreview(ready.geometry)
@@ -153,12 +158,7 @@ extension EditingSession {
             placementBodyWork.start { [self] ticket in
                 do {
                     let ready = try await previewPool.runCancellable { check in
-                        try PlacementPreview.build(
-                            plan.clipboard, includeAir: plan.includeAir, creatures: plan.creatures,
-                            source: plan.source?.selection, sourceCells: plan.source?.cells,
-                            sourceShape: plan.source?.shape ?? .box, sourceThickness: plan.source?.thickness ?? 1,
-                            sourceEntities: plan.sourceEntities ?? [], materials: materials,
-                            origin: plan.origin, context: preparation.after, check: check)
+                        try buildPlacementBody(plan, materials: materials, origin: plan.origin, context: preparation.after, check: check)
                     }
                     guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }
                     let render = try await showPreview(ready.geometry)

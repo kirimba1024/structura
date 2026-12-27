@@ -69,6 +69,7 @@ extension EditingSession {
         let document = document
         let materials = exportMaterials
         let show = showPreview
+        let reviewsEdit = preview != nil && !brushModel.applyImmediately
         if case .stamps = proposal, placement.drawingStructureStroke {
             clearPlacementBody()
             previewWork.cancel()
@@ -221,7 +222,9 @@ extension EditingSession {
                     groups.flatMap { group in
                         BlockSelection(group.bounds.lower + SIMD3(repeating: -1), group.bounds.upper + SIMD3(repeating: 1)).columns
                     })
-                let prepared = try await document.prepareEdit(edits, label: proposal.label, context: groups.isEmpty ? nil : surroundings)
+                let countClearedBlocks = reviewsEdit && edits.allSatisfy { $0.clipboard != nil } && edits.contains { $0.changesBlocks && $0.includeAir }
+                let prepared = try await document.prepareEdit(
+                    edits, label: proposal.label, context: groups.isEmpty ? nil : surroundings, countClearedBlocks: countClearedBlocks)
                 guard await document.matches(prepared.edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                 preparedCommand = prepared.edit
                 bindPlacementBody(prepared.edit, generation: generation)

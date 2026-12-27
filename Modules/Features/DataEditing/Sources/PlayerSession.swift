@@ -124,7 +124,6 @@ import WorldModel
         package static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.scope == rhs.scope && lhs.chosen == rhs.chosen && lhs.profiles == rhs.profiles
         }
-        package var texts: [String: String] { profiles.mapValues { $0.draft.text } }
         package var estimatedBytes: Int {
             profiles.values.reduce(0) { $0 + $1.bytes }
         }

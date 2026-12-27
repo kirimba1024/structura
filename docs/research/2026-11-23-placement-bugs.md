@@ -840,7 +840,7 @@ Raise на 2 в колонке (3; 3), Move with terrain включён по у�
 а корову — до Y=3, прямо в каменный потолок. Потолок не меняется. Save действительно записывает это положение в .nbt;
 Undo возвращает исходник, Redo повторяет опасное размещение. UUID и чужие NBT-поля сохраняются.
 
-Причина: [TerrainAttachments](https://github.com/kirimba1024/structura/blob/d4a214d7ed4d8b8f9cce0ab3ae75b9fcadc38833/Modules/Engine/Meshing/Sources/TerrainAttachments.swift#L129) проверяет у перенесённых корней
+Причина: [TerrainAttachments](https://github.com/kirimba1024/structura/blob/54f3b47ed00db43ac81e2389d92e5c0a4cef00c5/Modules/Engine/Meshing/Sources/TerrainAttachments.swift#L129) проверяет у перенесённых корней
 и пассажиров только диапазон Y. Проверки свободного назначения есть у блоковых групп; сущности их не проходят.
 Подъём грунта проверяет клетки до нового уровня пола, поэтому потолок на следующей клетке отказа не вызывает.
 

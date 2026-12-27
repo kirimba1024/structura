@@ -219,7 +219,7 @@ import XCTest
             let undo = try await document.undo(id: UUID())
             await coordinator.invalidate(undo)
             await fulfillment(of: [scene.cancelled], timeout: 5)
-            await scene.release.open()
+            await scene.installGate.release()
             let ready = try await ScenePerformanceTests.waitForTerrain(coordinator, updates: updates)
             let attempts = await scene.attempts
             let installed = await scene.installed
@@ -228,7 +228,7 @@ import XCTest
             XCTAssertTrue(ready.errors.isEmpty)
             await coordinator.finish()
         } catch {
-            await scene.release.open()
+            await scene.installGate.release()
             await coordinator.finish()
             throw error
         }
@@ -263,7 +263,7 @@ import XCTest
 private actor DelayedEditReplacement: TerrainDestination {
     let entered: XCTestExpectation
     let cancelled: XCTestExpectation
-    let release = TestGate()
+    let installGate = ExecutionGate()
     private(set) var attempts: [UInt64] = []
     private(set) var installed: [UInt64] = []
 
@@ -280,7 +280,7 @@ private actor DelayedEditReplacement: TerrainDestination {
         if documentRevision == 1 {
             entered.fulfill()
             await withTaskCancellationHandler {
-                await release.wait()
+                await installGate.wait()
             } onCancel: { [cancelled] in
                 cancelled.fulfill()
             }

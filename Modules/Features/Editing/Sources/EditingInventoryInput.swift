@@ -5,8 +5,6 @@ import Meshing
 import Voxel
 
 extension EditingSession {
-    package var blockInventoryInput: InventoryInputSession? { cornerA.flatMap { objectModel.dataInput.current(.block($0))?.inventory } }
-
     package func acceptInventoryInput(for target: NBTEditInput.Target) async throws -> (text: String, baseline: String, draft: NBTEditInput.Snapshot) {
         guard let draft = objectModel.dataInput.current(target) else { throw CancellationError() }
         let current: @MainActor () -> String = { [weak self] in

@@ -5,16 +5,7 @@ import WorldModel
 
 package enum TerrainLighting {
     private static let normals = SectionHalo.neighbors
-    private static let samples: [[SIMD3<Int>]] = (0..<6).map { face in
-        let axis = face / 2
-        let tangents = axis == 0 ? [1, 2] : axis == 1 ? [0, 2] : [0, 1]
-        let strides = SectionHalo.strides
-        return ModelGeometry.points(face, lo: .zero, hi: SIMD3(repeating: 1)).map { point in
-            let a = strides[tangents[0]] * (point[tangents[0]] == 0 ? -1 : 1)
-            let b = strides[tangents[1]] * (point[tangents[1]] == 0 ? -1 : 1)
-            return SIMD3(a, b, a + b)
-        }
-    }
+    private static let samples = SectionHalo.cornerOffsets
 
     package static func halo(column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn], section: Int) -> [UInt16] {
         guard column.light != nil || neighbors.values.contains(where: { $0.light != nil }) else { return [] }

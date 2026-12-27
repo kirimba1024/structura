@@ -26,7 +26,7 @@ struct GroundSeparationPanel: View {
                     Text(actionDetail).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
                 }.padding(Appearance.panelPadding)
             }
-        }.disabled(reason: unavailable)
+        }.disabled(reason: editing.structureTaskUnavailable)
     }
 
     @ViewBuilder private var parameters: some View {
@@ -54,15 +54,6 @@ struct GroundSeparationPanel: View {
     private var actionTitle: String {
         if createsCopy { return "Copy" }
         return editing.brushModel.applyImmediately ? "Run" : "Preview"
-    }
-
-    private var unavailable: String? {
-        if editing.busy || editing.fileBusy { return "Wait for the current operation to finish" }
-        if editing.preview != nil { return "Apply or cancel the current preview first" }
-        if editing.selectedEntity != nil || editing.selectedGroup != nil || editing.selection == nil && editing.virtualStructure == nil {
-            return "Select blocks or a region in this structure first"
-        }
-        return nil
     }
 
     private func run() {

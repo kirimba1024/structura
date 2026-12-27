@@ -818,6 +818,7 @@
 | 0831 | [Живые модели смотрят по сохранённому направлению Java](0831-native-living-entity-orientation.md) | — |
 | 0832 | [Кадр и точный результат при частом вводе](0832-current-scene-and-map-input.md) | — |
 | 0840 | [Осмотр готовой вставки и зум в кадрированную цель](0840-camera-navigation-keeps-placement-and-framing.md) | — |
+| 0841 | [Переиспользование и генерация из выделения](0841-reuse-and-selection-generation.md) | правило принято 30.11.2026. Генерация и привязка меню в очереди. |
 | 0842 | [Показ кистей, доступ к Bounds и общие команды File](0842-brush-bounds-and-file-entrypoints.md) | — |
 | 0843 | [Согласованная публикация правки и сцены](0843-consistent-scene-publication.md) | — |
 | 0844 | [Владение вводом указателя и повторное использование попадания](0844-pointer-input-ownership.md) | — |
@@ -827,4 +828,5 @@
 | 0848 | [Готовность кадра изометрии и проекций](0848-projection-presentation-continuity.md) | — |
 | 0849 | [Общие контракты сохранения, копирования и кадра](0849-shared-operation-contracts.md) | — |
 | 0850 | [Контекст Preview, свет и локальная пересборка](0850-exact-preview-light-and-local-remeshing.md) | выполнено, внеэкранный Release проверен. |
+| 0851 | [Подтверждённая позиция и покрытие карты](0851-ready-placement-and-map-coverage.md) | принято 03.12.2026, целевой Debug пройден. |
 | 0852 | [Подготовка размещения, щелчки карты и поиск файлов](0852-prepared-placement-and-map-clicks.md) | — |

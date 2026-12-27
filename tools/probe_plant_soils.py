@@ -8,8 +8,8 @@ import socket
 import subprocess
 import zipfile
 
-from dev_runs import require_storage_budget, write_json
-from server_oracle import ROOT, accepted_eula, digest, inventory, review_log, serve, server_command, server_properties, validate_server
+from dev_runs import file_sha256, require_storage_budget, write_json
+from server_oracle import ROOT, accepted_eula, inventory, review_log, serve, server_command, server_properties, validate_server
 from server_plants import CASES, EDITS, SCENARIO as PLANT_SCENARIO, plant, verify_before_ticks
 from server_semantics import block_state
 from server_sequence import WORLD_VERSIONS, roots, verify_version
@@ -293,7 +293,7 @@ def paint(args):
     if (not growth and ((not bone_meal and before != after) or retained_before != retained_after)
             or review["errors"] or review["unclassified_warnings"] or inventory(source, 2 << 20) != original):
         raise ValueError("Plant Paint regression changed data, the source fixture, or produced unclassified server diagnostics")
-    runtime_hash = {"server_sha256": digest(args.server_jar)} if args.server_jar else {"installed_client_sha256": digest(args.installed_client / (args.version + ".jar"))}
+    runtime_hash = {"server_sha256": file_sha256(args.server_jar)} if args.server_jar else {"installed_client_sha256": file_sha256(args.installed_client / (args.version + ".jar"))}
     write_json(directory / "plant-paint.json", {"status": "passed", "profile": args.profile, "cases": cases, "states": after,
                "case_count": len(cases), "states_checked": len(after), "retained_original": retained_after, "source_inventory": original,
                "cells_checked": sum(value.get("cells_checked", 1) for value in after),
@@ -301,7 +301,7 @@ def paint(args):
                "support_removals": len(cases) if args.profile.endswith("supports") else 0,
                "growth_checked": growth or bool(bone_meal), "bone_meal_checked": bool(bone_meal), "darkness_checked": dark, "initial_states": before,
                "stopped_growth_cases": sum(bool(case.get("stopped")) for case in cases),
-               "source_unchanged": True, "review": review, "oracle_sha256": digest(args.oracle), "player_bone_meal": args.player,
+               "source_unchanged": True, "review": review, "oracle_sha256": file_sha256(args.oracle), "player_bone_meal": args.player,
                "world_versions": world_versions, **runtime_hash})
     print(f"Plant Paint passed: {len(cases)} cases, {len(after)} states, Undo/Redo, Save/reopen and " +
           ("1000 growth ticks" if growth else "200 ticks"))
@@ -352,7 +352,7 @@ def main():
     with zipfile.ZipFile(args.server_jar) as bundled:
         checksum, version, relative = bundled.read("META-INF/versions.list").decode().strip().split("\t")
     game = runtime / "versions" / relative
-    if version != args.version or digest(game) != checksum:
+    if version != args.version or file_sha256(game) != checksum:
         raise ValueError("The expanded vanilla server differs from its bundled checksum")
     with zipfile.ZipFile(game) as jar:
         dirt = json.loads(jar.read("data/minecraft/tags/block/dirt.json"))["values"]
@@ -436,8 +436,8 @@ def main():
         matches = matches and case["matches"]
     server = json.loads(record.read_text())
     report = {"status": "passed" if matches else "failed", "profile": args.profile, "storage": storage, "version": args.version,
-              "server_sha256": digest(args.server_jar), "game_sha256": checksum, "dirt_tag": dirt, "terracotta_tag": terracotta,
-              "eula_sha256": digest(args.eula_file), "cases": cases, "cases_checked": len(cases),
+              "server_sha256": file_sha256(args.server_jar), "game_sha256": checksum, "dirt_tag": dirt, "terracotta_tag": terracotta,
+              "eula_sha256": file_sha256(args.eula_file), "cases": cases, "cases_checked": len(cases),
               "supported_cases": sum(case["supported"] for case in cases), "ticks": server["ticks"],
               "server_pid": server["pid"], "server_exit_code": server["exit_code"],
               "reader": "independent Python Anvil/NBT", "states_sha256": hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()}

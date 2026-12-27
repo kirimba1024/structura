@@ -159,17 +159,7 @@ package struct AtmosphereResources: Sendable {
             else {
                 throw WorldError.invalid("Invalid environment texture: " + path)
             }
-            var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
-            let valid = pixels.withUnsafeMutableBytes { data -> Bool in
-                guard
-                    let context = CGContext(
-                        data: data.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-                else { return false }
-                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-                return true
-            }
-            guard valid else { throw WorldError.invalid("Cannot decode environment texture: " + path) }
+            guard var pixels = PixelImage.premultipliedRGBA(image) else { throw WorldError.invalid("Cannot decode environment texture: " + path) }
             for i in stride(from: 0, to: pixels.count, by: 4) where pixels[i + 3] > 0 && pixels[i + 3] < 255 {
                 for channel in 0..<3 { pixels[i + channel] = UInt8(min(255, Int(pixels[i + channel]) * 255 / Int(pixels[i + 3]))) }
             }

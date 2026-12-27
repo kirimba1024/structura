@@ -39,8 +39,9 @@ import XCTest
         XCTAssertTrue(input.hasInputChanges)
         XCTAssertEqual(input.item, choice)
         XCTAssertEqual(input.countText, "64")
-        XCTAssertTrue(input.message.contains("1.21.1"), input.message)
-        XCTAssertTrue(input.message.contains(choice), input.message)
+        let feedback = editing.statusModel.fileMessage
+        XCTAssertTrue(feedback.contains("1.21.1"), feedback)
+        XCTAssertTrue(feedback.contains(choice), feedback)
         let refused = await editing.document.status()
         XCTAssertFalse(refused.isDirty)
         XCTAssertFalse(refused.canUndo)

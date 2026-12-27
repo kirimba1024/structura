@@ -24,6 +24,10 @@ package struct AtlasTileKey: Codable, Hashable, Sendable, Comparable {
     package var span: Int { side * step }
     package var name: String { "\(side)-\(level)-\(x)-\(z)" }
 
+    package func parent() throws -> AtlasTileKey {
+        try AtlasTileKey(x: floorDiv(x, 2), z: floorDiv(z, 2), level: level + 1, side: side)
+    }
+
     package init(x: Int, z: Int, level: Int, side: Int) throws {
         guard (0...16).contains(level), [128, 256].contains(side), (-4_000_000..<4_000_000).contains(x), (-4_000_000..<4_000_000).contains(z) else {
             throw WorldError.invalid("Invalid atlas tile coordinates or scale")
@@ -66,6 +70,12 @@ package struct AtlasCatalog: Sendable {
     package let columns: Int
     package let bounds: [Int]
     package let fingerprint: String
+
+    package func pyramidLevels(above key: AtlasTileKey) -> Range<Int> {
+        let span = max(bounds[2] - bounds[0] + 1, bounds[3] - bounds[1] + 1)
+        let maximum = min(16, max(key.level, Int(ceil(log2(Double(span) / Double(key.side))))))
+        return (key.level + 1)..<(maximum + 1)
+    }
 
     package init(jobs: [AtlasJob], issues: [AtlasIssue], regions: Int, emptyRegions: Int, columns: Int, bounds: [Int], fingerprint: String) {
         self.jobs = jobs

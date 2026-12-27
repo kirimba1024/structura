@@ -1,7 +1,6 @@
 import CoreGraphics
 import Formats
 import Foundation
-import ImageIO
 import WorldModel
 
 package enum PaletteTextures {
@@ -25,17 +24,7 @@ package enum PaletteTextures {
             guard let data = try archive.read(path),
                 let image = PixelImage.png(data, maximumWidth: 2048, maximumHeight: 2048, byteBudget: min(remaining, 16 << 20))
             else { throw WorldError.invalid("Invalid palette texture: " + id) }
-            var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
-            let valid = pixels.withUnsafeMutableBytes { data -> Bool in
-                guard
-                    let context = CGContext(
-                        data: data.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-                else { return false }
-                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-                return true
-            }
-            guard valid else { throw WorldError.invalid("Unable to decode palette texture") }
+            guard let pixels = PixelImage.premultipliedRGBA(image) else { throw WorldError.invalid("Unable to decode palette texture") }
             return (image.width, image.height, pixels)
         }
         func color(_ pixels: [UInt8], _ i: Int) -> UInt32 { UInt32(pixels[i]) << 16 | UInt32(pixels[i + 1]) << 8 | UInt32(pixels[i + 2]) }

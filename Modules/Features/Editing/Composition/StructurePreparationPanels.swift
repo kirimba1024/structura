@@ -28,16 +28,7 @@ private struct StructureTaskForm<Operation: View, Parameters: View>: View {
                     PanelNote(inputProblem ?? detail)
                 }.padding(Appearance.panelPadding)
             }
-        }.disabled(reason: unavailable)
-    }
-
-    private var unavailable: String? {
-        if editing.busy || editing.fileBusy { return "Wait for the current operation to finish" }
-        if editing.preview != nil { return "Apply or cancel the current preview first" }
-        if editing.selectedEntity != nil || editing.selectedGroup != nil || editing.selection == nil && editing.virtualStructure == nil {
-            return "Select blocks or a region in this structure first"
-        }
-        return nil
+        }.disabled(reason: editing.structureTaskUnavailable)
     }
 }
 

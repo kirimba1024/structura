@@ -1,7 +1,6 @@
 import Assets
 import AtlasCore
 import CryptoKit
-import Darwin
 import Foundation
 import WorldModel
 
@@ -30,12 +29,10 @@ package enum WorldAtlasWorker {
         publish(.progress(WorldAtlasProgress(phase: .catalog, completed: 0, total: nil)))
         var level = 2
         var catalog = try AtlasCatalog.read(world: request.world, level: level, side: 256, check: check)
-        while estimatedBytes(catalog: catalog) > request.quotaBytes / 2, level < 16 {
+        while try estimatedBytes(catalog: catalog) > request.quotaBytes / 2 {
+            guard level < 16 else { throw WorldError.invalid("The saved world's overview exceeds the atlas storage budget") }
             level += 1
             catalog = try catalog.coarsened(to: level, check: check)
-        }
-        guard estimatedBytes(catalog: catalog) <= request.quotaBytes / 2 else {
-            throw WorldError.invalid("The saved world's overview exceeds the atlas storage budget")
         }
         publish(.footprint(try AtlasFootprint(catalog: catalog, check: check)))
         return Preparation(source: source, catalog: catalog)
@@ -185,19 +182,7 @@ package enum WorldAtlasWorker {
                 }
                 return try await build(request, materials: materials, preparation: preparation, demand: demand, publish: { output.send($0) })
             }
-            signal(SIGTERM, SIG_IGN)
-            signal(SIGINT, SIG_IGN)
-            let term = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .global())
-            let interrupt = DispatchSource.makeSignalSource(signal: SIGINT, queue: .global())
-            term.setEventHandler { @Sendable in task.cancel() }
-            interrupt.setEventHandler { @Sendable in task.cancel() }
-            term.resume()
-            interrupt.resume()
-            defer {
-                term.cancel()
-                interrupt.cancel()
-            }
-            _ = try await task.value
+            _ = try await AtlasProcessSignals.wait(for: task)
             return 0
         } catch is CancellationError { return 130 } catch {
             output.send(.failed(error.localizedDescription))
@@ -205,17 +190,14 @@ package enum WorldAtlasWorker {
         }
     }
 
-    private static func estimatedBytes(catalog: AtlasCatalog) -> Int {
+    private static func estimatedBytes(catalog: AtlasCatalog) throws -> Int {
         guard let first = catalog.jobs.first else { return 0 }
-        let span = max(catalog.bounds[2] - catalog.bounds[0] + 1, catalog.bounds[3] - catalog.bounds[1] + 1)
-        let maximum = min(16, max(first.key.level, Int(ceil(log2(Double(span) / Double(first.key.side))))))
         var keys = Set(catalog.jobs.map(\.key))
         var count = keys.count
-        if maximum > first.key.level {
-            for level in (first.key.level + 1)...maximum {
-                keys = Set(keys.compactMap { try? AtlasTileKey(x: floorDiv($0.x, 2), z: floorDiv($0.z, 2), level: level, side: first.key.side) })
-                count += keys.count
-            }
+        for _ in catalog.pyramidLevels(above: first.key) {
+            try Task.checkCancellation()
+            keys = try Set(keys.map { try $0.parent() })
+            count += keys.count
         }
         return count * 3_000_000
     }
