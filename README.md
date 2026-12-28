@@ -1,42 +1,48 @@
 # Structura
 
-**3D-редактор миров Minecraft Java для Mac.**
+**3D-редактор миров Minecraft Java для Mac.** Меняйте рельеф, переносите постройки и редактируйте сущности прямо в мире.
 
-**[Скачать для Mac · ZIP](https://github.com/kirimba1024/structura/releases/latest/download/Structura-macOS-arm64.zip)** · Apple Silicon · macOS 15+ · [Первый запуск](docs/guide/launch.md) · [Попробовать без мира](#перекрасьте-крышу) · [Форматы](docs/guide/save.md#сохранить-одну-постройку)
+**[Скачать для Mac · ZIP](https://github.com/kirimba1024/structura/releases/latest/download/Structura-macOS-arm64.zip)** · Apple Silicon · macOS 15+ · [Первый запуск](docs/guide/launch.md) · [Кнопки и меню](docs/guide/README.md)
 
-[![Бухта в Structura. У причала пиратский корабль, за ним замок и башня с цветным куполом на хребте.](docs/guide/images/harbour.jpg)](docs/guide/gallery.md#бухта-с-двух-точек)
+[![Дом выделен жёлтой рамкой. Наверху видна его модель, под компасом блок травы, справа три мини-карты.](docs/guide/images/library.jpg)](docs/guide/editing.md#наведение-и-выделение)
 
-Радиус обзора — **512 блоков** (32 чанка) · **93 FPS** в среднем [за 2,1 с полёта](docs/guide/gallery.md#сколько-кадров-в-секунду)
+[Два превью](docs/guide/editing.md#наведение-и-выделение) рядом. Дом остаётся выделенным, пока вы наводите указатель на отдельные блоки. Справа — [мини-карта и два вида сбоку](docs/guide/maps.md#три-вида-рядом-со-сценой).
 
-До цветного купола за кораблём [около 400 блоков](docs/guide/gallery.md#бухта-с-двух-точек).
+Радиус обзора **512 блоков** (32 чанка) · [**93 FPS** в среднем за 2,1 с полёта в версии 0.3.0](docs/guide/gallery.md#дальность-и-частота-кадров)
 
-## Перекрасьте крышу
+## Карты
 
-<a href="docs/guide/maps.md#рассмотреть-постройку"><img src="docs/guide/images/isometric.jpg" width="49%" alt="Мельница с красной крышей у моста на изометрической карте"></a>
-<a href="docs/guide/editing.md#заменить-блоки-крыши"><img src="docs/guide/images/windmill.webp" width="49%" alt="Анимация на модели из примера. Красный бетон становится синим, полосы терракоты остаются красными"></a>
+<a href="docs/guide/maps.md#атлас-мира"><img src="docs/guide/images/atlas-zoom.jpg" width="49%" alt="Участок атласа с реками, озёрами и горными хребтами"></a>
+<a href="docs/guide/maps.md#большая-карта"><img src="docs/guide/images/relief.jpg" width="49%" alt="Деревня в долине между горными вершинами. На карте рельефа видны горизонтали"></a>
 
-[Скачайте мельницу](docs/guide/windmill.nbt?raw=true) и [замените **313 блоков** за раз](docs/guide/editing.md#заменить-блоки-крыши). **⌘Z** вернёт красную крышу.
+[Атлас](docs/guide/maps.md#атлас-мира) показывает всё сохранённое измерение. Двойной щелчок переносит камеру на место. Для работы вблизи есть [вид сверху, срез, проекция и изометрия](docs/guide/maps.md#большая-карта).
 
-## Кто будет капитаном?
+## Рельеф и блоки
 
-<a href="docs/guide/editing.md#поработать-с-копией"><img src="docs/guide/images/ship.jpg" width="49%" alt="Пиратский корабль открыт отдельно. Видны границы постройки и стрелки перемещения"></a>
-<a href="docs/guide/search.md#выбрать-моба"><img src="docs/guide/images/fox.jpg" width="49%" alt="Среди животных выбрана лиса. Видны стрелки, кольцо поворота и пять сердец"></a>
+<a href="docs/guide/editing.md#рельеф"><img src="docs/guide/images/slope.jpg" width="49%" alt="Перед подъёмом голубой контур кисти охватывает участок с цветами у дороги"></a>
+<a href="docs/guide/editing.md#рельеф"><img src="docs/guide/images/raised.jpg" width="49%" alt="В режиме Preview цветы вместе с землёй поднялись на четыре блока"></a>
 
-Поставьте [корабль из бухты](docs/guide/gallery.md#постройки-по-отдельности) в свой мир и [переместите лису](docs/guide/search.md#выбрать-моба) на палубу.
+Один мазок [Terrain](docs/guide/editing.md#рельеф) поднял землю вместе с цветами на четыре блока. Кисть [Paint](docs/guide/editing.md#кисть) ставит и заменяет блоки. [Erase](docs/guide/editing.md#удаление) удаляет на выбор блоки, сущности или выпавшие предметы.
 
-## Узнаёте башню?
+## Сущности и NBT
 
-<a href="docs/guide/gallery.md#нижний-мир-и-край"><img src="docs/guide/images/nether.jpg" width="49%" alt="Мост над лавовым озером в Нижнем мире, между багровым и искажённым лесами"></a>
-<a href="docs/guide/gallery.md#нижний-мир-и-край"><img src="docs/guide/images/end.jpg" width="49%" alt="Та же башня с цветным куполом стоит на острове Края между обсидиановыми столбами"></a>
+[![Выделенная лиса под цветущими деревьями. В карточке видны координаты и здоровье, в сцене — стрелки перемещения и кольцо поворота.](docs/guide/images/fox.jpg)](docs/guide/search.md#выбрать-моба)
 
-[Мост в Нижнем мире и башня из бухты на острове Края](docs/guide/gallery.md#нижний-мир-и-край)
+[Добавьте моба](docs/guide/search.md#добавить-сущность), поверните его в сцене или откройте [поля NBT](docs/guide/search.md#править-данные-сущности). Через поиск можно даже [найти алмазы в сундуках](docs/guide/search.md#найти-алмазы-в-сундуках).
+
+## Свет, погода и эффекты
+
+<a href="docs/guide/gallery.md#свет-и-погода"><img src="docs/guide/images/showers.jpg" width="49%" alt="Дождь над деревней, у колодца горят факелы"></a>
+<a href="docs/guide/search.md#добавить-сущность"><img src="docs/guide/images/effects.jpg" width="49%" alt="На закате в палитре World effects выбрана молния. В сцене виден её предпросмотр"></a>
+
+[Свет, облака, туман и осадки](docs/guide/gallery.md#свет-и-погода) меняют вид сцены. [Молнию, фейерверк и облако эффекта](docs/guide/search.md#добавить-сущность) можно поставить в мир.
 
 ## Постройки и форматы
 
-- [Конвертация](docs/guide/batch.md#сменить-формат) — `.nbt` → `.schem` или `.litematic`. [Ещё три формата](docs/guide/save.md#сохранить-одну-постройку) — `.snbt`, `.schematic`, `.mcstructure`.
-- [3D-модели с текстурами](docs/guide/save.md#получить-3d-модель) — GLB, USDZ, OBJ.
-- [Jigsaw](docs/guide/gallery.md#варианты-постройки-в-jigsaw) — бросьте кубик, чтобы увидеть другую планировку.
+- [Isolate](docs/guide/editing.md#поработать-с-копией) открывает копию постройки отдельно. [Jigsaw](docs/guide/gallery.md#варианты-постройки-в-jigsaw) показывает соединения частей в сборных постройках.
+- [Конвертация](docs/guide/batch.md#сменить-формат) между Java NBT, Sponge и Litematica. [Все шесть форматов и ограничения](docs/guide/save.md#сохранить-одну-постройку).
+- [Экспорт 3D-моделей](docs/guide/save.md#получить-3d-модель) с текстурами в GLB, USDZ или OBJ.
 
-Для текстур нужна Minecraft Java. Миры **1.18–1.21.1** можно редактировать. Сначала сделайте копию.
+Для текстур нужна установленная Minecraft Java. Запись миров поддерживается для **1.18–1.21.1**. Перед правкой сделайте копию.
 
-[Галерея](docs/guide/gallery.md) · [Руководство](docs/guide/README.md) · [Сборка и разработка](docs/README.md)
+[Попробовать без своего мира](docs/guide/launch.md#попробовать-без-своего-мира) · [Руководство](docs/guide/README.md) · [Сборка и разработка](docs/README.md)

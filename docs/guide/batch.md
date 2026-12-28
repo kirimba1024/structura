@@ -11,16 +11,13 @@ APP="/Applications/Structura.app/Contents/MacOS/Structura"
 
 Для каждой команды нужен новый путь `--output`. Если файл уже существует, Structura остановится. Исходник останется на месте.
 
-## Заменить материал и получить модель
+## Получить модель с текстурами
 
 ```sh
-"$APP" --batch replace --input windmill.nbt --output blue.nbt \
-  --from minecraft:red_concrete --block minecraft:blue_concrete
-
-"$APP" --batch export --input blue.nbt --output blue.glb
+"$APP" --batch export --input windmill.nbt --output windmill.glb
 ```
 
-В `blue.nbt` синими станут 313 блоков бетона на крыше. Красная терракота останется прежней. Для экспорта модели нужен клиент Minecraft Java. Если он не найден автоматически, укажите `--assets` с путём к файлу `.jar`.
+Откройте `windmill.glb` в просмотрщике 3D. Для экспорта с текстурами нужен клиент Minecraft Java. Если он не найден автоматически, укажите `--assets` с путём к файлу `.jar`.
 
 ## Сменить формат
 
