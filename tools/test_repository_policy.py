@@ -43,6 +43,7 @@ class RepositoryPolicyTests(unittest.TestCase):
             "build.xcactivitylog", "report.crash", "report.ips",
             "actions.jsonl", "actions.1.jsonl", "performance.json", "tools/.env.local", ".env", "signing.p12",
             "docs/recovery/a/initial/processes.json", "measurements/git-signatures-before-2026.json",
+            "client.pem", "local.key", "config/id_rsa", "id_ed25519", "id_ecdsa",
         ]
         (self.root / ".gitignore").write_bytes((Path(__file__).parents[1] / ".gitignore").read_bytes())
         self.assertEqual(set(self.git("check-ignore", "--", *names).splitlines()), set(names))
@@ -78,6 +79,20 @@ class RepositoryPolicyTests(unittest.TestCase):
         self.stage("docs/new.png", b"x" * (repository_policy.LIMIT + 1))
         (self.root / "docs/new.png").write_bytes(b"small")
         self.assertEqual(len(repository_policy.check(self.root)), 1)
+
+    def test_markdown_and_disguised_credentials_are_checked_without_printing_values(self):
+        token = b"github_pat_" + b"x" * 82
+        self.stage("README.md", b"See /Users/Example/Desktop/log")
+        self.stage("config.dat", b"prefix\x00-----BEGIN OPENSSH " + b"PRIVATE KEY-----")
+        self.stage("settings.txt", token)
+        self.stage("settings.example", b"export GITHUB_TOKEN=$YOUR_TOKEN")
+        (self.root / "settings.txt").write_bytes(b"")
+        problems = repository_policy.check(self.root)
+        self.assertEqual({p.split(":")[0] for p in problems}, {"README.md", "config.dat", "settings.txt"})
+        self.assertNotIn(token.decode(), str(problems))
+        self.assertNotIn("Example", str(problems))
+        self.git("commit", "-qm", "Fixture")
+        self.assertEqual(repository_policy.check(self.root, "HEAD"), problems)
 
     def test_known_runtime_input_has_an_explicit_limit(self):
         name = "Modules/Engine/Assets/Sources/ObjectModels.json"

@@ -144,8 +144,12 @@ CPU/GPU, время первого/точного кадра и память и�
 выбор проверок и оценка разумных компромиссов. [Исследование 26 октября](research/2026-10-26-performance/README.md)
 связывает текущие механизмы и замеры с применимыми внешними подходами.
 
-`tools/package-check.py` проверяет распакованный выпуск без установленного
-Python/Xcode через batch; сверяет BuildInfo.json и права bundle — [0088](decisions/0088-local-package-provenance.md).
+`./dev package` обновляет `build/package/Structura-macOS-arm64.zip` только после проверки
+архива и сверки исходников и HEAD с началом сборки. При результате `changed`
+прежний ZIP остаётся на месте. [Происхождение пакета](decisions/0088-local-package-provenance.md).
+
+`tools/package-check.py` проверяет команды распакованного приложения с пустым
+путём поиска исполняемых файлов, сверяет BuildInfo.json и права bundle.
 Подпись Developer ID, macOS 15 и Minecraft требуют
 отдельного окружения. Инструменты извлечения — [Tools](../tools/README.md).
 

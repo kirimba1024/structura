@@ -24,14 +24,28 @@ APP="/Applications/Structura.app/Contents/MacOS/Structura"
 
 ## Сменить формат
 
+Из одного [файла мельницы](windmill.nbt?raw=true) можно получить и схему Sponge для WorldEdit, и постройку для Litematica. Откройте Терминал в папке с файлом.
+
 ```sh
+APP="/Applications/Structura.app/Contents/MacOS/Structura"
 "$APP" --batch convert --input windmill.nbt --output windmill.schem
-"$APP" --batch convert --input village.litematic --region Mill --output mill.nbt
+"$APP" --batch convert --input windmill.nbt --output windmill.litematic
 ```
 
-Для Litematic укажите имя региона через `--region`, для Java NBT с несколькими палитрами — номер через `--palette`, начиная с нуля. При обычной правке сохраняйте исходный формат. Для смены формата используйте `convert`.
+### Вернуть мельницу в NBT
 
-Если преобразование грозит потерей данных, сначала прочитайте причину отказа. Флаг `--allow-loss` у `convert` и `export` разрешает перечисленные потери. Для `VOX` он обязателен.
+В файле `windmill.litematic` мельница занимает один регион `Selection`. При возврате в NBT Structura предупредит, что изменятся данные о расположении региона и другие служебные поля. По умолчанию команда остановится.
+
+Если вам нужна сама постройка, для этого примера можно разрешить преобразование. У мельницы сохранятся все **1 388 блоков** и их расположение относительно друг друга.
+
+```sh
+"$APP" --batch convert --input windmill.litematic --region Selection \
+  --output restored.nbt --allow-loss
+```
+
+В других файлах Litematica укажите имя нужного региона через `--region`. В Java NBT с несколькими палитрами выберите номер через `--palette`, начиная с нуля.
+
+Для своих файлов сначала запускайте `convert` и `export` без `--allow-loss`. Этот флаг разрешает все перечисленные потери. Для `VOX` он обязателен.
 
 ## Взять часть мира
 

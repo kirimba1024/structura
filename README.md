@@ -1,32 +1,42 @@
 # Structura
 
-**[Скачать Structura для Mac (ZIP)](https://github.com/kirimba1024/structura/releases/latest/download/Structura-macOS-arm64.zip)** · Apple Silicon · macOS 15+ · [Первый запуск](docs/guide/launch.md)
+**3D-редактор миров Minecraft Java для Mac.**
 
-Structura — 3D-редактор миров Minecraft Java. Выберите бухту на карте, поставьте корабль у причала и посмотрите с другого берега, как он вписался в пейзаж.
+**[Скачать для Mac · ZIP](https://github.com/kirimba1024/structura/releases/latest/download/Structura-macOS-arm64.zip)** · Apple Silicon · macOS 15+ · [Первый запуск](docs/guide/launch.md) · [Попробовать без мира](#перекрасьте-крышу) · [Форматы](docs/guide/save.md#сохранить-одну-постройку)
 
-![Бухта в Structura. У причала стоит парусник, за ним видны мельницы, островной замок и башня на дальнем хребте.](docs/guide/images/harbour.jpg)
+[![Бухта в Structura. У причала пиратский корабль, за ним замок и башня с цветным куполом на хребте.](docs/guide/images/harbour.jpg)](docs/guide/gallery.md#бухта-с-двух-точек)
 
-**Радиус обзора — 512 блоков.** До башни с цветным куполом отсюда около 400 блоков. В открытом тестовом мире на M4 Pro подгрузка и отрисовка после перемещения на 112 блоков заняли **166 мс**, на обратном пути — **81 мс**. [Оба ракурса и условия замера](docs/guide/gallery.md#бухта-с-двух-точек)
+Радиус обзора — **512 блоков** (32 чанка) · **93 FPS** в среднем [за 2,1 с полёта](docs/guide/gallery.md#сколько-кадров-в-секунду)
 
-<a href="docs/guide/editing.md#поработать-с-копией"><img src="docs/guide/images/ship.jpg" width="49%" alt="Корабль из бухты открыт отдельно, видны границы постройки и стрелки перемещения"></a>
-<a href="docs/guide/search.md#выбрать-моба"><img src="docs/guide/images/fox.jpg" width="49%" alt="В стаде выделена лиса. Слева видны её координаты, поворот и здоровье"></a>
+До цветного купола за кораблём [около 400 блоков](docs/guide/gallery.md#бухта-с-двух-точек).
 
-[Откройте постройку отдельно](docs/guide/editing.md#поработать-с-копией), чтобы переделать её перед вставкой. В мире можно [выбрать одного моба](docs/guide/search.md#выбрать-моба), повернуть его и проверить свойства.
+## Перекрасьте крышу
 
-<a href="docs/guide/gallery.md#нижний-мир-и-край"><img src="docs/guide/images/nether.jpg" width="49%" alt="Нижний мир. Мост над лавой между багровым и искажённым лесами"></a>
-<a href="docs/guide/gallery.md#нижний-мир-и-край"><img src="docs/guide/images/end.jpg" width="49%" alt="Край. Башня из бухты и ещё две постройки на соседних островах"></a>
+<a href="docs/guide/maps.md#рассмотреть-постройку"><img src="docs/guide/images/isometric.jpg" width="49%" alt="Мельница с красной крышей у моста на изометрической карте"></a>
+<a href="docs/guide/editing.md#заменить-блоки-крыши"><img src="docs/guide/images/windmill.webp" width="49%" alt="Анимация на модели из примера. Красный бетон становится синим, полосы терракоты остаются красными"></a>
 
-[Нижний мир и Край](docs/guide/gallery.md#нижний-мир-и-край) · [Галерея и файлы построек](docs/guide/gallery.md#постройки-по-отдельности)
+[Скачайте мельницу](docs/guide/windmill.nbt?raw=true) и [замените **313 блоков** за раз](docs/guide/editing.md#заменить-блоки-крыши). **⌘Z** вернёт красную крышу.
 
-## От карты до отдельного блока
+## Кто будет капитаном?
 
-<a href="docs/guide/maps.md"><img src="docs/guide/images/isometric.jpg" width="49%" alt="Изометрическая карта с рекой, мостом и мельницей под красной крышей"></a>
-<a href="docs/guide/editing.md#пройтись-кистью"><img src="docs/guide/images/paint.jpg" width="49%" alt="Та же мельница в 3D. Слева открыты палитра блоков и настройки кисти"></a>
+<a href="docs/guide/editing.md#поработать-с-копией"><img src="docs/guide/images/ship.jpg" width="49%" alt="Пиратский корабль открыт отдельно. Видны границы постройки и стрелки перемещения"></a>
+<a href="docs/guide/search.md#выбрать-моба"><img src="docs/guide/images/fox.jpg" width="49%" alt="Среди животных выбрана лиса. Видны стрелки, кольцо поворота и пять сердец"></a>
 
-Дважды щёлкните [на карте](docs/guide/maps.md), чтобы подлететь к постройке. [Кистью](docs/guide/editing.md#пройтись-кистью) можно заменить один блок или целый участок стены.
+Поставьте [корабль из бухты](docs/guide/gallery.md#постройки-по-отдельности) в свой мир и [переместите лису](docs/guide/search.md#выбрать-моба) на палубу.
 
-**Попробуйте без своего мира.** [Скачайте мельницу с красной крышей](docs/guide/windmill.nbt?raw=true) (39 КиБ) и [перекрасьте крышу](docs/guide/editing.md#заменить-блоки-крыши). **⌘Z** вернёт прежний цвет.
+## Узнаёте башню?
 
-Для текстур и моделей нужна установленная Minecraft Java. Редактор сохраняет миры **Java 1.18–1.21.1**. Перед первой правкой сделайте копию мира.
+<a href="docs/guide/gallery.md#нижний-мир-и-край"><img src="docs/guide/images/nether.jpg" width="49%" alt="Мост над лавовым озером в Нижнем мире, между багровым и искажённым лесами"></a>
+<a href="docs/guide/gallery.md#нижний-мир-и-край"><img src="docs/guide/images/end.jpg" width="49%" alt="Та же башня с цветным куполом стоит на острове Края между обсидиановыми столбами"></a>
 
-[Руководство](docs/guide/README.md) · [Форматы и экспорт](docs/guide/save.md) · [Сборка и разработка](docs/README.md)
+[Мост в Нижнем мире и башня из бухты на острове Края](docs/guide/gallery.md#нижний-мир-и-край)
+
+## Постройки и форматы
+
+- [Конвертация](docs/guide/batch.md#сменить-формат) — `.nbt` → `.schem` или `.litematic`. [Ещё три формата](docs/guide/save.md#сохранить-одну-постройку) — `.snbt`, `.schematic`, `.mcstructure`.
+- [3D-модели с текстурами](docs/guide/save.md#получить-3d-модель) — GLB, USDZ, OBJ.
+- [Jigsaw](docs/guide/gallery.md#варианты-постройки-в-jigsaw) — бросьте кубик, чтобы увидеть другую планировку.
+
+Для текстур нужна Minecraft Java. Миры **1.18–1.21.1** можно редактировать. Сначала сделайте копию.
+
+[Галерея](docs/guide/gallery.md) · [Руководство](docs/guide/README.md) · [Сборка и разработка](docs/README.md)

@@ -8,6 +8,7 @@ import sys
 
 from dev_runs import latest_run, run_steps
 from affected_tests import TEST_CLASS
+from package_app import finish_package
 from package_targets import read_targets, source_files
 
 
@@ -112,7 +113,7 @@ def steps_for(args, run_dir):
                 ("launch", ["open", str(app), "--args", *args.arguments], [])]
     if args.command == "package":
         return [("release", xcode_command("build", "Release", run_dir), []),
-                ("package", [sys.executable, str(TOOLS / "package_app.py")], [])]
+                ("package", [sys.executable, str(TOOLS / "package_app.py"), str(run_dir)], [])]
     if args.command in {"build", "release"}:
         configuration = "Release" if args.command == "release" else "Debug"
         return [(args.command, xcode_command("build", configuration, run_dir), [])]
@@ -319,7 +320,7 @@ def main():
             if getattr(args, "affected_selection", None):
                 (run_dir / "selected-tests.json").write_text(json.dumps(args.affected_selection, indent=2) + "\n")
             return steps_for(args, run_dir)
-        return run_steps(ROOT, " ".join(sys.argv[1:]), prepare)
+        return run_steps(ROOT, " ".join(sys.argv[1:]), prepare, finish_package if args.command == "package" else None)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
 

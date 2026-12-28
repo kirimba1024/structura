@@ -256,7 +256,7 @@ def print_test_failures(tests, report):
         print(f"  {len(failures)-10} more failures in {report}", file=sys.stderr)
 
 
-def run_steps(root, label, make_steps):
+def run_steps(root, label, make_steps, finish=None):
     folder = root / "build/dev"
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "runner.lock").open("a") as lock:
@@ -265,10 +265,10 @@ def run_steps(root, label, make_steps):
         except BlockingIOError:
             print("Another dev run is active. Use ./dev status to inspect it.", file=sys.stderr)
             return 1
-        return execute(root, folder, label, make_steps)
+        return execute(root, folder, label, make_steps, finish)
 
 
-def execute(root, folder, label, make_steps):
+def execute(root, folder, label, make_steps, finish=None):
     started = time.monotonic()
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     run_dir = folder / "runs" / f"{stamp}-{uuid.uuid4().hex[:6]}"
@@ -373,6 +373,13 @@ def execute(root, folder, label, make_steps):
             metadata["retention_error"] = str(error)
             metadata["status"] = "failed"
             exit_code = metadata["exit_code"] = 1
+        if finish is not None:
+            try:
+                finish(root, run_dir, metadata)
+            except (OSError, ValueError, subprocess.CalledProcessError) as error:
+                metadata.update(status="failed", reason=str(error), exit_code=1)
+                print(error, file=sys.stderr)
+                exit_code = 1
         metadata["seconds"] = round(time.monotonic() - started, 3)
         write_json(report, metadata)
         try:

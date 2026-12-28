@@ -27,6 +27,11 @@ performance.json
 *.p12
 *.pfx
 *.mobileprovision
+*.pem
+*.key
+id_rsa
+id_ed25519
+id_ecdsa
 /docs/recovery/**/security-launch-items.json
 /docs/recovery/**/codesign-verified-unsandboxed.json
 /docs/recovery/**/processes.json

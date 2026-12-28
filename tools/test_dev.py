@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 import dev
 import dev_runs
+import package_app
 
 
 class DevelopmentCommandsTests(unittest.TestCase):
@@ -230,6 +231,55 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertEqual(report["status"], "changed")
         self.assertEqual(report["changed_sources"], ["Modules/Engine/WorldModel/Sources/Value.swift"])
+
+    def package_fixture(self, code, missing_archive=False):
+        output = self.root / "build/package"
+
+        def populate(folder, value):
+            for name in ("Structura.app", "symbols"):
+                path = folder / name
+                path.mkdir(parents=True)
+                (path / "payload").write_text(value)
+            (folder / package_app.SYMBOLS).write_text(value)
+            if not missing_archive or folder == output:
+                (folder / package_app.ARCHIVE).write_text(value)
+
+        def prepare(folder):
+            plan = dev.steps_for(SimpleNamespace(command="package"), folder)
+            self.assertEqual(plan[-1][1][-1], str(folder))
+            populate(folder / "package", "new")
+            return [("package", [sys.executable, "-c", code], [])]
+
+        populate(output, "previous")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            result = dev_runs.run_steps(self.root, "package", prepare, package_app.finish_package)
+        run = dev_runs.latest_run(self.root)
+        self.assertEqual(run["exit_code"], result)
+        self.assertFalse((Path(run["directory"]) / "package").exists())
+        for name in ("Structura.app/payload", "symbols/payload", package_app.SYMBOLS, package_app.ARCHIVE):
+            self.assertEqual((output / name).read_text(), "previous" if result else "new")
+        return run
+
+    def test_package_replaces_both_archives_only_on_success(self):
+        self.assertEqual(self.package_fixture("pass")["status"], "passed")
+
+    def test_package_keeps_previous_release_when_sources_change(self):
+        code = "from pathlib import Path; Path('Modules/Engine/WorldModel/Sources/Value.swift').write_text('changed')"
+        self.assertEqual(self.package_fixture(code)["status"], "changed")
+
+    def test_package_keeps_previous_release_when_only_head_changes(self):
+        code = ("import subprocess; subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', "
+                "'commit', '--allow-empty', '-qm', 'New head'], check=True)")
+        run = self.package_fixture(code)
+        self.assertEqual(run["status"], "failed")
+        self.assertTrue(run["sources_unchanged"])
+        self.assertIn("HEAD changed", run["reason"])
+
+    def test_failed_package_never_publishes_partial_output(self):
+        self.assertEqual(self.package_fixture("raise SystemExit(2)")["exit_code"], 2)
+
+    def test_package_restores_symbols_and_application_if_archive_replacement_fails(self):
+        self.assertEqual(self.package_fixture("pass", missing_archive=True)["status"], "failed")
 
     def test_package_sources_are_tracked_and_generated_files_are_excluded(self):
         module = self.root / "Modules/Core/Sources/Value.swift"
