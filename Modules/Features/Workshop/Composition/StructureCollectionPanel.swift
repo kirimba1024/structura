@@ -8,6 +8,21 @@ import SwiftUI
 import Workshop
 import WorldModel
 
+struct CollectionPasteTarget {
+    private let title: String?
+    let unavailable: String?
+
+    @MainActor init(_ document: DocumentSession) {
+        title = document.commandContext == .document && document.editing != nil ? document.documentContextTitle : nil
+        unavailable = document.workshop.busy ? "Wait for the current operation to finish" : document.editorModeUnavailable(closingStructureCollection: true)
+    }
+
+    func detail(_ action: String) -> String {
+        guard let title else { return action + "." }
+        return action + " in " + title + "."
+    }
+}
+
 struct StructureCollectionPanel: View {
     private struct PageIdentity: Hashable {
         let folder: URL
@@ -33,8 +48,10 @@ struct StructureCollectionPanel: View {
     private var resourceFiles: [URL] { [session.client].compactMap { $0 } + session.application.resourcePacks }
 
     var body: some View {
+        let document = workshop.documentForPresentation ?? session
+        let pasteTarget = CollectionPasteTarget(document)
         VStack(alignment: .leading, spacing: 8) {
-            header
+            header(pasteTarget)
             filters
             if let input = savingClipboard {
                 StructureLibrarySavePanel(input: input, busy: workshop.librarySave != nil, message: workshop.librarySaveMessage) {
@@ -47,8 +64,8 @@ struct StructureCollectionPanel: View {
                         ForEach(collection.pageEntries) { entry in
                             StructureCollectionTile(
                                 entry: entry, collection: collection, pictures: pictures,
-                                disabled: workshop.busy || workshop.placingLibraryCopy || (workshop.activeEditor ?? session).editing?.fileBusy == true,
-                                pasteUnavailable: pasteUnavailable, open: { workshop.openCollectionEntry(entry, revision: collection.revision) },
+                                disabled: workshop.busy || workshop.placingLibraryCopy || document.editing?.fileBusy == true,
+                                pasteTarget: pasteTarget, open: { workshop.openCollectionEntry(entry, revision: collection.revision) },
                                 paste: { workshop.pasteCollectionEntry(entry, revision: collection.revision) })
                         }
                     }.padding(1)
@@ -79,7 +96,7 @@ struct StructureCollectionPanel: View {
             .task(id: resourceFiles) { await prepareResources() }
     }
 
-    private var header: some View {
+    private func header(_ pasteTarget: CollectionPasteTarget) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Structures").font(Appearance.title)
@@ -93,8 +110,8 @@ struct StructureCollectionPanel: View {
             }
             Spacer(minLength: 4)
             TextActionButton(
-                "Paste file…", symbol: CommandIcon.paste.symbol, detail: "Choose any supported structure file and place a copy in the current document.",
-                disabledReason: pasteUnavailable
+                "Paste file…", symbol: CommandIcon.paste.symbol, detail: pasteTarget.detail("Choose a supported structure file and place a copy"),
+                disabledReason: pasteTarget.unavailable
             ) { workshop.pasteStructureFile() }
             TextActionButton(
                 "Save clipboard…", symbol: CommandIcon.save.symbol, detail: "Save a named reusable copy with its tags and anchor in Structures.",
@@ -231,13 +248,6 @@ struct StructureCollectionPanel: View {
         }.frame(minHeight: Appearance.controlHeight)
     }
 
-    private var pasteUnavailable: String? {
-        let target = workshop.activeEditor ?? session
-        if target.commandContext == .jigsaw { return "Jigsaw is view only" }
-        guard let editing = target.editing else { return "Open a world or structure first" }
-        return editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil
-    }
-
     private func notice(_ message: String, retry: (() -> Void)?) -> some View {
         HStack(alignment: .top, spacing: 8) {
             ActionIcon("exclamationmark.triangle")
@@ -286,7 +296,7 @@ struct StructureCollectionTile: View {
     @Bindable var collection: StructureCollection
     let pictures: CollectionPictureCache
     let disabled: Bool
-    let pasteUnavailable: String?
+    let pasteTarget: CollectionPasteTarget
     let open: () -> Void
     let paste: () -> Void
     private var thumbnail: CollectionThumbnail? { collection.previews[entry.id] }
@@ -337,8 +347,8 @@ struct StructureCollectionTile: View {
             }.buttonStyle(.plain).disabled(reason: unavailable)
                 .accessibilityLabel("Open " + entry.name).hoverHint(openHint)
             TextActionButton(
-                "Paste", symbol: CommandIcon.paste.symbol, detail: "Place a reusable copy in the current document, keeping this source unchanged.",
-                disabledReason: unavailable ?? pasteUnavailable, action: paste)
+                "Paste", symbol: CommandIcon.paste.symbol, detail: pasteTarget.detail("Place a copy") + " The source stays unchanged.",
+                disabledReason: unavailable ?? pasteTarget.unavailable, action: paste)
             if entry.supportsReview {
                 HStack(spacing: 4) {
                     if collection.marksAvailable {

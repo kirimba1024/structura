@@ -324,7 +324,9 @@ import XCTest
         let target = try XCTUnwrap(room.editing)
         room.showWorld()
         source.select(.init(.init(x: 8, y: 0, z: 4), .init(x: 9, y: 0, z: 4)))
-        let began = expectation(description: "Clipboard worker held")
+        await source.waitForSelection()
+        source.trimCopyMargins = true
+        let began = expectation(description: "Clipboard trimming worker held")
         let release = DispatchSemaphore(value: 0)
         defer { release.signal() }
         let holding = Task {

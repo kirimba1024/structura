@@ -592,6 +592,68 @@ import XCTest
         await session.shutdown()
     }
 
+    func testPasteHintsFollowThePlacementDestinationAndExplainUnavailableTargets() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(8, 4, 8))
+        defer { fixture.remove() }
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let level: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "LevelName": .string("Riverbank")])])
+        try Deflater.encode(NBTWriter.encode(level), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let materials = try TestResources.materials()
+        let dialogs = WindowDialogs(fileSelection: { _ in fixture.file }) { _, complete in complete(.OK) }
+        let session = DocumentSession(options: fixture.session.options, dialogs: dialogs)
+        let workshop = session.workshop
+        let collection = workshop.collection
+        collection.configureSavedCopies(directory: nil)
+        session.application.preferences.structureCollection = fixture.root
+        let (window, host) = collectionWindow(session, materials: materials)
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+
+        func checkHints(_ expected: String) async throws {
+            workshop.browseCollection()
+            await collection.waitUntilIdle()
+            let titles = ["Paste", "Paste file…"]
+            await waitForLayout(
+                host,
+                when: {
+                    titles.allSatisfy { self.target($0, in: host)?.accessibilityHelp()?.contains(expected) == true }
+                })
+            for title in titles {
+                let button = try XCTUnwrap(target(title, in: host))
+                let help = try XCTUnwrap(button.accessibilityHelp())
+                XCTAssertEqual(button.toolTip, help)
+                for marker in ["World · ", "Structure · ", "Unavailable:"] {
+                    XCTAssertEqual(help.contains(marker), expected.contains(marker), help)
+                }
+            }
+        }
+
+        try await checkHints("Unavailable: Open an active world or structure first")
+        workshop.collectionShown = false
+        session.open(world, preparedMaterials: materials)
+        await session.waitForOpening()
+        let root = try XCTUnwrap(session.editing, session.details)
+        try await workshop.create(fixture.value, to: fixture.root.appendingPathComponent("Tower.nbt"))
+        let isolated = try XCTUnwrap(workshop.activeEditor?.editing)
+        try await checkHints("Structure · Tower.nbt")
+        workshop.pasteCollectionEntry(try XCTUnwrap(collection.pageEntries.first), revision: collection.revision)
+        await workshop.waitUntilReady()
+        XCTAssertTrue(isolated.isStamping, isolated.statusModel.fileMessage)
+        XCTAssertFalse(root.isStamping)
+
+        workshop.returnToDocument()
+        try await checkHints("World · Riverbank")
+        workshop.pasteStructureFile()
+        await workshop.waitUntilReady()
+        XCTAssertTrue(root.isStamping, root.statusModel.fileMessage)
+        session.showJigsaw()
+        try await checkHints("Unavailable: Jigsaw is view only")
+        await session.shutdown()
+    }
+
     func testCollectionLayoutRendersOffscreenWithReadyPreviewsAtCompactAndWideSizes() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8, 4, 8))
         defer { fixture.remove() }
@@ -619,7 +681,8 @@ import XCTest
         XCTAssertTrue(collection.accepts(first, revision: collection.revision))
         let tile = NSHostingView(
             rootView: StructureCollectionTile(
-                entry: first, collection: collection, pictures: CollectionPictureCache(), disabled: false, pasteUnavailable: nil, open: {}, paste: {}
+                entry: first, collection: collection, pictures: CollectionPictureCache(), disabled: false, pasteTarget: CollectionPasteTarget(fixture.session),
+                open: {}, paste: {}
             ).frame(width: 172).hoverHints())
         tile.frame.size = NSSize(width: 172, height: 280)
         await waitForLayout(tile)
@@ -679,27 +742,13 @@ import XCTest
         collection.load(folder)
         await collection.waitUntilIdle()
         XCTAssertEqual(collection.pageCount, 2)
-        let size = CGSize(width: 576, height: 460)
-        let host = NSHostingView(
-            rootView: StructureCollectionPanel(session: fixture.session, materials: try TestResources.materials())
-                .frame(width: size.width, height: size.height))
-        host.sizingOptions = []
-        host.frame = NSRect(origin: .zero, size: size)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: true)
-        window.isReleasedWhenClosed = false
-        window.contentView = host
+        let (window, host) = collectionWindow(fixture.session, materials: try TestResources.materials())
         defer {
             window.contentView = nil
             window.close()
         }
-        XCTAssertFalse(window.isVisible)
-
-        func targets(_ view: NSView) -> [HoverHintTarget] {
-            if let target = view as? HoverHintTarget { return [target] }
-            return view.subviews.flatMap(targets)
-        }
         func target(_ title: String) -> HoverHintTarget? {
-            targets(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }
+            self.target(title, in: host)
         }
         func scroll(_ view: NSScrollView, down distance: CGFloat) {
             let clip = view.contentView
@@ -758,6 +807,26 @@ import XCTest
         XCTAssertEqual(singlePage.contentView.bounds.height, viewportHeight, accuracy: 0.5)
         workshop.collectionShown = false
         await fixture.session.shutdown()
+    }
+
+    private func collectionWindow(_ session: DocumentSession, materials: MaterialLibrary) -> (NSWindow, NSView) {
+        let size = CGSize(width: 576, height: 460)
+        let host = NSHostingView(rootView: StructureCollectionPanel(session: session, materials: materials).frame(width: size.width, height: size.height))
+        host.sizingOptions = []
+        host.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        XCTAssertFalse(window.isVisible)
+        return (window, host)
+    }
+
+    private func target(_ title: String, in view: NSView) -> HoverHintTarget? {
+        if let hint = view as? HoverHintTarget, hint.accessibilityHelp()?.hasPrefix(title + "\n") == true { return hint }
+        for child in view.subviews {
+            if let match = target(title, in: child) { return match }
+        }
+        return nil
     }
 
     private func seconds(_ duration: Duration) -> Double {

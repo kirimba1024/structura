@@ -138,27 +138,35 @@ import simd
         descriptor.storageMode = .shared
         descriptor.usage = [.renderTarget, .shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        for z in [-1408, -1404] {
-            let leafPoint = BlockPosition(x: 160, y: 136, z: z)
-            let glassPoint = leafPoint + BlockPosition(x: 0, y: 0, z: -1)
+        let faces: [(UInt32, Int)] = [(4, -1408), (4, -1404), (0, -1408), (1, -1408), (2, -1408), (3, -1408), (5, -1409)]
+        for (index, boundary) in faces.enumerated() {
+            let (face, z) = boundary
+            let axis = Int(face / 2)
+            var normal = SIMD3<Int>.zero
+            normal[axis] = face.isMultiple(of: 2) ? -1 : 1
+            let leafPoint = BlockPosition(x: face == 1 ? 175 : 160, y: 136, z: z)
+            let glassPoint = leafPoint + normal
             func quad(_ p: BlockPosition, face: UInt32, material: UInt32) -> TerrainQuad {
                 TerrainQuad(
                     position: UInt32(p.x & 15) | UInt32(p.y + 2048) << 8 | UInt32(p.z & 15) << 24,
                     surface: material | face << 16 | (material == 0 ? 1 : 2) << 19, tint: 0xffff_ffff, shape: 0)
             }
-            let leaf = quad(leafPoint, face: 4, material: 0)
-            let pane = quad(glassPoint, face: 5, material: 1)
+            let leaf = quad(leafPoint, face: face, material: 0)
+            let pane = quad(glassPoint, face: face ^ 1, material: 1)
             let address = leafPoint.column
             let other = glassPoint.column
-            _ = await renderer.retain([address, other], revision: UInt64(z + 2048))
-            for distance in [0.2, 0.5, 2.0, 8.0] {
-                for sideways in [0.0, 0.13, 0.79, 2.35] {
-                    let target = leafPoint.vector + SIMD3(0.5, 0.5, 0)
-                    let eye = target + SIMD3(sideways, 0.23, -distance)
+            _ = await renderer.retain([address, other], revision: UInt64(index + 1))
+            for distance in face == 4 ? [0.2, 0.5, 2.0, 8.0] : [0.2] {
+                for sideways in face == 4 ? [0.0, 0.13, 0.79, 2.35] : [0.13] {
+                    let target = leafPoint.vector + 0.5 + SIMD3<Double>(normal) * 0.5
+                    var eye = target + SIMD3<Double>(normal) * distance
+                    eye[(axis + 1) % 3] += sideways
+                    eye[(axis + 2) % 3] += 0.23
                     let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(target - eye)), aspect: 1, inputAt: nil)
                     func packet(_ a: ColumnAddress, _ opaque: [TerrainQuad], _ translucent: [TerrainQuad]) -> TerrainPacket {
                         TerrainPacket(
-                            address: a, opaque: opaque, translucent: translucent, minimumY: 136, maximumY: 137, sourceFingerprint: 0, approximateStates: [])
+                            address: a, opaque: opaque, translucent: translucent, minimumY: min(leafPoint.y, glassPoint.y),
+                            maximumY: max(leafPoint.y, glassPoint.y) + 1, sourceFingerprint: 0, approximateStates: [])
                     }
                     _ = try await renderer.install(
                         address == other ? [packet(address, [leaf], [])] : [packet(address, [leaf], []), packet(other, [], [])], documentRevision: 0)
@@ -169,7 +177,7 @@ import simd
                     let solid = stride(from: 0, to: before.count, by: 4).filter { before[$0 + 2] > 180 && before[$0 + 1] < 50 && before[$0] < 50 }
                     XCTAssertGreaterThan(solid.count, 0)
                     let changed = solid.filter { abs(Int(after[$0 + 2]) - Int(before[$0 + 2])) > 3 || abs(Int(after[$0]) - Int(before[$0])) > 3 }.count
-                    XCTAssertEqual(changed, 0, "Glass/leaf boundary z=\(z), distance=\(distance), sideways=\(sideways)")
+                    XCTAssertEqual(changed, 0, "Glass/leaf boundary face=\(face), z=\(z), distance=\(distance), sideways=\(sideways)")
                     let holes = stride(from: 0, to: before.count, by: 4).filter { before[$0 + 1] > 100 && before[$0 + 2] > 100 }
                     if !holes.isEmpty {
                         XCTAssertGreaterThan(
@@ -177,7 +185,7 @@ import simd
                             "Glass remains visible through cutout holes: z=\(z), distance=\(distance), sideways=\(sideways)")
                     }
                     if distance >= 2, sideways == 0 {
-                        let front = quad(glassPoint, face: 4, material: 1)
+                        let front = quad(glassPoint, face: face, material: 1)
                         _ = try await renderer.install(
                             address == other ? [packet(address, [leaf], [front])] : [packet(address, [leaf], []), packet(other, [], [front])],
                             documentRevision: 0)

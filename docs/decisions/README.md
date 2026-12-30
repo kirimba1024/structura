@@ -831,3 +831,5 @@
 | 0851 | [Подтверждённая позиция и покрытие карты](0851-ready-placement-and-map-coverage.md) | принято 03.12.2026, целевой Debug пройден. |
 | 0852 | [Подготовка размещения, щелчки карты и поиск файлов](0852-prepared-placement-and-map-clicks.md) | — |
 | 0853 | [Снимки редактора и руководство](0853-editor-guide.md) | — |
+| 0854 | [Адресат вставки в Structures](0854-structures-paste-destination.md) | — |
+| 0855 | [Проверки правок, границ стекла и покрытия карты](0855-offscreen-regressions.md) | — |

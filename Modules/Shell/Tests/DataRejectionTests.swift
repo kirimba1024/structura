@@ -210,8 +210,7 @@ import XCTest
         await editing.previewWork.wait()
         XCTAssertEqual(editing.preview?.extent, BlockSelection(other, other))
         XCTAssertTrue(editing.canApplyPreview)
-        XCTAssertEqual(editing.objectModel.dataInput.current(draft.target)?.text, draft.text)
-        XCTAssertTrue(editing.objectModel.dataInput.current(draft.target)?.isDirty == true)
+        XCTAssertNil(editing.objectModel.dataInput.current(draft.target))
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         await session.shutdown()
@@ -224,7 +223,8 @@ import XCTest
             let (editing, context) = try await inspect(fixture)
             let session = fixture.session
             try update(editing, to: 123)
-            let draft = try XCTUnwrap(context.draft(in: editing))
+            let old = try XCTUnwrap(context.draft(in: editing)?.snapshot())
+            XCTAssertTrue(old.isDirty)
             let gate = ExecutionGate()
             let began = waiting ? expectation(description: "Data operation held") : nil
             let cancelled = waiting ? expectation(description: "Reject waiting for cancellation") : nil
@@ -237,13 +237,17 @@ import XCTest
             if let cancelled { await fulfillment(of: [cancelled], timeout: 5) }
             session.showScene()
             session.showWorkspace(.data(context))
+            XCTAssertNil(context.draft(in: editing))
+            let current = editing.objectModel.dataInput.install(old.target, revision: editing.documentRevision, text: old.baseline, reload: false)
+            XCTAssertNotEqual(current.id, old.id)
+            try update(editing, to: 456)
             await gate.release()
             await session.waitForDataAcceptance()
             await editing.waitForDataChange()
             XCTAssertEqual(session.activeDataContext?.id, context.id)
-            XCTAssertEqual(context.draft(in: editing)?.id, draft.id)
-            XCTAssertEqual(context.draft(in: editing)?.text, draft.text)
-            XCTAssertTrue(context.draft(in: editing)?.isDirty == true)
+            XCTAssertEqual(context.draft(in: editing)?.id, current.id)
+            XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"], .long(456))
+            XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
             await session.shutdown()
         }
     }

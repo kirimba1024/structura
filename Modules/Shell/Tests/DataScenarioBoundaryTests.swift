@@ -14,7 +14,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class DataScenarioBoundaryTests: XCTestCase {
-    func testApplyChangesLeavesOtherObjectAndProfileInputUntouchedAndSaveWritesOnlyTheDocument() async throws {
+    func testSwitchingObjectsCancelsOldInputAndSaveWritesOnlyTheDocument() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let player = try PlayerSaveScenario(nested: false)
@@ -55,11 +55,11 @@ import XCTest
         XCTAssertEqual(editing.statusModel.history.worldActions, 2)
         XCTAssertTrue(editing.statusModel.isDirty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
-        XCTAssertEqual(editing.objectModel.dataInput.pending.map(\.text), [otherDraft.text])
+        XCTAssertTrue(editing.objectModel.dataInput.pending.isEmpty)
         XCTAssertEqual(session.players.text, profileInput)
         XCTAssertEqual(try Data(contentsOf: player.file), player.original)
-        XCTAssertFalse(EditorCommand.save.enabled(in: session))
-        XCTAssertTrue(editing.objectModel.dataInput.discard(otherDraft))
+        XCTAssertTrue(EditorCommand.save.enabled(in: session))
+        XCTAssertFalse(editing.objectModel.dataInput.discard(otherDraft))
         EditorCommand.save.perform(in: session)
         await editing.waitForAcceptedWrites()
         let saved = try StructureFormat.read(fixture.file)
@@ -93,14 +93,14 @@ import XCTest
         session.openDataEditor()
         await editing.waitForDataChange()
         editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(editing.objectModel.objectNBT), with: .long(123)))
-        let input = editing.objectModel.objectNBT
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
         EditorCommand.apply.perform(in: session)
         session.showScene()
         editing.choose(.init(x: 1, y: 0, z: 1), extending: false)
         await session.waitForDataAcceptance()
         await editing.waitForAction()
         XCTAssertEqual(editing.statusModel.history.worldActions, 0)
-        XCTAssertEqual(editing.objectModel.dataInput.current(.block(point))?.text, input)
+        XCTAssertNil(editing.objectModel.dataInput.current(.block(point)))
         XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"], .long(99))
         await session.shutdown()
     }

@@ -78,7 +78,7 @@ import XCTest
         XCTAssertEqual(values.input.field?.draft, "9007199254740993")
     }
 
-    func testPendingFieldSurvivesAnotherTargetAndApplyCreatesOneSavedUndo() async throws {
+    func testApplyingAnExactLongFieldCreatesOneSavedUndo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -92,14 +92,8 @@ import XCTest
         let row = NBTOutline.row(.long(99), path: [.key("CustomChest")])
         draft.tree.choose(row, value: .long(99), source: draft.text)
         draft.tree.field?.draft = "9007199254740993"
-        XCTAssertTrue(editing.hasUnsavedChanges)
-        editing.choose(.zero, extending: false)
-        editing.inspectBlock(reload: false)
-        await editing.waitForAction()
-        editing.choose(point, extending: false)
-        editing.inspectBlock(reload: false)
-        await editing.waitForAction()
-        XCTAssertTrue(editing.objectModel.dataInput.current(.block(point))?.tree === draft.tree)
+        XCTAssertTrue(draft.tree.hasChanges)
+        XCTAssertFalse(editing.hasUnsavedChanges)
         XCTAssertEqual(draft.tree.field?.draft, "9007199254740993")
         try await editing.acceptObjectData(entities: false)
         XCTAssertFalse(draft.tree.hasChanges)

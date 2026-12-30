@@ -75,13 +75,18 @@ extension MapOverview {
     {
         guard surfaceRequestsAllowed, geometry.mode == .surface, geometry.projection == .top else { return nil }
         let reportIssue = reportSurfaceIssue
-        let missing = columns.filter { !surfaceTiles.contains($0) }
-        lastMissingColumns = missing.count
-        lastMissingSources = await store.knownCartographySources(missing)
-        if !missing.isEmpty { await store.prepareCartographySurface(missing) }
+        let requested = columns.filter { !surfaceTiles.contains($0) }
+        if !requested.isEmpty { await store.prepareCartographySurface(requested) }
         guard !Task.isCancelled, surfaceRequestsAllowed else { return nil }
-        let snapshots = columns.compactMap { surfaceTiles.activeSnapshot(at: $0) }
+        var missing: [ColumnAddress] = []
+        let snapshots = columns.compactMap { address in
+            let snapshot = surfaceTiles.activeSnapshot(at: address)
+            if snapshot == nil { missing.append(address) }
+            return snapshot
+        }
         let versions = MapSurfaceVersions(source: surfaceSourceID, snapshots: snapshots)
+        let missingKnown = await store.knownCartographySources(missing)
+        guard !Task.isCancelled, surfaceRequestsAllowed else { return nil }
         let tiles = snapshots.sorted { $0.tile.address < $1.tile.address }
         let materials = materials
         let cache = tileCache
@@ -96,6 +101,8 @@ extension MapOverview {
             return nil
         }
         guard !Task.isCancelled, surfaceRequestsAllowed else { return nil }
+        lastMissingColumns = missing.count
+        lastMissingSources = missingKnown
         frame.revision = revision
         frame.documentRevision = view.revision
         return (frame, versions)

@@ -128,8 +128,10 @@ package struct NBTPropertiesPanel: View {
     }
 
     private func title(_ property: NBTProperty) -> String {
-        guard property.group == "Item", ["Name", "Item name"].contains(property.title) else { return property.title }
-        return input.fields.contains { $0.group != "Item" && $0.title == "Name" } ? "Item name" : "Name"
+        guard property.group == "Item", property.title == "Custom name" || property.title == "Name",
+            input.fields.contains(where: { $0.group != "Item" && $0.title == property.title })
+        else { return property.title }
+        return property.title == "Name" ? "Item name" : "Item custom name"
     }
 
     package init(

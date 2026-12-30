@@ -21,10 +21,13 @@ import WorldModel
         let b = BlockPosition(x: a.x + 7, y: a.y + 2, z: a.z + 7)
         editing.setCorner(a, second: false)
         editing.setCorner(b, second: true)
+        await editing.waitForSelection()
         let selection = editing.selection
         editing.propose(erase: false)
         editing.cancel()
-        guard await document.status().revision == 0 else { throw WorldError.invalid("Use a fresh draft directory for the editing check") }
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        guard await document.status().revision == 0 else { throw WorldError.invalid("Cancel changed the document") }
         editing.propose(erase: false)
         await editing.previewWork.wait()
         try Task.checkCancellation()
@@ -43,12 +46,16 @@ import WorldModel
         await editing.waitForAction()
         let redone = try await document.column(address)
         guard redone?.sections == after?.sections, selection == editing.selection else { throw WorldError.invalid("Redo or selection persistence failed") }
+        editing.copy()
+        await editing.waitForAction()
+        guard let clipboard = editing.clipboard, clipboard.state(.zero) == fill else { throw WorldError.invalid("Copy failed: \(editing.statusModel.message)") }
         editing.copy(.move)
         await editing.waitForAction()
-        guard editing.clipboard != nil else { throw WorldError.invalid("Copy failed: \(editing.statusModel.message)") }
+        guard editing.preview?.placement?.source != nil else { throw WorldError.invalid("Move failed: \(editing.statusModel.message)") }
         let destination = BlockPosition(x: a.x + 1, y: a.y, z: a.z)
         let movedSelection = BlockSelection(destination, b + SIMD3(1, 0, 0))
-        editing.movePreview(to: destination)
+        guard editing.movePreview(to: destination) else { throw WorldError.invalid("Move did not accept its destination") }
+        editing.placement.followsCursor = false
         editing.apply()
         await editing.waitForAction()
         let moved = try await document.column(address)

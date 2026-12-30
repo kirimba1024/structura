@@ -60,7 +60,7 @@ import WorldModel
     private let files: WorkPool
     private var choosing = false
     private var creation: Task<Void, Never>?
-    var placingLibraryCopy: Bool { (activeEditor ?? parent)?.editing?.fileSelection.running == true }
+    var placingLibraryCopy: Bool { documentForPresentation?.editing?.fileSelection.running == true }
     private(set) var capturingIsolation = false
 
     init(application: AppSession, files: WorkPool = WorkPool(name: "Structure workspace", count: 1), notesStore: CollectionNotesStore? = nil) {
@@ -166,20 +166,20 @@ import WorldModel
 
     func pasteCollectionEntry(_ entry: CollectionEntry, revision: UUID) {
         guard collectionShown, !busy, !placingLibraryCopy, collection.accepts(entry, revision: revision),
-            let target = activeEditor ?? parent
+            let target = documentForPresentation
         else { return }
         target.pasteStructure(from: entry.file, saved: entry.savedCopy) { [weak self, weak target] in
             guard let self, let target else { return false }
-            return self.collectionShown && self.collection.accepts(entry, revision: revision) && (self.activeEditor ?? self.parent) === target
+            return self.collectionShown && self.collection.accepts(entry, revision: revision) && self.documentForPresentation === target
         }
     }
 
     func pasteStructureFile() {
-        guard collectionShown, !busy, !placingLibraryCopy, let target = activeEditor ?? parent else { return }
+        guard collectionShown, !busy, !placingLibraryCopy, let target = documentForPresentation else { return }
         let context = collection.contextRevision
         target.pasteStructure { [weak self, weak target] in
             guard let self, let target else { return false }
-            return self.collectionShown && self.collection.contextRevision == context && (self.activeEditor ?? self.parent) === target
+            return self.collectionShown && self.collection.contextRevision == context && self.documentForPresentation === target
         }
     }
 

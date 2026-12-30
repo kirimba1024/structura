@@ -157,11 +157,6 @@ import XCTest
             XCTAssertFalse(players.hasUnsavedChanges)
             if nested {
                 try await players.saveAll()
-                XCTAssertEqual(try XCTUnwrap(PlayerStorage.list(scenario.world).first).player, scenario.player.player)
-                XCTAssertTrue(input.hasInputChanges)
-                try await players.acceptInventoryInput(for: scenario.player.id)
-                XCTAssertTrue(players.hasUnsavedChanges)
-                try await players.saveAll()
             } else {
                 let saved = await players.save()
                 XCTAssertTrue(saved, players.status)

@@ -12,7 +12,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SemanticTaskBoundaryTests: XCTestCase {
-    func testRegionNeverSubstitutesABlockAndScopeChangesKeepDraftsWithoutAcceptingOldInput() async throws {
+    func testRegionNeverSubstitutesABlockAndScopeChangesCancelOldInput() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -41,11 +41,11 @@ import XCTest
         form.text.wrappedValue = text
         session.changeDataScope(.block, from: entities)
         XCTAssertEqual(session.dataEditor?.target, .block)
-        XCTAssertEqual(editing.objectModel.dataInput.current(draft.target)?.text, text)
+        XCTAssertNil(editing.objectModel.dataInput.current(draft.target))
         form.text.wrappedValue = "{Entities:[]}"
         session.previewSelectedNBTChanges(entities)
         session.applyDataEditorChanges(entities)
-        XCTAssertEqual(editing.objectModel.dataInput.current(draft.target)?.text, text)
+        XCTAssertNil(editing.objectModel.dataInput.current(draft.target))
         XCTAssertNil(editing.preview)
         let current = try XCTUnwrap(session.dataEditor)
         for tab in DataEditorTab.allCases {
@@ -56,8 +56,9 @@ import XCTest
         }
         session.changeDataScope(.entities, from: try XCTUnwrap(session.dataEditor))
         await editing.waitForDataChange()
-        XCTAssertEqual(session.dataEditor?.draft(in: editing)?.id, draft.id)
-        XCTAssertEqual(session.dataEditor?.draft(in: editing)?.text, text)
+        let fresh = try XCTUnwrap(session.dataEditor?.draft(in: editing))
+        XCTAssertNotEqual(fresh.id, draft.id)
+        XCTAssertEqual(try SNBT.decode(fresh.text)["Entities"]?.items.first?["CustomCow"], .long(42))
         let after = await editing.document.snapshot()
         XCTAssertEqual(after.stateDigest, before.stateDigest)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)

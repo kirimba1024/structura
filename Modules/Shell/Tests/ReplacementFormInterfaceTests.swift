@@ -267,6 +267,8 @@ import XCTest
         XCTAssertNil(isolated.selection)
         XCTAssertTrue(parent.workshop.activeEditor === child)
         child.escapeWorkspace()
+        XCTAssertTrue(parent.workshop.activeEditor === child)
+        child.showWorld()
         XCTAssertFalse(parent.workshop.active)
         XCTAssertEqual(editing.previewHistoryState, original)
         await parent.shutdown()

@@ -71,6 +71,12 @@ import XCTest
     }
 
     private func verifyCoverage() async throws {
+        if path == nil {
+            let surface = try XCTUnwrap(maps.surfaceFrame)
+            let geometry = try XCTUnwrap(surface.geometry)
+            let stone = geometry.coordinate(BlockPosition(x: 8, y: 15, z: 8))
+            XCTAssertEqual(surface.known?[stone.x + stone.y * geometry.width], 255)
+        }
         let data = try await maps.diagnostics()
         let diagnostics = try JSONDecoder().decode(MapDiagnostics.self, from: data)
         XCTAssertEqual(diagnostics.history?.missingKnownColumns, 0)

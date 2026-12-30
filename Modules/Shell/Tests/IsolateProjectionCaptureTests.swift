@@ -115,6 +115,8 @@ import XCTest
         let child = try XCTUnwrap(fixture.session.workshop.activeEditor)
         let editing = try XCTUnwrap(child.editing)
         let projections = try XCTUnwrap(editing.roomProjectionSession())
+        WorkspaceToolCommand.projections.perform(in: child)
+        XCTAssertEqual(child.toolWorkspace, .projections)
         projections.shown = true
         await projections.waitUntilIdle()
         let revision = await editing.document.revision

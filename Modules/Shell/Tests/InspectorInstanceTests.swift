@@ -151,7 +151,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testSelectDataReturnsToItsBlockAndKeepsPendingNBTAndUnsavedHistory() async throws {
+    func testSelectDataReturnsToItsBlockCancellingInputAndPreservingHistory() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -163,14 +163,14 @@ import XCTest
         session.openDataEditor()
         await editing.waitForDataChange()
         editing.objectModel.objectNBT = "{id: 'minecraft:chest', CustomChest: 123L, Items: []}"
-        let pending = editing.objectModel.objectNBT
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
         let camera = session.cameraPresentation
         let history = await editing.document.history()
         let instance = try XCTUnwrap(InspectedInstance(in: session))
         let bytes = try Data(contentsOf: fixture.file)
         await session.activateInstance(instance, frame: false)?.value
         XCTAssertEqual(editing.selection, BlockSelection(point, point))
-        XCTAssertEqual(editing.objectModel.objectNBT, pending)
+        XCTAssertNil(editing.objectModel.dataInput.current(.block(point)))
         XCTAssertEqual(session.cameraPresentation, camera)
         XCTAssertNil(session.toolWorkspace)
         let after = await editing.document.history()

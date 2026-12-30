@@ -42,7 +42,8 @@ import XCTest
             let feedback = try XCTUnwrap(hints(in: form).first { $0.accessibilityHelp() == reason })
             XCTAssertGreaterThan(feedback.visibleRect.height, 10)
             XCTAssertEqual(session.players.text, invalid)
-            XCTAssertTrue(session.players.hasUnsavedChanges)
+            XCTAssertTrue(session.players.hasUnacceptedInput)
+            XCTAssertFalse(session.players.hasUnsavedChanges)
             XCTAssertTrue(session.players.savedFiles.isEmpty)
             XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
             session.closeDataEditor()
@@ -74,7 +75,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu() async throws {
+    func testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListAndNativeMenu() async throws {
         for nested in [false, true] {
             let fixture = try EditorFeedbackFixture()
             defer { fixture.remove() }
@@ -89,13 +90,13 @@ import XCTest
             try otherBytes.write(to: other)
             await fixture.open()
             let session = fixture.session
-            let editing = try XCTUnwrap(session.editing)
+            XCTAssertNotNil(session.editing)
             let players = session.players
             players.world = profile.world
             await players.reload()
             await players.choose(profile.player.id)
             session.openPlayerDataEditor(tab: .nbt)
-            let context = try XCTUnwrap(session.activeDataContext)
+            XCTAssertEqual(session.activeDataContext?.tab, .nbt)
             let menu = ApplicationMenu(session: session)
             let save = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: "Save player"))
             let validator = try XCTUnwrap(save.target as? NSMenuItemValidation)
@@ -117,13 +118,8 @@ import XCTest
                 XCTAssertNil(session.requestPlayerSaveData())
                 let list = try await layout(
                     PlayersPanel(session: session, players: players), size: CGSize(width: 600, height: 400), name: "player-clean-list-\(nested)-\(phase)")
-                let form = try await layout(
-                    DataWorkspace(session: session, editing: editing, players: players, context: context), size: CGSize(width: 320, height: 480),
-                    name: "player-clean-form-\(nested)-\(phase)")
-                for host in [list, form] {
-                    let hint = try XCTUnwrap(hints(in: host).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
-                    XCTAssertTrue(hint.accessibilityHelp()?.contains("Unavailable: All player changes are saved") == true)
-                }
+                let hint = try XCTUnwrap(hints(in: list).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
+                XCTAssertTrue(hint.accessibilityHelp()?.contains("Unavailable: All player changes are saved") == true)
                 XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
             }
             let properties = players.propertyInput(for: profile.player.id)
@@ -134,13 +130,8 @@ import XCTest
             XCTAssertTrue(validator.validateMenuItem(save))
             let list = try await layout(
                 PlayersPanel(session: session, players: players), size: CGSize(width: 600, height: 400), name: "player-pending-list-\(nested)")
-            let form = try await layout(
-                DataWorkspace(session: session, editing: editing, players: players, context: context), size: CGSize(width: 320, height: 480),
-                name: "player-pending-form-\(nested)")
-            for host in [list, form] {
-                let hint = try XCTUnwrap(hints(in: host).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
-                XCTAssertFalse(hint.accessibilityHelp()?.contains("Unavailable:") == true)
-            }
+            let hint = try XCTUnwrap(hints(in: list).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
+            XCTAssertFalse(hint.accessibilityHelp()?.contains("Unavailable:") == true)
             EditorCommand.save.perform(in: session)
             await session.waitForDataAcceptance()
             XCTAssertEqual(EditorCommand.save.disabledReason(in: session), "All player changes are saved")
@@ -259,7 +250,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testInspectorAndPropertiesKeepTheSameInventoryDraftWithoutAcceptingInput() async throws {
+    func testChangingTabsKeepsInventoryInputWithoutAcceptingIt() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)
@@ -284,14 +275,13 @@ import XCTest
         input.countText = "bad"
         editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(editing.objectModel.objectNBT), with: .long(123)))
         let text = editing.objectModel.objectNBT
-        session.closeDataEditor()
-        session.openDataEditor(tab: .fields)
+        session.updateDataContext(tab: .fields)
         await editing.waitForDataChange()
         let fieldsContext = try XCTUnwrap(session.dataEditor)
         _ = try await layout(
             DataWorkspace(session: session, editing: editing, players: session.players, context: fieldsContext),
             size: CGSize(width: 320, height: 480), name: "properties-shared-inventory")
-        session.openDataEditor(tab: .inventory)
+        session.updateDataContext(tab: .inventory)
         await editing.waitForDataChange()
         XCTAssertEqual(session.dataEditor?.tab, .inventory)
         XCTAssertEqual(editing.objectModel.dataInput.current(.block(point))?.id, draft.id)
@@ -354,7 +344,7 @@ import XCTest
                     TemplateFieldsPanel(session: session, editing: editing, individual: individual).frame(width: size.width, height: size.height), size: size,
                     name: "template-actions-\(tab.rawValue)-\(Int(size.width))")
                 let hints = hints(in: host)
-                for title in ["Validate copy\n", "Place in structure\n", "Discard item copy\n"] {
+                for title in ["Validate copy\n", "Place in structure\n"] {
                     let hint = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title) == true })
                     XCTAssertTrue(host.bounds.contains(hint.convert(hint.bounds, to: host)))
                 }

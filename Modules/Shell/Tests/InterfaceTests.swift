@@ -168,13 +168,15 @@ import XCTest
         await session.shutdown()
     }
 
-    func testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes() async throws {
+    func testSearchKeepsScopeAndInventoryActionsInsideThePanel() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let size = CGSize(width: 320, height: 650)
+        editing.choose(.zero, extending: false)
+        await editing.waitForSelection()
         session.openSearch()
         editing.search.kinds = [.inventory]
         for inSelection in [false, true] {
@@ -185,31 +187,19 @@ import XCTest
                 size: size, name: "search-mode-hierarchy-\(inSelection)",
                 inspect: { host in
                     let hints = self.reviewHintTargets(host)
-                    let names = ["Select", "Paint", "Erase", "Terrain", "Search", "Wiki"]
-                    var row: [CGRect] = []
-                    for (index, name) in names.enumerated() {
-                        let matches = hints.filter { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true }
-                        XCTAssertEqual(matches.count, 1, name)
-                        let target = try XCTUnwrap(matches.first)
+                    for name in ["Search area · " + scopeTitle, "Include saved player inventories", "Close search · Esc"] {
+                        let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true }, name)
                         let rect = target.convert(target.bounds, to: host)
-                        XCTAssertEqual(rect.minX, (size.width - (CGFloat(names.count) * 32 - 4)) / 2 + CGFloat(index) * 32, accuracy: 0.5, name)
-                        XCTAssertEqual(rect.size, CGSize(width: 28, height: 28))
-                        row.append(rect)
-                    }
-                    @MainActor func top(_ rect: CGRect) -> CGFloat { host.isFlipped ? rect.minY : host.bounds.height - rect.maxY }
-                    for name in [scopeTitle, "Include saved player inventories", "Close search · Esc"] {
-                        let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
-                        let rect = target.convert(target.bounds, to: host)
-                        let mode = try XCTUnwrap(row.first)
-                        XCTAssertGreaterThan(top(rect), top(mode) + mode.height)
+                        XCTAssertTrue(host.bounds.contains(rect))
                         XCTAssertGreaterThanOrEqual(rect.minX, 8)
                         XCTAssertLessThanOrEqual(rect.maxX, 312)
                     }
                     let inventory = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(ObjectSearchKind.inventory.rawValue + "\n") == true })
                     let players = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Include saved player inventories\n") == true })
                     XCTAssertEqual(inventory.convert(inventory.bounds, to: host).minY, players.convert(players.bounds, to: host).minY, accuracy: 0.5)
-                    let otherScope = inSelection ? "This structure" : "In selection"
-                    XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix(otherScope + "\n") == true })
+                    let areas = self.reviewDescendants(host).compactMap { $0 as? NSPopUpButton }.filter { $0.itemTitles.contains("This structure") }
+                    XCTAssertEqual(areas.first?.titleOfSelectedItem, scopeTitle)
+                    XCTAssertEqual(areas.first?.itemTitles, ["This structure", "In selection"])
                 })
         }
         await session.shutdown()
@@ -413,7 +403,7 @@ import XCTest
             JigsawPanel(session: session, maximumHeight: 320).hoverHints().frame(width: 320, height: 320, alignment: .topLeading),
             size: CGSize(width: 320, height: 320), name: "jigsaw-fixed-commands",
             inspect: { host in
-                for title in ["New variation", "Repeat seed", "Stop generation", "Copy result details"] {
+                for title in ["Repeat seed", "Copy result details"] {
                     let command = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
                     XCTAssertLessThan(command.convert(command.bounds, to: host).minY, 53)
                 }
@@ -831,7 +821,7 @@ import XCTest
                 })
         }
         try await check(
-            IssuesSheet(log: session.issues), width: 560, height: 520, prefixes: ["Copy details\n", "Clear list\n", "Close\n"], name: "footer-issues")
+            IssuesSheet(log: session.issues), width: 560, height: 520, prefixes: ["Copy log\n", "Clear log\n", "Close\n"], name: "footer-issues")
         try await check(GoToSheet(session: session), width: 400, height: 300, prefixes: ["Cancel\n", "Go\n"], name: "footer-go-to")
         try await check(ControlsSheet(), width: 560, height: 500, prefixes: ["Done\n"], name: "footer-controls")
         let text = "{Health:20f,Foreign:99L}"
@@ -849,25 +839,30 @@ import XCTest
 
     func testPropertyNamesOnlyKeepTheQualifierWhenTwoOwnersNeedIt() async throws {
         let examples = [
-            ("item", #"{id:"minecraft:item",Pos:[0d,0d,0d],Item:{id:"minecraft:diamond",count:1},Foreign:99L}"#, Set(["Name"])),
+            ("item", 3955, #"{id:"minecraft:item",Pos:[0d,0d,0d],Item:{id:"minecraft:diamond",count:1},Foreign:99L}"#, Set(["Custom name"])),
             (
-                "named-item",
-                #"{id:"minecraft:item",CustomName:'{"text":"Drop"}',Pos:[0d,0d,0d],Item:{id:"minecraft:diamond",count:1,components:{"minecraft:custom_name":'{"text":"Gem"}'}},Foreign:99L}"#,
+                "named-item", 3955,
+                #"{id:"minecraft:item",CustomName:'{"text":"Drop"}',Pos:[0d,0d,0d],Item:{id:"minecraft:diamond",count:1,components:{"minecraft:custom_name":'{"text":"Gem"}',"minecraft:item_name":'{"text":"Diamond"}'}},Foreign:99L}"#,
+                Set(["Custom name", "Item custom name", "Item name"])
+            ),
+            (
+                "legacy-names", 3700,
+                #"{id:"minecraft:item",Name:'{"text":"Drop"}',Pos:[0d,0d,0d],Item:{id:"minecraft:diamond",Count:1b,tag:{display:{Name:'{"text":"Gem"}'}}},Foreign:99L}"#,
                 Set(["Name", "Item name"])
             ),
         ]
-        for (name, text, expected) in examples {
+        for (name, version, text, expected) in examples {
             let input = NBTPropertiesInputSession()
-            await input.refresh(text, dataVersion: 3955)
+            await input.refresh(text, dataVersion: version)
             for width in [Appearance.panelContentWidth, CGFloat(640)] {
                 _ = try await loadedLayout(
-                    NBTPropertiesPanel(text: .constant(text), input: input, dataVersion: 3955), size: CGSize(width: width, height: 240),
+                    NBTPropertiesPanel(text: .constant(text), input: input, dataVersion: version), size: CGSize(width: width, height: 240),
                     name: "property-names-" + name + "-\(Int(width))",
                     inspect: { host in
                         var captions: [String] = []
                         @MainActor func visit(_ view: NSView) {
                             if let hint = view as? HoverHintTarget, let help = hint.accessibilityHelp(), let first = help.split(separator: "\n").first,
-                                ["Name", "Item name"].contains(String(first))
+                                ["Name", "Custom name", "Item custom name", "Item name"].contains(String(first))
                             {
                                 captions.append(String(first))
                                 XCTAssertTrue(help.contains("Changes remain pending until the form is accepted."))
@@ -950,52 +945,16 @@ import XCTest
         }
     }
 
-    func testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow() async throws {
+    func testExitActionsFitTheMinimumWindow() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
-        let player = try PlayerSaveScenario(nested: false)
-        defer { player.remove() }
         await fixture.open()
         let session = fixture.session
-        let editing = try XCTUnwrap(session.editing)
-        editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
-        await editing.waitForSelection()
-        session.isolateSelection()
-        await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor)
-        child.showWorld()
-        session.players.world = player.world
-        await session.players.reload()
-        await session.players.choose(player.player.id)
-        session.players.text = try SNBT.encode(player.updated)
-        session.openTemplateFields()
-        for item in ["minecraft:diamond", "minecraft:apple"] {
-            session.individual.choose(item, kind: .item, in: session)
-            await session.individual.waitUntilIdle()
-            try XCTUnwrap(session.individual.draft).count.edit("17")
-        }
-        session.showScene()
-        XCTAssertFalse(editing.hasUnsavedChanges)
-        XCTAssertEqual(
-            session.application.pendingChanges.count, 3, session.application.pendingChanges.map { $0.title + " · " + $0.detail }.joined(separator: "\n"))
-        for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
-            _ = try await loadedLayout(
-                WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size,
-                name: "pending-owners-\(Int(size.width))",
-                inspect: { host in
-                    @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
-                        if let target = view as? HoverHintTarget { return [target] }
-                        return view.subviews.flatMap(targets)
-                    }
-                    XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Structure draft") == true })
-                    XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Pending changes\n") == true })
-                })
-        }
         session.exit.request()
         let size = CGSize(width: 440, height: 420)
         _ = try await loadedLayout(
             ExitSheet(session: session).frame(maxHeight: size.height, alignment: .top), size: size,
-            name: "exit-pending-templates-and-files",
+            name: "exit-minimum",
             inspect: { host in
                 @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
                     if let target = view as? HoverHintTarget { return [target] }
@@ -1011,8 +970,6 @@ import XCTest
                 XCTAssertEqual(frames[0].midY, frames[1].midY, accuracy: 0.5)
             })
         session.exit.continueEditing()
-        XCTAssertTrue(session.application.pendingChanges.allSatisfy { if case .document = $0 { true } else { false } })
-        XCTAssertEqual(session.individual.draft?.identifier, "minecraft:diamond")
         await session.shutdown()
     }
 
@@ -1080,7 +1037,7 @@ import XCTest
         }
     }
 
-    func testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes() async throws {
+    func testIsolatedContextKeepsDataSearchAndPaintInTheSameDocumentAtBothWindowSizes() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let bytes = try Data(contentsOf: fixture.file)
@@ -1095,11 +1052,11 @@ import XCTest
         let copy = try XCTUnwrap(child.editing)
         for size in [CGSize(width: 1040, height: 480), CGSize(width: 1480, height: 800)] {
             var contextFrame: CGRect?
-            for step in ["select", "data", "search", "paint", "resumed"] {
-                let isolated = step != "search" && step != "paint"
+            for step in ["select", "data", "search", "paint", "world", "resumed"] {
+                let isolated = step != "world"
                 switch step {
                 case "select":
-                    session.workshop.resume()
+                    session.workshop.resume(child)
                     child.chooseIsolateTool(.select)
                 case "data":
                     child.openDataEditor(tab: .inventory)
@@ -1108,8 +1065,9 @@ import XCTest
                     child.escapeWorkspace()
                     await copy.waitForAction()
                     child.openSearch()
-                case "paint": session.choosePaletteTab(.blocks)
-                default: session.workshop.resume()
+                case "paint": child.choosePaletteTab(.blocks)
+                case "world": child.showWorld()
+                default: session.showIsolate()
                 }
                 let active = session.workshop.activeEditor ?? session
                 let title = active.documentContextTitle
@@ -1119,9 +1077,8 @@ import XCTest
                     inspect: { host in
                         let targets = self.reviewHintTargets(host)
                         let contexts = targets.filter { $0.accessibilityHelp()?.hasPrefix("Document details\n" + title + "\n") == true }
-                        let returns = targets.filter { $0.accessibilityHelp()?.hasPrefix("Return to source.nbt\n") == true }
                         XCTAssertEqual(contexts.count, 1)
-                        XCTAssertEqual(returns.count, isolated ? 1 : 0)
+                        XCTAssertTrue(active === (isolated ? child : session))
                         if let context = contexts.first {
                             let canvas = self.reviewCanvas(host)
                             let frame = context.convert(context.bounds, to: canvas)
@@ -1178,6 +1135,8 @@ import XCTest
         XCTAssertNil(copy.selection)
         XCTAssertTrue(session.workshop.activeEditor === child)
         child.escapeWorkspace()
+        XCTAssertTrue(session.workshop.activeEditor === child)
+        child.showWorld()
         XCTAssertNil(session.workshop.activeEditor)
         session.choosePaletteTab(.entities)
         XCTAssertEqual(session.selectedPointerTool, .paint)
@@ -1390,18 +1349,26 @@ import XCTest
             ToolWorkspace(session: session, editing: editing, section: .diagnostics, maximumHeight: 340).hoverHints(),
             size: CGSize(width: 320, height: 340), name: "world-diagnostics-fixed-commands",
             afterLayout: { host in
-                let hints = self.reviewHintTargets(host)
-                let find = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Find locations\n") == true })
-                let inspect = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Inspect current object\n") == true })
+                let find = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Find locations\n") == true })
                 XCTAssertNil(find.enclosingScrollView)
-                let scroll = try XCTUnwrap(inspect.enclosingScrollView)
+                let scroll = try XCTUnwrap(
+                    self.reviewDescendants(host).compactMap { $0 as? NSScrollView }.first {
+                        !($0.documentView is NSTextView) && $0.contentView.documentRect.height > $0.contentSize.height
+                    })
                 let commandFrame = find.convert(find.bounds, to: host)
                 XCTAssertTrue(host.bounds.contains(commandFrame))
                 let clip = scroll.contentView
-                clip.scroll(to: clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: 80)).origin)
+                let start = clip.bounds.minY
+                let distance = clip.isFlipped ? clip.documentRect.height : -clip.documentRect.height
+                clip.scroll(to: clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: distance)).origin)
                 scroll.reflectScrolledClipView(clip)
                 await waitForLayout(host)
-                XCTAssertGreaterThan(abs(clip.bounds.minY), 0)
+                XCTAssertGreaterThan(abs(clip.bounds.minY - start), 0)
+                let inspect = try XCTUnwrap(
+                    self.reviewHintTargets(host).first {
+                        $0.accessibilityHelp()?.hasPrefix("Inspect current object\n") == true && !$0.visibleRect.isEmpty
+                    })
+                XCTAssertTrue(inspect.enclosingScrollView === scroll)
                 XCTAssertEqual(find.convert(find.bounds, to: host), commandFrame)
             })
         await session.shutdown()
@@ -1709,9 +1676,12 @@ import XCTest
             name: "isolated-structure-cleanup",
             inspect: { host in
                 let titles = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) }
-                for title in ["Keep largest part", "Remove small parts", "Clean up selected blocks", "Copy with block cleanup"] {
-                    XCTAssertTrue(titles.contains(title), title)
-                }
+                let operation = try XCTUnwrap(
+                    self.reviewDescendants(host).compactMap { $0 as? NSPopUpButton }.first { $0.itemTitles.contains("Keep largest part") })
+                XCTAssertTrue(operation.itemTitles.contains("Remove small parts"))
+                XCTAssertTrue(operation.itemTitles.contains("Clean up selected blocks"))
+                XCTAssertTrue(operation.itemTitles.contains("Copy with block cleanup"))
+                XCTAssertTrue(titles.contains(try XCTUnwrap(operation.titleOfSelectedItem)))
                 XCTAssertFalse(titles.contains("Selected blocks"))
                 XCTAssertFalse(titles.contains("Step (blocks)"))
             })
@@ -1931,7 +1901,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testDraftContextNeverAddsABannerOrChangesTheCanvasHeight() async throws {
+    func testIsolateUsesTheFullCanvasAndReturningRestoresTheSourceLayout() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -1946,8 +1916,8 @@ import XCTest
             return view.subviews.lazy.compactMap(split).first
         }
         var baseline: CGSize?
-        for state in ["world", "draft", "return"] {
-            if state == "draft" {
+        for state in ["world", "isolate", "return"] {
+            if state == "isolate" {
                 session.workshop.createEmpty()
                 await session.workshop.waitUntilReady()
             }
@@ -1959,8 +1929,12 @@ import XCTest
                 let panes = try XCTUnwrap(split(host))
                 let panel = try XCTUnwrap(panes.arrangedSubviews.last)
                 XCTAssertEqual(canvas.bounds.height, size.height)
-                XCTAssertEqual(canvas.bounds.width + panel.frame.width + panes.dividerThickness, size.width, accuracy: 0.5)
-                if let baseline { XCTAssertEqual(canvas.bounds.size, baseline) } else { baseline = canvas.bounds.size }
+                if state == "isolate" {
+                    XCTAssertEqual(canvas.bounds.size, size)
+                } else {
+                    XCTAssertEqual(canvas.bounds.width + panel.frame.width + panes.dividerThickness, size.width, accuracy: 0.5)
+                    if let baseline { XCTAssertEqual(canvas.bounds.size, baseline) } else { baseline = canvas.bounds.size }
+                }
             }
             XCTAssertEqual(result, size)
         }
@@ -2155,7 +2129,8 @@ import XCTest
                         let target = try XCTUnwrap(
                             self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix(immediate ? "Apply immediately\n" : "Preview\n") == true })
                         let rect = target.convert(target.bounds, to: host)
-                        XCTAssertEqual(rect.width, Appearance.controlHeight, accuracy: 0.5)
+                        XCTAssertGreaterThan(rect.width, Appearance.controlHeight)
+                        XCTAssertEqual(rect.height, Appearance.controlHeight, accuracy: 0.5)
                         XCTAssertTrue(host.bounds.contains(rect))
                         modeFrames.append(rect)
                     })
@@ -3323,9 +3298,12 @@ import XCTest
             WorkspaceView(session: session).frame(width: 1040, height: 480),
             size: CGSize(width: 1040, height: 480), name: "entity-data-fields-document-position",
             afterLayout: { host in
-                let root = try SNBT.decode(editing.objectModel.entitiesNBT)
-                let path = NBTPath(components: [.key("Entities"), .index(0), .key("Pos"), .index(0)])
-                editing.objectModel.entitiesNBT = try SNBT.encode(path.replacing(in: root, with: .double(20.25)))
+                let context = try XCTUnwrap(session.activeDataContext)
+                let draft = try XCTUnwrap(context.draft(in: editing))
+                let path = try XCTUnwrap(context.focusPath)
+                await waitForLayout(host, when: { draft.tree.field?.row.path == path })
+                XCTAssertEqual(draft.tree.field?.row.path, path)
+                draft.tree.field?.draft = "20.25"
                 editing.proposeEntities()
                 await editing.settleCurrentAction()
                 XCTAssertNotNil(editing.preview, editing.statusModel.fileMessage)
@@ -3345,7 +3323,7 @@ import XCTest
         owner["Inventory"] = .list(type: 10, [item])
         nodes[0] = .compound(owner)
         editing.objectModel.entitiesNBT = try SNBT.encode(.compound(["Entities": .list(type: 10, nodes)]))
-        session.openDataEditor(entities: true, tab: .inventory)
+        session.updateDataContext(tab: .inventory)
         let inventorySize = try await loadedLayout(
             WorkspaceView(session: session).frame(width: 1040, height: 480), size: CGSize(width: 1040, height: 480), name: "entity-data-inventory-owner",
             when: { host in

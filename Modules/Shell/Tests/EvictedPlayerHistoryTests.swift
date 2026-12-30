@@ -161,7 +161,8 @@ import XCTest
             XCTAssertEqual(fixture.players.chosen, chosen)
             XCTAssertEqual(fixture.players.text, text)
             XCTAssertEqual(try? Data(contentsOf: fixture.scenario.file), bytes)
-            XCTAssertTrue(fixture.session.issues.issues.contains { $0.text.contains(failure == "typed" ? "draft changed" : "Unable to read player history") })
+            XCTAssertTrue(
+                fixture.session.issues.issues.contains { $0.text.contains(failure == "typed" ? "player data changed" : "Unable to read player history") })
             await fixture.session.shutdown()
         }
     }

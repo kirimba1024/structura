@@ -1271,11 +1271,20 @@ private struct CapturedWorkspaceControls: View {
             XCTAssertTrue(catalogFrame.contains(search.convert(search.bounds, to: host)))
             try snapshot(host, name: "paint-operation-" + title.lowercased() + "-1x", scale: 1)
         }
+        let browser = try XCTUnwrap(session.paletteBrowsers[.blocks])
+        await waitForLayout(host, when: { browser.isCurrent })
+        browser.turnPage(1)
+        await waitForLayout(host, when: { browser.isCurrent && (browser.content?.offset ?? 0) > 0 })
+        let page = try XCTUnwrap(browser.content)
+        XCTAssertGreaterThan(page.offset, 0)
         let settings = try target("Paint material and conditions", in: host)
         XCTAssertGreaterThanOrEqual(settings.convert(settings.bounds, to: host).minY, initial.minY + 8)
         session.inspectorBrushSettingsShown = true
         await settle(host)
         let expanded = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
+        XCTAssertEqual(browser.content?.offset, page.offset)
+        XCTAssertEqual(browser.content?.choices.first?.identifier, page.choices.first?.identifier)
+        XCTAssertEqual(session.sceneOverlayFrames["overlay.context.catalog"]?.origin, catalogFrame.origin)
         for title in ["Brush shape", "Build plane Y", "Paint material and conditions"] {
             let control = try target(title, in: host)
             XCTAssertTrue(expanded.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)), title)
@@ -1293,10 +1302,14 @@ private struct CapturedWorkspaceControls: View {
         session.choosePaletteTab(.items)
         await settle(host)
         let catalog = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
-        for (tab, identifier, name) in [
-            (ScenePaletteTab.items, "minecraft:experience_bottle", "Experience Bottle"), (.entities, "minecraft:pig", "Pig"),
-        ] {
+        let choices: [(ScenePaletteTab, String, String, String)] = [
+            (.items, "minecraft:experience_bottle", "Experience Bottle", "bottle"), (.entities, "minecraft:pig", "Pig", "pig"),
+            (.effects, "minecraft:lightning_bolt", "Lightning Bolt", "lightning"),
+        ]
+        for (tab, identifier, name, query) in choices {
             session.choosePaletteTab(tab)
+            let browser = try XCTUnwrap(session.paletteBrowsers[tab])
+            browser.search = query
             session.choosePalette(identifier, kind: tab.kind)
             await session.palettePlacement.wait()
             await settle(host)
@@ -1311,6 +1324,10 @@ private struct CapturedWorkspaceControls: View {
                 XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix(prefix) == true }, prefix)
             }
             XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Paste options\n") == true })
+        }
+        for (tab, _, _, query) in choices {
+            session.choosePaletteTab(tab)
+            XCTAssertEqual(session.paletteBrowsers[tab]?.search, query)
         }
         let blocks = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.air], indices: [0, 0], objects: [])
         try session.placeCopy(blocks, blocks: true, creatures: true)

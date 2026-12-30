@@ -84,7 +84,7 @@ import XCTest
         XCTAssertEqual(moved.loaded, before.loaded)
         XCTAssertEqual(moved.meshBuilds, before.meshBuilds)
         XCTAssertEqual(moved.active, 0)
-        child.escapeWorkspace()
+        child.showWorld()
         XCTAssertNil(session.workshop.activeEditor)
         XCTAssertNil(editing.isolation)
         XCTAssertEqual(session.cameraPresentation, camera)
@@ -252,7 +252,10 @@ import XCTest
         await copy.brushHoverWork.wait()
         await copy.previewWork.wait()
         guard case .edit(let hint, _, _) = copy.placement.hint else { return XCTFail("Missing erase preview") }
-        XCTAssertEqual(hint.cells, Set([BlockPosition.zero]))
+        let cells = try XCTUnwrap(hint.cells)
+        XCTAssertTrue(cells.contains(.zero))
+        XCTAssertEqual(cells.count, 20)
+        XCTAssertTrue(cells.allSatisfy { $0.x >= 0 && $0.y >= 0 && $0.z >= 0 && $0.x * $0.x + $0.y * $0.y + $0.z * $0.z <= 6 })
         let ray = BlockRay(origin: SIMD3(0.5, 6, 0.5), direction: SIMD3(0, -1, 0))
         copy.beginStroke(ray)
         copy.releaseStroke(ray)
@@ -370,7 +373,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testEscapeLeavesIsolateInOnePressEvenWithAnEntityFocusedInsideTheRegion() async throws {
+    func testEscapeClearsTheIsolatedEntityAndExplicitReturnKeepsTheSourceRegion() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -388,6 +391,9 @@ import XCTest
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         copy.select(entity)
         child.escapeWorkspace()
+        XCTAssertNil(copy.selectedEntity)
+        XCTAssertTrue(session.workshop.activeEditor === child)
+        child.showWorld()
         XCTAssertNil(session.workshop.activeEditor)
         XCTAssertNil(editing.isolation)
         XCTAssertTrue(session.showsScene)

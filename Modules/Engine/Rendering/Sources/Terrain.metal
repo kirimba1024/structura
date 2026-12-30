@@ -75,8 +75,21 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], const device Quad
     constexpr float2 corners[4] = {float2(0, 0), float2(1, 0), float2(1, 1), float2(0, 1)};
     Quad quad = quads[instance];
     uint corner = RenderTerrainCorner(quad.surface, vertexID);
-    float2 uv = corners[corner];
     uint face = (quad.surface >> RenderTerrainFaceShift) & RenderTerrainFaceMask;
+    float3 block = float3(RenderPositionX(quad.position), RenderPositionY(quad.position), RenderPositionZ(quad.position));
+    uint surface = RenderSurfaceFlagsForTerrain(quad.surface >> RenderTerrainKindShift);
+    if (quad.shape == 0 && face < 6 && (surface & RenderSurfaceTwoSided) != 0) {
+        uint axis = face / 2;
+        float3 plane = block + float(face & 1u) + origin.xyz;
+        if (origin.w != 0) {
+            plane.xz -= camera.gridOffset;
+        }
+        float direction = (camera.flags & RenderOrthographicProjection) != 0 ? camera.forward[axis] : plane[axis];
+        if ((direction > 0) == ((face & 1u) != 0)) {
+            corner ^= axis == 1 ? 3u : 1u;
+        }
+    }
+    float2 uv = corners[corner];
     bool clipped = RenderIsFaceClip(quad.shape) != 0;
     if (clipped) {
         uv = RenderFaceClipLightUV(quad.shape, corner);
@@ -134,9 +147,11 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], const device Quad
     if (quad.shape == RenderLegacyWaterShape) {
         point.y *= RenderLegacyWaterHeight;
     }
-    float3 block = float3(RenderPositionX(quad.position), RenderPositionY(quad.position), RenderPositionZ(quad.position));
     float3 relative = block + point + origin.xyz;
     if (origin.w != 0) {
+        if (quad.shape == 0) {
+            relative.xz = float2(int2(block.xz + point.xz) + int2(origin.xz));
+        }
         relative.xz -= camera.gridOffset;
     }
     RasterVertex out;

@@ -165,7 +165,7 @@ import XCTest
         await editing.waitForDataChange()
         let context = try XCTUnwrap(session.activeDataContext)
         editing.objectModel.objectNBT = editing.objectModel.objectNBT.replacingOccurrences(of: "99L", with: "102L")
-        let text = editing.objectModel.objectNBT
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
         let gate = DispatchSemaphore(value: 0)
         defer { gate.signal() }
         let began = expectation(description: "NBT worker held")
@@ -192,7 +192,7 @@ import XCTest
         await editing.previewWork.wait()
         XCTAssertNil(session.activeDataContext)
         XCTAssertNil(editing.preview)
-        XCTAssertEqual(editing.objectModel.dataInput.current(.block(point))?.text, text)
+        XCTAssertNil(editing.objectModel.dataInput.current(.block(point)))
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         await session.shutdown()

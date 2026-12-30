@@ -1,0 +1,342 @@
+{
+  "date": "2026-12-29",
+  "scope": "Targeted offscreen Debug, two build jobs, working tree. Not a complete suite or release acceptance.",
+  "base": "f4cbcd87eab2447d95b2f5771f06c3358d93b70a",
+  "sourceOfCases": "offscreen-regressions-2026-11-30.json#remainingConfirmedFailures",
+  "renameBeforeBaseline": {
+    "from": "SceneEditingRegressionTests/testPlacingTheSelectedCopyReturnsFromAPanelWithACursorGhost",
+    "to": "SceneEditingRegressionTests/testPlacingTheSelectedCopyReturnsFromAPanelWithTheStructureBrush",
+    "commit": "4909e8b4"
+  },
+  "historicalCount": 55,
+  "passedBeforeChanges": [
+    "DirectEditingExperienceTests/testEntityPropertiesApplyDirectlyWithoutChangingOtherEntitiesOrForeignFields",
+    "DirectEditingExperienceTests/testPlaceStructureStartsPlacementWithBlocksAndEntitiesInTheDestination",
+    "DirectEditingExperienceTests/testPlayerSaveAllIncludesUnacceptedFriendlyFieldsAndPreservesTheRest",
+    "DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo",
+    "EditorFeedbackRegressionTests/testEmptyStructureStartsAtGridAndPalettePlacesBlocksAndEntitiesWithUndo",
+    "InventoryCompatibilityWorkflowTests/testApplyRefusesANewCatalogItemAndKeepsTheDraftThroughSaveUntilACompatibleChoice",
+    "InventoryItemWorkflowTests/testItemCopyCanBeEditedAfterTheOwnerPreviewWithoutApplyingOrReplacingIt",
+    "IsolateWorkspaceTests/testJigsawIsAMainModeThatLeavesIsolationAndKeepsItsProjectOnExit",
+    "OpenReplacementTests/testFailedAndCancelledReplacementKeepUnsavedPlayerDrafts",
+    "RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera",
+    "SceneEditingRegressionTests/testOpeningAndPlacingASchematicKeepsItsSourceAvailable",
+    "SceneEditingRegressionTests/testPlacingTheSelectedCopyReturnsFromAPanelWithTheStructureBrush"
+  ],
+  "reproduced": 43,
+  "controlsAtBaseline": 16,
+  "consolidatedPaintTests": 2,
+  "remainingConfirmedFailures": [],
+  "uniqueFinalMethodsFromHistory": 54,
+  "groups": [
+    {
+      "scenario": "Paint",
+      "reason": "Merged overlapping controls and catalog checks into the existing WorkspaceToolDock test. Kept page, per-tab search, placement and effects. Brush geometry is also exercised by ReplacementFormInterfaceTests.",
+      "tests": [
+        {
+          "before": "CompactPaintContextTests/testCatalogKeepsItsStartWhenContentChangesWithoutOpeningSelectionOrNumericFields",
+          "now": "WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolbarClickHidesIt"
+        },
+        {
+          "before": "CompactPaintContextTests/testShapeSettingsAndConditionsChangeOnlyTheSpaceBelowTheCatalog",
+          "now": "WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolbarClickHidesIt"
+        }
+      ]
+    },
+    {
+      "scenario": "Current operation",
+      "reason": "Opening another target or closing the form cancels unaccepted input. Changing tabs keeps it. Exercise late cancellation, a fresh value, exact Long, Apply, saved file and Undo.",
+      "tests": [
+        {
+          "before": "DataEntryBoundaryTests/testInspectorAndPropertiesKeepTheSameInventoryDraftWithoutAcceptingInput",
+          "now": "DataEntryBoundaryTests/testChangingTabsKeepsInventoryInputWithoutAcceptingIt"
+        },
+        "DataRejectionTests/testLeavingAndReturningToTheSameFormRetiresRejectBeforeAndAfterItsWait",
+        "DataRejectionTests/testLeavingTheFormBeforeRejectStartsKeepsTheNextOwnersPreview",
+        {
+          "before": "DataScenarioBoundaryTests/testApplyChangesLeavesOtherObjectAndProfileInputUntouchedAndSaveWritesOnlyTheDocument",
+          "now": "DataScenarioBoundaryTests/testSwitchingObjectsCancelsOldInputAndSaveWritesOnlyTheDocument"
+        },
+        "DataScenarioBoundaryTests/testQueuedApplyCannotUseAReplacementSelection",
+        {
+          "before": "InspectorInstanceTests/testSelectDataReturnsToItsBlockAndKeepsPendingNBTAndUnsavedHistory",
+          "now": "InspectorInstanceTests/testSelectDataReturnsToItsBlockCancellingInputAndPreservingHistory"
+        },
+        {
+          "before": "NBTTreeEditingTests/testPendingFieldSurvivesAnotherTargetAndApplyCreatesOneSavedUndo",
+          "now": "NBTTreeEditingTests/testApplyingAnExactLongFieldCreatesOneSavedUndo"
+        },
+        {
+          "before": "SemanticTaskBoundaryTests/testRegionNeverSubstitutesABlockAndScopeChangesKeepDraftsWithoutAcceptingOldInput",
+          "now": "SemanticTaskBoundaryTests/testRegionNeverSubstitutesABlockAndScopeChangesCancelOldInput"
+        },
+        "SessionOwnershipTests/testLateNBTPreparationCannotPublishAfterLeavingItsContext"
+      ]
+    },
+    {
+      "scenario": "Profile",
+      "reason": "Separate typed input from accepted changes. Check Save player in the list and menu, Save All with active inventory input and history refusal after external change.",
+      "tests": [
+        "DataEntryBoundaryTests/testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData",
+        {
+          "before": "DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu",
+          "now": "DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListAndNativeMenu"
+        },
+        "EvictedPlayerHistoryTests/testExternalTypedChangeMissingFileAndReadFailureLeaveOtherHistoryUntouched",
+        "InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner"
+      ]
+    },
+    {
+      "scenario": "Templates",
+      "reason": "Retire assumptions about several pending templates and Discard. Keep invalid placement, destination, actual exit controls and the independent no-hidden-template test.",
+      "tests": [
+        "DataEntryBoundaryTests/testTemplatePlacementRemainsVisibleInEveryFormAndUsesPendingInput",
+        {
+          "before": "InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow",
+          "now": "InterfaceTests/testExitActionsFitTheMinimumWindow"
+        }
+      ]
+    },
+    {
+      "scenario": "Asynchronous editing",
+      "reason": "Wait for the actual selection, field or worker. Copy populates the clipboard. Move has a placement source. Edit the focused coordinate. Hold the trimming operation for the cross-document race.",
+      "tests": [
+        "DocumentTests/testEditingRoutePreservesSelectionAndHistory",
+        "InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+        "IsolateTransferWorkflowTests/testAnOlderPendingCopyCannotReplaceTheNewerCopyFromAnotherDocument"
+      ]
+    },
+    {
+      "scenario": "Model",
+      "reason": "Check each foot and the original pixel differences from four directions. Drop the implementation-specific five-face expectation.",
+      "tests": [
+        "EntityPreviewTests/testChickenKeepsBothFeetVisibleFromFourDirectionsWithItsHeadTilted"
+      ]
+    },
+    {
+      "scenario": "Interface",
+      "reason": "Use the current pickers, log labels, text mode button, separate Jigsaw actions, Isolate canvas and the scrolled list of report locations.",
+      "tests": [
+        "InterfaceTests/testAdvancedFillMasksStayCompactAndSeparateFromSelect",
+        "InterfaceTests/testCompactFootersCenterOnlyTheirActions",
+        "InterfaceTests/testCrashReportKeepsItsCommandsOutsideTheLocationsScroll",
+        {
+          "before": "InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+          "now": "InterfaceTests/testIsolateUsesTheFullCanvasAndReturningRestoresTheSourceLayout"
+        },
+        "InterfaceTests/testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace",
+        "InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters",
+        {
+          "before": "InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes",
+          "now": "InterfaceTests/testSearchKeepsScopeAndInventoryActionsInsideThePanel"
+        }
+      ]
+    },
+    {
+      "scenario": "Isolate navigation",
+      "reason": "Search and Paint stay in the room. Esc clears a current step. Return explicitly. Open the projections tool. Give every Esc in the 20-cycle test a selection to cancel.",
+      "tests": [
+        {
+          "before": "InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes",
+          "now": "InterfaceTests/testIsolatedContextKeepsDataSearchAndPaintInTheSameDocumentAtBothWindowSizes"
+        },
+        "InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted",
+        "IsolateProjectionCaptureTests/testWholeWorkspaceAndNativeImageControlsKeepTheDocumentUnchanged",
+        "IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields",
+        "ReplacementFormInterfaceTests/testReturnToPendingWorkKeepsItsFormAndIsolateEscapeClearsBeforeReturning",
+        {
+          "before": "SceneEditingRegressionTests/testEscapeLeavesIsolateInOnePressEvenWithAnEntityFocusedInsideTheRegion",
+          "now": "SceneEditingRegressionTests/testEscapeClearsTheIsolatedEntityAndExplicitReturnKeepsTheSourceRegion"
+        },
+        "SceneEditingRegressionTests/testIsolateCameraMovementLeavesTheOriginalCameraAndTerrainAlone"
+      ]
+    },
+    {
+      "scenario": "Isolate data",
+      "reason": "Reopen the operation before removal. Close data before Move. Check rejection, latest retry, original bytes, selection separate from padded space and clipped erase footprint.",
+      "tests": [
+        "IsolateDataCopyTests/testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal",
+        "IsolateDataCopyTests/testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue",
+        "IsolateDataCopyTests/testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait",
+        "IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+        "SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched"
+      ]
+    },
+    {
+      "scenario": "Terrain",
+      "reason": "Match opposite full block faces for two-sided terrain and combine integer grid offsets before the fractional camera shift. Compare solid pixels, holes and foreground. Keep original tolerance.",
+      "tests": [
+        "GrassLayerTests/testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels"
+      ]
+    },
+    {
+      "scenario": "Names",
+      "reason": "Disambiguate the entity and contained item custom names while retaining the distinct item name, including legacy names.",
+      "tests": [
+        "InterfaceTests/testPropertyNamesOnlyKeepTheQualifierWhenTwoOwnersNeedIt"
+      ]
+    },
+    {
+      "scenario": "Map",
+      "reason": "Count missing columns from the raster inputs after source preparation. Verify actual known terrain on each step as well as reads and decodes.",
+      "tests": [
+        "MapFlightMeasurementsTests/testProjectionBlockStepsKeepKnownSurfaceAndReuseReadTerrain"
+      ]
+    }
+  ],
+  "render": {
+    "scenario": "Glass on the cutout boundary",
+    "originalViewCount": 32,
+    "initialFailures": 21,
+    "afterMatchingTriangles": 3,
+    "afterIntegerGrid": 0,
+    "additionalFaceChecks": 5,
+    "additionalFailures": 0,
+    "tolerancePerChannel": 3
+  },
+  "runs": {
+    "before": {
+      "id": "20261229T123510.756081Z-a30d93",
+      "pid": 87647,
+      "xcodebuild_pid": 87655,
+      "source_sha256": "3864618596ab551283653c1c233eb6fc6cdaae6780be255d206eaa9e4c1e6671",
+      "modules_diff_sha256": "37ed04fb75bdc152bdbe435d585977b9fe9a3bf5d351c1023f2775cadda42ffc",
+      "command": "./dev test SaveOwnerRoutingTests SaveRetryTests ReadOnlyToolsContractTests MapEditContractTests IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave OpenReplacementTests/testReplacementSaveWaitsForTheApplyAlreadyInProgress CompactPaintContextTests/testCatalogKeepsItsStartWhenContentChangesWithoutOpeningSelectionOrNumericFields CompactPaintContextTests/testShapeSettingsAndConditionsChangeOnlyTheSpaceBelowTheCatalog DataEntryBoundaryTests/testInspectorAndPropertiesKeepTheSameInventoryDraftWithoutAcceptingInput DataEntryBoundaryTests/testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu DataEntryBoundaryTests/testTemplatePlacementRemainsVisibleInEveryFormAndUsesPendingInput DataRejectionTests/testLeavingAndReturningToTheSameFormRetiresRejectBeforeAndAfterItsWait DataRejectionTests/testLeavingTheFormBeforeRejectStartsKeepsTheNextOwnersPreview DataScenarioBoundaryTests/testApplyChangesLeavesOtherObjectAndProfileInputUntouchedAndSaveWritesOnlyTheDocument DataScenarioBoundaryTests/testQueuedApplyCannotUseAReplacementSelection DirectEditingExperienceTests/testEntityPropertiesApplyDirectlyWithoutChangingOtherEntitiesOrForeignFields DirectEditingExperienceTests/testPlaceStructureStartsPlacementWithBlocksAndEntitiesInTheDestination DirectEditingExperienceTests/testPlayerSaveAllIncludesUnacceptedFriendlyFieldsAndPreservesTheRest DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo DocumentTests/testEditingRoutePreservesSelectionAndHistory EditorFeedbackRegressionTests/testEmptyStructureStartsAtGridAndPalettePlacesBlocksAndEntitiesWithUndo EntityPreviewTests/testChickenKeepsBothFeetVisibleFromFourDirectionsWithItsHeadTilted EvictedPlayerHistoryTests/testExternalTypedChangeMissingFileAndReadFailureLeaveOtherHistoryUntouched GrassLayerTests/testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels InspectorInstanceTests/testSelectDataReturnsToItsBlockAndKeepsPendingNBTAndUnsavedHistory InterfaceTests/testAdvancedFillMasksStayCompactAndSeparateFromSelect InterfaceTests/testCompactFootersCenterOnlyTheirActions InterfaceTests/testCrashReportKeepsItsCommandsOutsideTheLocationsScroll InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight InterfaceTests/testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow InterfaceTests/testPropertyNamesOnlyKeepTheQualifierWhenTwoOwnersNeedIt InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner InventoryCompatibilityWorkflowTests/testApplyRefusesANewCatalogItemAndKeepsTheDraftThroughSaveUntilACompatibleChoice InventoryItemWorkflowTests/testItemCopyCanBeEditedAfterTheOwnerPreviewWithoutApplyingOrReplacingIt IsolateDataCopyTests/testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal IsolateDataCopyTests/testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue IsolateDataCopyTests/testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy IsolateProjectionCaptureTests/testWholeWorkspaceAndNativeImageControlsKeepTheDocumentUnchanged IsolateTransferWorkflowTests/testAnOlderPendingCopyCannotReplaceTheNewerCopyFromAnotherDocument IsolateWorkspaceTests/testJigsawIsAMainModeThatLeavesIsolationAndKeepsItsProjectOnExit IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields MapFlightMeasurementsTests/testProjectionBlockStepsKeepKnownSurfaceAndReuseReadTerrain NBTTreeEditingTests/testPendingFieldSurvivesAnotherTargetAndApplyCreatesOneSavedUndo OpenReplacementTests/testFailedAndCancelledReplacementKeepUnsavedPlayerDrafts ReplacementFormInterfaceTests/testReturnToPendingWorkKeepsItsFormAndIsolateEscapeClearsBeforeReturning RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera SceneEditingRegressionTests/testEscapeLeavesIsolateInOnePressEvenWithAnEntityFocusedInsideTheRegion SceneEditingRegressionTests/testIsolateCameraMovementLeavesTheOriginalCameraAndTerrainAlone SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched SceneEditingRegressionTests/testOpeningAndPlacingASchematicKeepsItsSourceAvailable SemanticTaskBoundaryTests/testRegionNeverSubstitutesABlockAndScopeChangesKeepDraftsWithoutAcceptingOldInput SessionOwnershipTests/testLateNBTPreparationCannotPublishAfterLeavingItsContext SceneEditingRegressionTests/testPlacingTheSelectedCopyReturnsFromAPanelWithTheStructureBrush",
+      "log": "build/dev/runs/20261229T123510.756081Z-a30d93/tests.log",
+      "sources_unchanged": true,
+      "seconds": 171.304,
+      "exit_code": 65,
+      "counts": {
+        "totalTestCount": 71,
+        "passedTests": 28,
+        "failedTests": 43,
+        "skippedTests": 0
+      }
+    },
+    "revised": {
+      "id": "20261229T133630.496273Z-3e8b63",
+      "pid": 98950,
+      "xcodebuild_pid": 99039,
+      "source_sha256": "eeab36624fcb580e0c5cbb7fa8f0db8241e5661367d3a6bec6b832d5767d915a",
+      "modules_diff_sha256": "9c046e8862f2ce56fa1e5e9db6ce6d5c4e1b330fe48bb27cf1974facd5fdddbf",
+      "command": "./dev test SaveOwnerRoutingTests SaveRetryTests ReadOnlyToolsContractTests MapEditContractTests IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave OpenReplacementTests/testReplacementSaveWaitsForTheApplyAlreadyInProgress DataEntryBoundaryTests/testChangingTabsKeepsInventoryInputWithoutAcceptingIt DataEntryBoundaryTests/testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListAndNativeMenu DataEntryBoundaryTests/testTemplatePlacementRemainsVisibleInEveryFormAndUsesPendingInput DataRejectionTests/testLeavingAndReturningToTheSameFormRetiresRejectBeforeAndAfterItsWait DataRejectionTests/testLeavingTheFormBeforeRejectStartsKeepsTheNextOwnersPreview DataScenarioBoundaryTests/testSwitchingObjectsCancelsOldInputAndSaveWritesOnlyTheDocument DataScenarioBoundaryTests/testQueuedApplyCannotUseAReplacementSelection DirectEditingExperienceTests/testEntityPropertiesApplyDirectlyWithoutChangingOtherEntitiesOrForeignFields DirectEditingExperienceTests/testPlaceStructureStartsPlacementWithBlocksAndEntitiesInTheDestination DirectEditingExperienceTests/testPlayerSaveAllIncludesUnacceptedFriendlyFieldsAndPreservesTheRest DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo DocumentTests/testEditingRoutePreservesSelectionAndHistory EditorFeedbackRegressionTests/testEmptyStructureStartsAtGridAndPalettePlacesBlocksAndEntitiesWithUndo EntityPreviewTests/testChickenKeepsBothFeetVisibleFromFourDirectionsWithItsHeadTilted EvictedPlayerHistoryTests/testExternalTypedChangeMissingFileAndReadFailureLeaveOtherHistoryUntouched GrassLayerTests/testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels InspectorInstanceTests/testSelectDataReturnsToItsBlockCancellingInputAndPreservingHistory InterfaceTests/testAdvancedFillMasksStayCompactAndSeparateFromSelect InterfaceTests/testCompactFootersCenterOnlyTheirActions InterfaceTests/testCrashReportKeepsItsCommandsOutsideTheLocationsScroll InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testIsolateUsesTheFullCanvasAndReturningRestoresTheSourceLayout InterfaceTests/testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace InterfaceTests/testIsolatedContextKeepsDataSearchAndPaintInTheSameDocumentAtBothWindowSizes InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testExitActionsFitTheMinimumWindow InterfaceTests/testPropertyNamesOnlyKeepTheQualifierWhenTwoOwnersNeedIt InterfaceTests/testSearchKeepsScopeAndInventoryActionsInsideThePanel InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner InventoryCompatibilityWorkflowTests/testApplyRefusesANewCatalogItemAndKeepsTheDraftThroughSaveUntilACompatibleChoice InventoryItemWorkflowTests/testItemCopyCanBeEditedAfterTheOwnerPreviewWithoutApplyingOrReplacingIt IsolateDataCopyTests/testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal IsolateDataCopyTests/testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue IsolateDataCopyTests/testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy IsolateProjectionCaptureTests/testWholeWorkspaceAndNativeImageControlsKeepTheDocumentUnchanged IsolateTransferWorkflowTests/testAnOlderPendingCopyCannotReplaceTheNewerCopyFromAnotherDocument IsolateWorkspaceTests/testJigsawIsAMainModeThatLeavesIsolationAndKeepsItsProjectOnExit IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields MapFlightMeasurementsTests/testProjectionBlockStepsKeepKnownSurfaceAndReuseReadTerrain NBTTreeEditingTests/testApplyingAnExactLongFieldCreatesOneSavedUndo OpenReplacementTests/testFailedAndCancelledReplacementKeepUnsavedPlayerDrafts ReplacementFormInterfaceTests/testReturnToPendingWorkKeepsItsFormAndIsolateEscapeClearsBeforeReturning RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera SceneEditingRegressionTests/testEscapeClearsTheIsolatedEntityAndExplicitReturnKeepsTheSourceRegion SceneEditingRegressionTests/testIsolateCameraMovementLeavesTheOriginalCameraAndTerrainAlone SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched SceneEditingRegressionTests/testOpeningAndPlacingASchematicKeepsItsSourceAvailable SemanticTaskBoundaryTests/testRegionNeverSubstitutesABlockAndScopeChangesCancelOldInput SessionOwnershipTests/testLateNBTPreparationCannotPublishAfterLeavingItsContext SceneEditingRegressionTests/testPlacingTheSelectedCopyReturnsFromAPanelWithTheStructureBrush NoSeparateDraftWorkflowTests WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolbarClickHidesIt ReplacementFormInterfaceTests/testPaintKeepsItsMainControlsAndCatalogStartWhenGeometryAndSettingsChange MapCoverageTests/testLocalSurfaceKeepsUnknownUpdatesAndOnlyClearsKnownEmptyColumns GrassLayerTests/testCoplanarGrassLayerCoversItsBaseAtCloseObliqueAngles SurfaceOrderRenderingTests",
+      "log": "build/dev/runs/20261229T133630.496273Z-3e8b63/tests.log",
+      "sources_unchanged": true,
+      "seconds": 277.359,
+      "exit_code": 65,
+      "counts": {
+        "totalTestCount": 92,
+        "passedTests": 89,
+        "failedTests": 3,
+        "skippedTests": 0
+      },
+      "failures": [
+        "GrassLayerTests/testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels",
+        "InterfaceTests/testCrashReportKeepsItsCommandsOutsideTheLocationsScroll",
+        "IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields"
+      ]
+    },
+    "targeted": {
+      "id": "20261229T134408.883001Z-70af05",
+      "pid": 4517,
+      "xcodebuild_pid": 4539,
+      "source_sha256": "688f9804739477a0c65d8bfc4d9f7236211f3f940539dc43ae23d16f5a7cbe90",
+      "modules_diff_sha256": "3fad57553252574cbf69437064e1bd9148ba95883f052a0d869e82dba3ced37b",
+      "command": "./dev test GrassLayerTests/testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels InterfaceTests/testCrashReportKeepsItsCommandsOutsideTheLocationsScroll IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields WorkspaceContextTests/testEscapeClosesTheCurrentStepAndKeepsIsolateActive SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument GrassLayerTests/testCoplanarGrassLayerCoversItsBaseAtCloseObliqueAngles WaterloggedDepthRenderingTests SurfacePolicyRenderingTests/testSolidCutoutAndBlendApplyTheirOwnCutoffsAndSides SurfaceOrderRenderingTests",
+      "log": "build/dev/runs/20261229T134408.883001Z-70af05/tests.log",
+      "sources_unchanged": true,
+      "seconds": 29.852,
+      "exit_code": 0,
+      "counts": {
+        "totalTestCount": 22,
+        "passedTests": 22,
+        "failedTests": 0,
+        "skippedTests": 0
+      }
+    },
+    "combined": {
+      "id": "20261229T134637.150517Z-ce838b",
+      "pid": 5455,
+      "xcodebuild_pid": 5467,
+      "source_sha256": "a44e27f550c8b7f985555a2e7b60ebe71042472213c1d00cc9863a4769aad79e",
+      "modules_diff_sha256": "4f35b6b645eed6f8985e679d514d3e4c7dd9a295d2e5096991fc4b9978e84dde",
+      "command": "./dev test SaveOwnerRoutingTests SaveRetryTests ReadOnlyToolsContractTests MapEditContractTests IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave OpenReplacementTests/testReplacementSaveWaitsForTheApplyAlreadyInProgress DataEntryBoundaryTests/testChangingTabsKeepsInventoryInputWithoutAcceptingIt DataEntryBoundaryTests/testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListAndNativeMenu DataEntryBoundaryTests/testTemplatePlacementRemainsVisibleInEveryFormAndUsesPendingInput DataRejectionTests/testLeavingAndReturningToTheSameFormRetiresRejectBeforeAndAfterItsWait DataRejectionTests/testLeavingTheFormBeforeRejectStartsKeepsTheNextOwnersPreview DataScenarioBoundaryTests/testSwitchingObjectsCancelsOldInputAndSaveWritesOnlyTheDocument DataScenarioBoundaryTests/testQueuedApplyCannotUseAReplacementSelection DirectEditingExperienceTests/testEntityPropertiesApplyDirectlyWithoutChangingOtherEntitiesOrForeignFields DirectEditingExperienceTests/testPlaceStructureStartsPlacementWithBlocksAndEntitiesInTheDestination DirectEditingExperienceTests/testPlayerSaveAllIncludesUnacceptedFriendlyFieldsAndPreservesTheRest DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo DocumentTests/testEditingRoutePreservesSelectionAndHistory EditorFeedbackRegressionTests/testEmptyStructureStartsAtGridAndPalettePlacesBlocksAndEntitiesWithUndo EntityPreviewTests/testChickenKeepsBothFeetVisibleFromFourDirectionsWithItsHeadTilted EvictedPlayerHistoryTests/testExternalTypedChangeMissingFileAndReadFailureLeaveOtherHistoryUntouched GrassLayerTests/testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels InspectorInstanceTests/testSelectDataReturnsToItsBlockCancellingInputAndPreservingHistory InterfaceTests/testAdvancedFillMasksStayCompactAndSeparateFromSelect InterfaceTests/testCompactFootersCenterOnlyTheirActions InterfaceTests/testCrashReportKeepsItsCommandsOutsideTheLocationsScroll InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible InterfaceTests/testIsolateUsesTheFullCanvasAndReturningRestoresTheSourceLayout InterfaceTests/testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace InterfaceTests/testIsolatedContextKeepsDataSearchAndPaintInTheSameDocumentAtBothWindowSizes InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted InterfaceTests/testOperationFormsKeepCommandsFixedAndShowOnlyCurrentParameters InterfaceTests/testExitActionsFitTheMinimumWindow InterfaceTests/testPropertyNamesOnlyKeepTheQualifierWhenTwoOwnersNeedIt InterfaceTests/testSearchKeepsScopeAndInventoryActionsInsideThePanel InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner InventoryCompatibilityWorkflowTests/testApplyRefusesANewCatalogItemAndKeepsTheDraftThroughSaveUntilACompatibleChoice InventoryItemWorkflowTests/testItemCopyCanBeEditedAfterTheOwnerPreviewWithoutApplyingOrReplacingIt IsolateDataCopyTests/testCurrentEntityDataPreviewCopiesWithoutApplyingAndRemovalHasAnExplicitRefusal IsolateDataCopyTests/testLateSourceInputRejectsTheOldCopyAndRetryIncludesTheLatestValue IsolateDataCopyTests/testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy IsolateProjectionCaptureTests/testWholeWorkspaceAndNativeImageControlsKeepTheDocumentUnchanged IsolateTransferWorkflowTests/testAnOlderPendingCopyCannotReplaceTheNewerCopyFromAnotherDocument IsolateWorkspaceTests/testJigsawIsAMainModeThatLeavesIsolationAndKeepsItsProjectOnExit IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields MapFlightMeasurementsTests/testProjectionBlockStepsKeepKnownSurfaceAndReuseReadTerrain NBTTreeEditingTests/testApplyingAnExactLongFieldCreatesOneSavedUndo OpenReplacementTests/testFailedAndCancelledReplacementKeepUnsavedPlayerDrafts ReplacementFormInterfaceTests/testReturnToPendingWorkKeepsItsFormAndIsolateEscapeClearsBeforeReturning RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera SceneEditingRegressionTests/testEscapeClearsTheIsolatedEntityAndExplicitReturnKeepsTheSourceRegion SceneEditingRegressionTests/testIsolateCameraMovementLeavesTheOriginalCameraAndTerrainAlone SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched SceneEditingRegressionTests/testOpeningAndPlacingASchematicKeepsItsSourceAvailable SemanticTaskBoundaryTests/testRegionNeverSubstitutesABlockAndScopeChangesCancelOldInput SessionOwnershipTests/testLateNBTPreparationCannotPublishAfterLeavingItsContext SceneEditingRegressionTests/testPlacingTheSelectedCopyReturnsFromAPanelWithTheStructureBrush NoSeparateDraftWorkflowTests WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolbarClickHidesIt ReplacementFormInterfaceTests/testPaintKeepsItsMainControlsAndCatalogStartWhenGeometryAndSettingsChange MapCoverageTests/testLocalSurfaceKeepsUnknownUpdatesAndOnlyClearsKnownEmptyColumns GrassLayerTests/testCoplanarGrassLayerCoversItsBaseAtCloseObliqueAngles SurfaceOrderRenderingTests WorkspaceContextTests/testEscapeClosesTheCurrentStepAndKeepsIsolateActive SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument WaterloggedDepthRenderingTests SurfacePolicyRenderingTests/testSolidCutoutAndBlendApplyTheirOwnCutoffsAndSides",
+      "log": "build/dev/runs/20261229T134637.150517Z-ce838b/tests.log",
+      "sources_unchanged": true,
+      "seconds": 128.045,
+      "exit_code": 0,
+      "counts": {
+        "totalTestCount": 96,
+        "passedTests": 96,
+        "failedTests": 0,
+        "skippedTests": 0
+      }
+    }
+  },
+  "quick": {
+    "id": "20261229T135047.321071Z-33d827",
+    "pid": 6081,
+    "command": "./dev check --quick",
+    "source_sha256": "a44e27f550c8b7f985555a2e7b60ebe71042472213c1d00cc9863a4769aad79e",
+    "sources_unchanged": true,
+    "log_directory": "build/dev/runs/20261229T135047.321071Z-33d827",
+    "step_pids": {"repository-policy": 6088, "source-format": 6090, "architecture": 6127, "module-map": 6128, "tool-tests": 6129},
+    "tool_tests_passed": 353,
+    "seconds": 40.609,
+    "exit_code": 0
+  },
+  "cli": {
+    "version": "0.3.1 (4)",
+    "tag_commit": "fd6e670cce5f388c81dc85b7a90acbf0f95707ca",
+    "source_sha256": "9fcd4ce88887bab15c3b3decc3c5a97c393b263eff79447e2e2bf8982519b6d9",
+    "executable": "build/package/Structura.app/Contents/MacOS/Structura",
+    "executable_sha256": "c596dc037aa76b3e4d3c92dd42b80e42f25ba2c8d17c8f2ed67ef1ed51a6482d",
+    "input": "docs/guide/windmill.nbt",
+    "input_sha256_before_and_after": "ab52c4ce27bb641ab51c190c95b30b6d47782cea2c500b1ed8c676cf8bcca0b9",
+    "paths": "Outputs relative to a temporary directory, deleted after validation.",
+    "steps": [
+      {
+        "pid": 89934,
+        "args": "--batch analyze --input docs/guide/windmill.nbt --output analysis.json",
+        "exit_code": 0,
+        "outcome": "1388 blocks, 29x29x16"
+      },
+      {
+        "pid": 89935,
+        "args": "--batch analyze --input docs/guide/windmill.nbt --output analysis.json",
+        "exit_code": 1,
+        "outcome": "Existing output refused and unchanged"
+      },
+      {
+        "pid": 89936,
+        "args": "--batch convert --input docs/guide/windmill.nbt --output demo.schem",
+        "exit_code": 0,
+        "outcome": "Created"
+      },
+      {
+        "pid": 89937,
+        "args": "--batch convert --input docs/guide/windmill.nbt --output demo.litematic",
+        "exit_code": 0,
+        "outcome": "Created"
+      },
+      {
+        "pid": 89938,
+        "args": "--batch convert --input demo.litematic --output strict.nbt --region Selection",
+        "exit_code": 1,
+        "outcome": "Normalization refused, no file created"
+      },
+      {
+        "pid": 89939,
+        "args": "--batch convert --input demo.litematic --output restored.nbt --region Selection --allow-loss",
+        "exit_code": 0,
+        "outcome": "Created with explicit permission for normalization"
+      },
+      {
+        "pid": 89940,
+        "args": "--batch analyze --input restored.nbt --output roundtrip.json",
+        "exit_code": 0,
+        "outcome": "1388 blocks, 29x29x16. Complete NBT equality not tested"
+      }
+    ]
+  }
+}
